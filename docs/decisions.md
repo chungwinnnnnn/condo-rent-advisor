@@ -16,3 +16,4 @@ Record each decision that changes a number in the proposal: what, why, who, date
 | 2026-12-02 | No scraping of listing sites; roadmap = monthly refresh from partner-agency data | Portal terms forbid scraping; partner data is the moat | Sean |
 | 2026-12-02 | Report v2: headings Problem Statement and Proposal / Data / Analysis and Test / Decision / Money / Risk and Discussion / Conclusion; main body 5 pages; AI-use disclosure added as Appendix A; seeded-error test removed from the report; Appendix E (course concepts) left out after the team deleted it | Sean's instructions | Sean |
 | 2026-12-02 | Deck: no count-up number animations; tool: select pans minimally and smoothly, no forced re-centre | Sean's instructions | Sean |
+| 2026-12-02 | Partial furnishing removed from the owner tool (kept in the report: Table 3 and one sentence in Decision) | Sean: keep the tool to the two options that matter | Sean |

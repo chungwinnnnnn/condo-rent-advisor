@@ -165,7 +165,6 @@ summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
  <div class="chk"><input type="checkbox" id="rail"><label for="rail" style="margin:0">Near public transport (MRT/LRT/KTM)</label></div>
  <h3>Furniture and market</h3>
  <div class="presets" id="presets"></div>
- <div><label for="cpart">Partial + aircon (RM)</label><input id="cpart" type="number" step="500"></div>
  <div><label for="life">Furniture lasts (years)</label><input id="life" type="number" min="1" max="10" step="0.5"></div>
  <div><label for="eE">Empty months, unfurnished</label><input id="eE" type="number" step="0.5" min="0"></div>
  <div><label for="eF">Empty months, furnished</label><input id="eF" type="number" step="0.5" min="0"></div>
@@ -184,12 +183,12 @@ const P=__PARAMS__,PINS=__PINS__,DIST=__DIST__;
  let t0=null;try{t0=localStorage.getItem("rfc-theme")}catch(e){}
  set(t0||(root.dataset.theme==="dark"||(!root.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"));
  btn.onclick=()=>set(root.dataset.theme==="dark"?"light":"dark")}
-const OPT=["empty","partial_aircon","full"],LBL={empty:"Empty",partial_aircon:"Partly furnished",full:"Fully furnished"},COL={empty:"var(--blue)",partial_aircon:"var(--amber)",full:"var(--green)"};
+const OPT=["empty","full"],LBL={empty:"Empty",full:"Fully furnished"},COL={empty:"var(--blue)",full:"var(--green)"};
 const $=id=>document.getElementById(id),rm=x=>"RM "+Math.round(x).toLocaleString("en-MY"),k=x=>"RM "+(x>=10000?Math.round(x/1000)+"k":(x/1000).toFixed(1)+"k");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let sel=PINS.find(p=>p.area==="Cheras"&&p.region==="Kuala Lumpur")||PINS[0],rooms=3;
 const U=area=>({area,type:$("type").value,size:Math.max(300,+$("size").value||900),rooms,bath:+$("bath").value,park:+$("park").value,pool:+$("pool").checked,gym:+$("gym").checked,sec:+$("sec").checked,rail:+$("rail").checked});
-const C=()=>({cost:{empty:0,partial_aircon:+$("cpart").value,full:+$("quote").value},life_years:+$("life").value||5,agreed_ratio:(+$("agreed").value||97)/100,empty_months:{empty:+$("eE").value,partial_aircon:+$("eE").value,full:+$("eF").value},horizon:+$("hz").value||24});
+const C=()=>({cost:{empty:0,full:+$("quote").value},life_years:+$("life").value||5,agreed_ratio:(+$("agreed").value||97)/100,empty_months:{empty:+$("eE").value,full:+$("eF").value},horizon:+$("hz").value||24});
 function emptyRent(u){const f=P.fac;return Math.exp(P.intercept+P.log_size*Math.log(u.size)+P.rooms*u.rooms+P.bathroom*u.bath+P.parking*u.park+P.fur["Not Furnished"]+(P.property_type[u.type]||0)+(P.area[u.area]||0)+f.fac_swimming_pool*u.pool+f.fac_gymnasium*u.gym+f.fac_security*u.sec+f.near_rail*u.rail+P.smearing)}
 function evaluate(u,c){const base=emptyRent(u)*P.cpi_uplift*c.agreed_ratio,share=Math.min(1,c.horizon/(12*c.life_years)),o={};
  for(const x of OPT){const pr=x==="empty"?0:P.premium.cheras_kajang[x].pct,rent=base*(1+pr),inc=rent*(c.horizon-c.empty_months[x]);o[x]={rent,inc,net:inc-c.cost[x]*share}}
@@ -199,7 +198,7 @@ function chance(u,c,quote,n){const r=rng(42),pr=P.premium.cheras_kajang.full,se=
  for(let i=0;i<n;i++){const z=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r()),prem=pr.pct+se*z,life=Math.max(1,c.life_years-1+2*r()),ag=c.agreed_ratio-.03+.06*r(),eF=eE-Math.max(0,d-.5+r()),b=e*ag;
   const g=b*(1+prem)*(hz-eF)-b*(hz-eE)-quote*Math.min(1,hz/(12*life));if(g>0){pos++;gp+=g}else{np++;gn-=g}}
  const p=pos/n,lw=np?gn/np:0,gr=pos?gp/pos:0;return{p,cut:lw+gr>0?lw/(lw+gr):.5,eg:(gp-gn)/n}}
-function decide(u,c,n){const o=evaluate(u,c),me=chance(u,c,c.cost.full,n);o.me=me;o.best=me.p>me.cut?"full":(o.partial_aircon.net>o.empty.net?"partial_aircon":"empty");return o}
+function decide(u,c,n){const o=evaluate(u,c),me=chance(u,c,c.cost.full,n);o.me=me;o.best=me.p>me.cut?"full":"empty";return o}
 // ---- map: SVG districts, HTML pins positioned from the current view
 const svg=$("map"),mc=$("mc"),pinsEl=$("pins"),FULL=__VIEW__;let vb=FULL.slice(),pending=null,PRICE={},anim=null,raf=0;
 svg.innerHTML=DIST.map(d=>`<path d="${d.d}"><title>${esc(d.name)}</title></path>`).join("");
@@ -257,19 +256,19 @@ function chart1(u,c){const s=$("c1"),W=s.clientWidth,H=s.clientHeight;if(!W)retu
  g+=`<line x1="${px}" x2="${px}" y1="${t}" y2="${H-b}" stroke="var(--ink2)" stroke-dasharray="3 4"/><circle cx="${px}" cy="${py}" r="7" fill="var(--ink)" stroke="var(--card)" stroke-width="2.5"/>`;
  $("c1t").textContent="Chance it pays, by furniture budget · at your "+k(c.cost.full)+": "+Math.round(me.p*100)+"%";
  s.innerHTML=g}
-function bars(o,c){const gv={empty:0,partial_aircon:o.partial_aircon.net-o.empty.net,full:o.me.eg},M=Math.max(1,...OPT.map(x=>Math.abs(gv[x])));
+function bars(o,c){const gv={empty:0,full:o.me.eg},M=Math.max(1,...OPT.map(x=>Math.abs(gv[x])));
  $("c2t").textContent="Expected gain vs leaving it empty, "+c.horizon+" months";
  $("bars").innerHTML=OPT.map(x=>{const v=gv[x],w=Math.abs(v)/M*50;return `<div class="r"><div>${LBL[x]}${x===o.best?" ★":""}</div><div class="tr"><span class="mid"></span>${x==="empty"?"":`<i style="left:${v>=0?50:50-w}%;width:${Math.max(.8,w)}%;background:${COL[x]}"></i>`}</div><div class="val">${x==="empty"?"baseline":(v>=0?"+":"−")+k(Math.abs(v))}</div></div>`}).join("")}
 function render(){const c=C(),u=U(sel.area),o=decide(u,c,2500),b=o[o.best],me=o.me;
  $("qv").textContent=rm(c.cost.full);
  $("best").textContent="List it "+LBL[o.best].toLowerCase();
- $("bestSub").textContent=o.best==="full"?"Furniture should earn back its cost":o.best==="partial_aircon"?"A cheaper fit-out still beats empty":"Furniture won't earn back its cost";
+ $("bestSub").textContent=o.best==="full"?"Furniture should earn back its cost":"Furniture won't earn back its cost";
  $("tag").className="tag "+(o.best==="full"?"yes":"no");$("tag").textContent=o.best==="full"?"Full furnishing pays":"Full furnishing doesn't pay";
  $("rent").textContent=rm(b.rent);$("range").textContent="a month · 8 in 10 between "+k(b.rent*Math.exp(P.range_log[0]))+" and "+k(b.rent*Math.exp(P.range_log[1]));
  $("be").textContent=k(o.full.be);$("beS").textContent="Your quote: "+k(c.cost.full);
  $("pc").textContent=Math.round(me.p*100)+"%";$("pcS").textContent="Needs over "+Math.round(me.cut*100)+"% to be worth it";
  chart1(u,c);bars(o,c);prices(c);placeCard()}
-function setCase(n){const c=P.cases[n];$("cpart").value=c.cost.partial_aircon;$("life").value=c.life_years;$("agreed").value=Math.round(c.agreed_ratio*100);$("eE").value=c.empty_months.empty;$("eF").value=c.empty_months.full;$("hz").value=24;
+function setCase(n){const c=P.cases[n];$("life").value=c.life_years;$("agreed").value=Math.round(c.agreed_ratio*100);$("eE").value=c.empty_months.empty;$("eF").value=c.empty_months.full;$("hz").value=24;
  if(n!=="base")$("quote").value=c.cost.full;document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.c===n));render()}
 $("type").innerHTML=P.types.map(t=>`<option>${t}</option>`).join("");
 $("rooms").innerHTML=[1,2,3,4].map(n=>`<button type="button" data-n="${n}" class="${n===rooms?"on":""}" aria-label="${n} bedrooms">${n}</button>`).join("");
