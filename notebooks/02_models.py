@@ -20,7 +20,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import GroupShuffleSplit, KFold, train_test_split
+from sklearn.model_selection import GroupKFold, GroupShuffleSplit, KFold, train_test_split
 from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
@@ -173,7 +173,7 @@ for scope, sub in [("all", d), ("cheras_kajang", d[d.owner_area])]:
 
 # ---------------------------------------------------------------- Calibrated 80% range for the tool (cross-validated residuals)
 resid = []
-for a, b in KFold(5, shuffle=True, random_state=SEED).split(d):
+for a, b in GroupKFold(5).split(d, groups=d.prop_name):  # calibrate on hidden buildings (mistakes log #19)
     m = smf.ols(MLR_F, data=d.iloc[a]).fit()
     te_ = d.iloc[b]; ok = te_.area.isin(d.iloc[a].area.unique()) & te_.property_type.isin(d.iloc[a].property_type.unique())
     resid.append(np.log(te_.rent[ok]) - m.predict(te_[ok]))

@@ -40,6 +40,12 @@ pip install -r requirements.txt
 ```
 Then download the data as described in [data/README.md](data/README.md).
 
+## Draft v1 for the team (2 Dec 2026)
+- Report (Google Doc): https://docs.google.com/document/d/1WYqIVqp2bQChcjwnPe7elBQLtbuCMiGaAX-AXsL6WKg/edit
+- Pitch deck (HTML, hosted): https://claude.ai/artifact/XsYKXvmqVQvgSCTXuTCqgT · source `reports/slides/deck_src.html`, built file `reports/slides/deck.html`
+- Owner tool (hosted): https://claude.ai/artifact/FL6KwjBXtj6emcLqsGFrKo
+Hosted pages are private to Sean until shared from their page.
+
 ## Run everything
 ```bash
 python notebooks/02_models.py          # simple -> complex models, furnishing premium, tool parameters

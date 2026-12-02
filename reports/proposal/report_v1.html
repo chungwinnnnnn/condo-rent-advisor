@@ -1,0 +1,78 @@
+<html><body>
+<p style="text-align:center"><b>Data, Models and Decisions | Final Project: Rent &amp; Furnish Check (Project 3)</b></p>
+<p style="text-align:center">Kaiden See, Sean Foong, Zakri Cockrell, Zane Lau</p>
+
+<h2>1. The problem and our proposal</h2>
+<p>A landlord owns three condo units in Cheras and Kajang. Agents quote different rents for the same unit, and the landlord must decide two things at once: what rent to ask, and whether to furnish first. Both mistakes cost money. A rent RM 200 too low loses RM 4,800 over a two-year tenancy, one extra empty month loses RM 1,100 to RM 1,400, and a full furniture package costs RM 10,000 to RM 20,000.</p>
+<p><b>The question:</b> for each unit, which listing (empty, partly furnished or fully furnished, and at what rent) earns the most over the next 24 months after furniture costs?</p>
+<p><b>Our answer:</b> the market's belief that furnished units earn RM 800 more a month is mostly wrong. In the same building, full furnishing adds about RM 280 to RM 340 a month. It pays only if the package costs less than about RM 16,000 to RM 19,000 and lasts five years; if it lasts three years, the limit falls to RM 9,000 to RM 11,000.</p>
+<p><b>Our proposal:</b> a Rent &amp; Furnish Check sold to property managers and agents, who price units every week. For each unit it gives an asking rent with an honest range, the most the furniture may cost, and the chance that furnishing pays. This landlord is our first case.</p>
+
+<h2>2. The data</h2>
+<p>Our main source is 19,991 rental listings from mudah.my (Kaggle, March 2023, CC BY 4.0) in Kuala Lumpur and Selangor. After cleaning, 13,626 listings in 2,809 buildings remain, of which 2,150 are in Cheras and Kajang (408 buildings), enough for this landlord. We removed placeholder rents and sizes (about 1% of rows) and 5,225 re-posts of the same unit, because a unit that sits in both the data a model learns from and the data it is tested on makes the model look better than it is. Before trusting the cleaned data, we checked that it reproduces the brief's medians exactly: RM 1,800 for fully furnished and RM 1,000 for empty units.</p>
+<p>Our second source is the Department of Statistics Malaysia rent price index (CPI subclass 04110, "actual rentals paid by tenants"), which rose 6.2% from March 2023 to October 2026. It fits the question because it measures how rents moved between the listing date and today. It is national and tracks agreed rents, so we use it to set rent levels in our low and high cases, not as an exact correction.</p>
+
+<h2>3. The analysis and its test</h2>
+<p>We started with simple answers. In Cheras and Kajang the median listing asks RM 900 empty, RM 1,200 partly furnished and RM 1,600 fully furnished, or RM 1.38 per square foot. These mix very different buildings, so we built models step by step: size alone (simple linear regression); then rooms, furnishing, area, property type and facilities (multiple linear regression on the log of rent, so each input changes rent by a percentage); then random forest and extra trees, LightGBM and XGBoost, and a neural network.</p>
+<p>A single test split can be lucky, so we tested each method over 10 rounds (5 folds, repeated twice) in two designs: (A) the building has other listings, and (B) whole buildings are hidden from the model, as for a building with no listings. Table 1 gives the average error in ringgit per month for Cheras and Kajang.</p>
+<p><b>Table 1. Average error, RM per month, Cheras and Kajang (mean ± spread over 10 rounds)</b></p>
+<table border="1">
+<tr><td><b>Method</b></td><td><b>A: building has listings</b></td><td><b>B: building hidden</b></td><td><b>B: beats the rule</b></td></tr>
+<tr><td>Rule: building's RM per sq ft × size</td><td>219 ± 12</td><td>345 ± 58</td><td>–</td></tr>
+<tr><td>Simple linear regression (size only)</td><td>496 ± 14</td><td>496 ± 83</td><td>0 of 10</td></tr>
+<tr><td>Multiple linear regression</td><td>262 ± 16</td><td>263 ± 33</td><td>10 of 10</td></tr>
+<tr><td>Random forest / extra trees</td><td>277 / 304</td><td>319 / 333</td><td>7 of 10</td></tr>
+<tr><td>LightGBM / XGBoost</td><td>234 / 233</td><td>260 / 264</td><td>10 of 10</td></tr>
+<tr><td>Neural network</td><td>264 ± 16</td><td>289 ± 35</td><td>9 of 10</td></tr>
+</table>
+<p>Where a building already has listings, the owner's simple rule is the most accurate method in Cheras and Kajang. Where it does not, the multiple linear regression and both boosting models beat the rule in all 10 rounds, by about RM 83 a month (95% interval RM 77 to RM 90). A single split had suggested only RM 35. We also compared each model's error on the data it learned from with its error on hidden buildings. The gap shows overfitting: the building rule goes from RM 177 to RM 399, XGBoost's error rises by 82%, and the multiple linear regression's by only 11%. We chose the simplest model within one standard error of the best, the multiple linear regression, confirmed it on 20% of buildings held back to the end (RM 267 against RM 263 for XGBoost), and refitted it on all listings. Its 80% range for a rent is wide, from 24% below to 34% above the estimate, and we show it rather than hide it.</p>
+<p>The raw gap between furnished and empty units (RM 1,800 against RM 1,000) compares different buildings. Comparing units in the same building with the same size and rooms, in Cheras and Kajang, full furnishing adds 25% (95% interval 22% to 28%) and partial furnishing with air conditioning 8%. About 70% of the RM 800 gap therefore comes from which buildings are furnished, not from the furniture. A washing machine adds nothing we can measure.</p>
+
+<h2>4. The decision</h2>
+<p>For each option, income is the rent from the model, plus the furnishing premium, adjusted to 2026, times the months let; from it we subtract the share of the furniture used up over 24 months. We are unsure of the premium, the furniture's life and the agreed rent, so we draw 4,000 plausible combinations and report the chance that full furnishing pays. A probability is not a decision: we furnish only when that chance is higher than the loss if wrong divided by the sum of the loss if wrong and the gain if right. The furniture's cost and life move the answer more than any rent input.</p>
+<p><b>Table 2. The three units, base case, quote RM 15,000 (unit profiles are assumptions)</b></p>
+<table border="1">
+<tr><td><b>Unit</b></td><td><b>Ask, empty</b></td><td><b>Ask, fully furnished</b></td><td><b>Furnish only if under</b></td><td><b>Chance it pays</b></td><td><b>Listing</b></td></tr>
+<tr><td>Cheras, 900 sq ft, 3 rooms</td><td>RM 1,348</td><td>RM 1,684</td><td>RM 19,370</td><td>98% (needs 12%)</td><td>Fully furnished</td></tr>
+<tr><td>Cheras, 750 sq ft, 2 rooms</td><td>RM 1,273</td><td>RM 1,592</td><td>RM 18,302</td><td>93% (needs 18%)</td><td>Fully furnished</td></tr>
+<tr><td>Kajang, 1,000 sq ft, 3 rooms</td><td>RM 1,114</td><td>RM 1,393</td><td>RM 16,017</td><td>70% (needs 38%)</td><td>Fully furnished, small margin</td></tr>
+</table>
+<p>If the furniture lasts only three years and agreed rents are 7% below asking, the limits fall to RM 9,200 to RM 11,100 and leaving all three units empty is the better choice; furnishing at RM 20,000 would then lose RM 5,900 to RM 7,200 per unit over 24 months. The owner's tool (a hosted web page) runs this for any area, size and furniture quote.</p>
+
+<h2>5. The money</h2>
+<p><b>For the landlord,</b> the decision is worth up to RM 7,200 per unit over two years in the cautious case, and about RM 3,500 across the three units in the base case. <b>For a property manager,</b> pricing a unit in a building with few listings with our model avoids about RM 83 a month of error, about RM 2,000 over a tenancy. At RM 30 to RM 60 per check, the customer gets 33 to 66 times the price.</p>
+<p>The market estimate uses assumptions we will test in the pilot: about 13,600 live listings on one portal in Kuala Lumpur and Selangor, listings turning over four to six times a year, and 2% to 8% of them checked by our customers, giving 1,100 to 6,500 checks and RM 33,000 to RM 392,000 of revenue a year.</p>
+<p><b>Table 3. Plan and returns (assumptions)</b></p>
+<table border="1">
+<tr><td><b>Case</b></td><td><b>Revenue, year 1</b></td><td><b>Running cost</b></td><td><b>Profit</b></td><td><b>Investors' RM 120,000 back</b></td></tr>
+<tr><td>Low</td><td>RM 32,700</td><td>RM 90,000</td><td>RM −57,300</td><td>Not repaid: we stop after the pilot</td></tr>
+<tr><td>High</td><td>RM 392,400</td><td>RM 180,000</td><td>RM 212,400</td><td>About 7 months</td></tr>
+</table>
+<p><b>We ask for RM 60,000 now</b> for a six-month pilot with five agencies (product RM 25,000, data and hosting RM 5,000, sales RM 20,000, contingency RM 10,000), and a second RM 60,000 only if the pilot reaches five paying agencies and 500 checks. In the low case investors risk RM 60,000, not RM 120,000. Listing portals show the asking rents of similar units but, in our search, give no rent range and no furnishing answer; Speedhome sells furniture packages, so it gains when landlords furnish. Our check sells no furniture.</p>
+
+<h2>6. What can go wrong, and what the data cannot show</h2>
+<p>Listings show asking rents, not agreed rents; our low case cuts them by 7%. How fast a unit lets is not in the data, and if furnished units let a month faster, furnishing wins more often. The data is from 2023, and the national rent index may not match Cheras and Kajang. Unit condition, floor, view and renovation are missing and explain most of the remaining error; having AI grade each listing's photos for condition is our first planned improvement. Furnished units in a building may also be better renovated, so the 25% premium may overstate the furniture's own effect. The furniture costs come from vendor and forum prices, not quotes. Our held-back 20% of buildings had been used in earlier tests, so it was not fully sealed; the fully sealed test is a fresh sample of 2026 listings.</p>
+<p><b>How we checked the numbers.</b> We logged 18 real mistakes made while building the analysis with an AI coding agent. The size parser removed every row; the "empty" rent in the tool was in fact the furnished rent (RM 1,792 against an actual median of RM 1,204 for similar units); and a single test split understated the model's value by half. We also planted seven typical mistakes in a copy of our pipeline: our checks caught five fully, and after we added a building comparison they caught 47 of 50 rent typos.</p>
+
+<h2>Appendix</h2>
+<p><b>A. Main prompts.</b> List all deliverables and requirements in the brief. Verify the plan against the brief in a separate session. Find a second data source. Download the data and present preliminary findings. Compare simple linear, multiple linear, logistic regression, random forest and neural networks. Test with repeated and grouped cross-validation, and add XGBoost. Tie the analysis to the lecture concepts. Build an owner tool with a map, and host it online. Full log: docs/prompts_log.md.</p>
+<p><b>B. Work of each member</b> (each member writes their own line).</p>
+<table border="1">
+<tr><td><b>Member</b></td><td><b>Work</b></td></tr>
+<tr><td>Kaiden See</td><td></td></tr>
+<tr><td>Sean Foong</td><td>Ran the analysis with the AI agent, built the owner tool, drafted the proposal and slides</td></tr>
+<tr><td>Zakri Cockrell</td><td></td></tr>
+<tr><td>Zane Lau</td><td></td></tr>
+</table>
+<p><b>C. Agent mistakes caught</b> (selected; full log of 18 in docs/agent_mistakes_log.md).</p>
+<table border="1">
+<tr><td><b>Mistake</b></td><td><b>How we found it</b></td><td><b>Fix</b></td></tr>
+<tr><td>Size parser turned "850 sq.ft." into a non-number, removing all 19,991 rows</td><td>The cleaning log printed zero rows</td><td>Remove spaces, then read the first number</td></tr>
+<tr><td>Tool's "empty" rent was the furnished rent (RM 1,792)</td><td>Compared with the actual median of similar empty units (RM 1,204)</td><td>Use each category's correct reference level</td></tr>
+<tr><td>One 80/20 split put the rule's error on new buildings at RM 297</td><td>We asked whether other sampling had been tried; 10 rounds gave RM 345 ± 58</td><td>Quote repeated cross-validation</td></tr>
+<tr><td>The tool gave two answers for the same Kajang unit</td><td>Browser test of the tool</td><td>One decision rule throughout</td></tr>
+<tr><td>Map images blocked when the tool was opened on a laptop</td><td>Screenshot from a team member</td><td>Map drawn from district outlines</td></tr>
+</table>
+<p><b>D. Seeded-error test.</b> Planted in a copy of the pipeline: listings in both the learning and test data, sizes in square metres, an extra zero in 50 rents, rent per square foot used as an input (it is calculated from rent), errors reported in log units, and the raw furnishing gap reported as the furniture's effect. Five of seven caught fully; rent typos 42 of 50 at first, 47 of 50 after adding a building comparison.</p>
+<p><b>E. Course concepts used.</b> Regression for rent and a probability for the furnishing decision (Session 11); least squares, logs and multiple inputs (Session 11); leaving out an input known only after the outcome (Session 11); hiding answers, rotating what is hidden, overfitting and refitting on all data (Session 12); deciding by what each mistake costs (Session 12); training, checking and a sealed final test, and building our own benchmark (Session 4); forecasting with a model rather than an AI guess, and capturing data others do not have (Session 3). Sources: Kaggle mudah.my listings (CC BY 4.0); DOSM cpi_5d; geoBoundaries (CC BY 3.0); furniture prices from Speedhome, Qanvast and Lowyat forum pages.</p>
+</body></html>

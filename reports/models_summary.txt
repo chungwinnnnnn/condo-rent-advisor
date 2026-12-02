@@ -27,4 +27,4 @@ FURNISHING PREMIUM within the same building (log-rent fixed effects)
   cheras_kajang  partial_aircon  +8.0% (95% CI 5.2% to 10.9%), n=1829
   cheras_kajang  full            +25.0% (95% CI 21.7% to 28.3%), n=1829
 
-CALIBRATED RANGE  log-residual 10th/90th pct -0.261/0.272; covers 80% (target 80%)
+CALIBRATED RANGE  log-residual 10th/90th pct -0.270/0.290; covers 80% (target 80%)

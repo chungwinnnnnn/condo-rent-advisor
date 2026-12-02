@@ -89,3 +89,24 @@ ax.set_ylabel("Net income over 24 months, RM"); ax.set_xlabel("")
 ax.set_title("Base case: rent minus empty months minus furniture used up")
 fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "owner_net24_by_option.png", dpi=150); plt.close(fig)
 (ROOT / "reports" / "money_summary.txt").write_text("\n".join(lines))
+
+# ---------------------------------------------------------------- Simple P&L (all assumptions; to validate with our real-estate teammate)
+say("\nP&L (RM; assumptions labelled)")
+PILOT = {"product build (part-time developer, 6 months)": 25_000, "data refresh and hosting": 5_000,
+         "sales to 5 agencies": 20_000, "contingency": 10_000}
+RUN = {"low": {"developer": 36_000, "sales": 36_000, "data and hosting": 10_000, "other": 8_000},
+       "high": {"developer": 60_000, "sales": 90_000, "data and hosting": 20_000, "other": 10_000}}
+say(f"  Pilot, 6 months: RM {sum(PILOT.values()):,} = " + "; ".join(f"{k} {v:,}" for k, v in PILOT.items()))
+pl_rows = []
+for i, case in enumerate(["low", "high"]):
+    checks = snapshot * turns[i] * share[i]
+    rev = checks * price[i]
+    cost = sum(RUN[case].values())
+    profit = rev - cost
+    payback = (sum(PILOT.values()) + 60_000) / profit * 12 if profit > 0 else None
+    pl_rows.append(dict(case=case, revenue=round(rev), running_cost=cost, profit=round(profit),
+                        payback_months=round(payback) if payback else None))
+    say(f"  Year 1 after pilot, {case}: revenue RM {rev:,.0f} - running cost RM {cost:,} = RM {profit:,.0f}; "
+        + (f"investors' RM 120k back in about {payback:.0f} months" if payback else "no payback: stop after the pilot (RM 60k at risk)"))
+pd.DataFrame(pl_rows).to_csv(ROOT / "reports" / "pnl.csv", index=False)
+(ROOT / "reports" / "money_summary.txt").write_text("\n".join(lines))

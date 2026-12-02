@@ -24,3 +24,8 @@ BUSINESS CASE (assumptions labelled; low / high)
   low: 1,090 checks/yr x RM 30 = revenue RM 32,702/yr; value to customer per check ~RM 1,969 -> 66x the price
   high: 6,540 checks/yr x RM 60 = revenue RM 392,429/yr; value to customer per check ~RM 1,969 -> 33x the price
   Note: checks on buildings that already have listings save little (rule ~ model), so the product must sell the furnishing answer and new-building pricing, not rent alone.
+
+P&L (RM; assumptions labelled)
+  Pilot, 6 months: RM 60,000 = product build (part-time developer, 6 months) 25,000; data refresh and hosting 5,000; sales to 5 agencies 20,000; contingency 10,000
+  Year 1 after pilot, low: revenue RM 32,702 - running cost RM 90,000 = RM -57,298; no payback: stop after the pilot (RM 60k at risk)
+  Year 1 after pilot, high: revenue RM 392,429 - running cost RM 180,000 = RM 212,429; investors' RM 120k back in about 7 months
