@@ -72,7 +72,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;letter-spacin
 .pins{position:absolute;inset:0;pointer-events:none}
 .pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid var(--edge);background:var(--pill);color:var(--ink);
 border-radius:999px;padding:3px 9px;font:700 13px Figtree;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px #0002}
-.pin.thin{opacity:.6}.pin.sel{background:var(--ink);color:var(--bg);border-color:var(--ink);z-index:3}
+.pin.thin{opacity:.6}.pin.pend{background:var(--blue);color:#fff;border-color:var(--blue);opacity:1;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 30%,transparent)}.pin.sel{background:var(--ink);color:var(--bg);border-color:var(--ink);z-index:3}
 .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink2);border:2px solid var(--bg);pointer-events:auto;cursor:pointer;padding:0}
 .mapbar{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:4}
 .search{flex:1;max-width:340px;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:500 16px Figtree;background:var(--card);color:var(--ink)}
@@ -81,7 +81,7 @@ border-radius:999px;padding:3px 9px;font:700 13px Figtree;white-space:nowrap;cur
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
 .mapcard.small .zoom,.mapcard.small .search{display:none}
 .place{position:absolute;left:12px;bottom:12px;z-index:4;font:800 20px/1.1 Figtree;background:var(--card);padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
-.place small{display:block;font:500 13px Figtree;color:var(--ink2)}
+.place small{display:block;font:500 13px Figtree;color:var(--ink2)}.cf{display:flex;gap:8px;margin-top:10px}.mbtn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .mapcard.small .mapbar{left:auto}
 .inputs{display:grid;grid-template-columns:150px auto minmax(0,1fr);gap:18px;align-items:end;margin:20px 0 18px}
 @media(max-width:700px){.inputs{grid-template-columns:1fr 1fr}.inputs .q{grid-column:1/-1}}
@@ -131,7 +131,7 @@ summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
  <svg id="map" aria-label="Map of Klang Valley areas with estimated rents"></svg>
  <div class="pins" id="pins"></div>
  <div class="mapbar"><input class="search" id="search" list="areas" placeholder="Search an area, e.g. Kajang" aria-label="Search an area"><datalist id="areas"></datalist>
-  <button class="mbtn" id="toggle" type="button">Done</button></div>
+  <button class="mbtn" id="toggle" type="button">Use this area</button></div>
  <div class="zoom"><button class="mbtn" id="zin" type="button" aria-label="Zoom in">+</button><button class="mbtn" id="zout" type="button" aria-label="Zoom out">−</button></div>
  <div class="place" id="place"></div>
 </div>
@@ -190,30 +190,48 @@ function chance(u,c,quote,n){const r=rng(42),pr=P.premium.cheras_kajang.full,se=
  const p=pos/n,lw=np?gn/np:0,gr=pos?gp/pos:0;return{p,cut:lw+gr>0?lw/(lw+gr):.5,eg:(gp-gn)/n}}
 function decide(u,c,n){const o=evaluate(u,c),me=chance(u,c,c.cost.full,n);o.me=me;o.best=me.p>me.cut?"full":(o.partial_aircon.net>o.empty.net?"partial_aircon":"empty");return o}
 // ---- map: SVG districts, HTML pins positioned from the current view
-const svg=$("map"),mc=$("mc"),pinsEl=$("pins"),FULL=__VIEW__;let vb=FULL.slice();
+const svg=$("map"),mc=$("mc"),pinsEl=$("pins"),FULL=__VIEW__;let vb=FULL.slice(),pending=null,PRICE={},anim=null,raf=0;
 svg.innerHTML=DIST.map(d=>`<path d="${d.d}"><title>${esc(d.name)}</title></path>`).join("");
+svg.setAttribute("preserveAspectRatio","xMidYMid meet");
 function fit(){const w=mc.clientWidth,h=mc.clientHeight,s=Math.min(w/vb[2],h/vb[3]);return{s,ox:(w-vb[2]*s)/2,oy:(h-vb[3]*s)/2,w,h}}
-function setVB(v){vb=v;svg.setAttribute("viewBox",v.join(" "));svg.setAttribute("preserveAspectRatio","xMidYMid meet")}
-function drawPins(c){const f=fit(),small=mc.classList.contains("small"),placed=[],out=[],dots=[];
- const list=PINS.slice().sort((a,b)=>(b===sel)-(a===sel)||b.n-a.n);
- for(const p of list){const x=f.ox+(p.x-vb[0])*f.s,y=f.oy+(p.y-vb[1])*f.s,i=PINS.indexOf(p);if(x<-40||y<-20||x>f.w+40||y>f.h+20)continue;
-  const box=[x-34,y-14,x+34,y+14],hit=placed.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3]));
-  if((small||hit)&&p!==sel){dots.push(`<button class="dot" type="button" style="left:${x}px;top:${y}px" data-i="${i}" title="${esc(p.area)}" aria-label="${esc(p.area)}"></button>`);continue}
-  placed.push(box);const o=decide(U(p.area),c,300);
-  out.push(`<button class="pin${p.n<40?" thin":""}${p===sel?" sel":""}" type="button" style="left:${x}px;top:${y}px" data-i="${i}" title="${esc(p.area)}, ${esc(p.region)}: ${p.n} listings">${k(o[o.best].rent)}</button>`)}
- pinsEl.innerHTML=dots.join("")+out.join("");pinsEl.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>choose(PINS[+b.dataset.i]))}
-function focusSel(){const w=28,h=11;setVB([sel.x-w*.68,sel.y-h*.3,w,h])}
-function collapse(){mc.classList.add("small");$("toggle").textContent="Change area";setTimeout(()=>{focusSel();render()},360)}
-function expand(){mc.classList.remove("small");$("toggle").textContent="Done";setTimeout(()=>{setVB(FULL);render()},360)}
-function choose(p){sel=p;$("search").value="";render();collapse()}
-$("toggle").onclick=()=>mc.classList.contains("small")?expand():collapse();
-const zoom=f=>{const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2,w=Math.min(FULL[2],Math.max(8,vb[2]*f)),h=w*FULL[3]/FULL[2];setVB([cx-w/2,cy-h/2,w,h]);drawPins(C())};
-$("zin").onclick=()=>zoom(1/1.6);$("zout").onclick=()=>zoom(1.6);
-let drag=null;svg.addEventListener("pointerdown",e=>{if(mc.classList.contains("small"))return;drag={x:e.clientX,y:e.clientY,v:vb.slice()};svg.setPointerCapture(e.pointerId)});
-svg.addEventListener("pointermove",e=>{if(!drag)return;const s=fit().s;setVB([drag.v[0]-(e.clientX-drag.x)/s,drag.v[1]-(e.clientY-drag.y)/s,drag.v[2],drag.v[3]]);drawPins(C())});
-svg.addEventListener("pointerup",()=>drag=null);
+function setVB(v){vb=v;svg.setAttribute("viewBox",v.join(" "));schedule()}
+function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;place()})}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animTo(t,ms=520){if(anim)cancelAnimationFrame(anim.id);if(reduce){setVB(t);return}const f=vb.slice(),t0=performance.now();
+ const step=now=>{const k=Math.min(1,(now-t0)/ms),e=ease(k);setVB(f.map((v,i)=>v+(t[i]-v)*e));if(k<1)anim.id=requestAnimationFrame(step);else anim=null};anim={id:requestAnimationFrame(step)}}
+// pins are created once and only moved; prices come from a cache filled once per input change
+const EL=PINS.map((p,i)=>{const b=document.createElement("button");b.type="button";b.dataset.i=i;b.setAttribute("aria-label",`${p.area}, ${p.region}`);b.onclick=e=>{e.stopPropagation();preview(p)};pinsEl.appendChild(b);return b});
+function prices(c){PINS.forEach((p,i)=>{const o=decide(U(p.area),c,300);PRICE[i]=o[o.best].rent});place()}
+function place(){const f=fit(),small=mc.classList.contains("small"),boxes=[];
+ const order=PINS.map((p,i)=>i).sort((a,b)=>(PINS[b]===sel||PINS[b]===pending)-(PINS[a]===sel||PINS[a]===pending)||PINS[b].n-PINS[a].n);
+ for(const i of order){const p=PINS[i],el=EL[i],x=f.ox+(p.x-vb[0])*f.s,y=f.oy+(p.y-vb[1])*f.s,key=p===sel||p===pending;
+  if(x<-60||y<-30||x>f.w+60||y>f.h+30){el.style.display="none";continue}el.style.display="";
+  const box=[x-34,y-14,x+34,y+14],hit=boxes.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3]));
+  const asPin=key||(!small&&!hit);if(asPin)boxes.push(box);
+  el.className=asPin?"pin"+(p.n<40?" thin":"")+(p===sel?" sel":"")+(p===pending?" pend":""):"dot";
+  el.textContent=asPin?k(PRICE[i]||0):"";el.title=`${p.area}, ${p.region}: ${p.n} listings`;el.style.left=x+"px";el.style.top=y+"px";el.style.zIndex=key?5:asPin?2:1}}
+function focusSel(){const w=28,h=11;return[sel.x-w*.68,sel.y-h*.3,w,h]}
+function around(p,w){const h=w*FULL[3]/FULL[2];return[p.x-w/2,p.y-h/2,w,h]}
+function placeCard(){const p=pending||sel,c=pending?`<div class="cf"><button class="mbtn go" id="ok" type="button">Use this area</button><button class="mbtn" id="no" type="button">Cancel</button></div>`:"";
+ $("place").innerHTML=`${esc(p.area)}, ${p.region==="Kuala Lumpur"?"KL":esc(p.region)}<small>${p.n.toLocaleString()} listings${p.n<40?" · thin data, less sure":""}${pending?" · about "+k(PRICE[PINS.indexOf(p)]||0)+" a month":""}</small>${c}`;
+ $("toggle").style.display=pending?"none":"";
+ if(pending){$("ok").onclick=confirmArea;$("no").onclick=()=>{pending=null;placeCard();place()}}}
+function preview(p){if(mc.classList.contains("small"))return expand();if(p===pending)return;pending=p===sel?null:p;placeCard();animTo(around(p,Math.min(vb[2],FULL[2]*.55)))}
+function confirmArea(){if(pending){sel=pending;pending=null}$("search").value="";collapse();render()}
+function collapse(){mc.classList.add("small");$("toggle").textContent="Change area";placeCard();setTimeout(()=>animTo(focusSel(),420),360)}
+function expand(){mc.classList.remove("small");$("toggle").textContent="Use this area";placeCard();setTimeout(()=>animTo(around(sel,FULL[2]*.75)),360)}
+$("toggle").onclick=()=>mc.classList.contains("small")?expand():(pending?confirmArea():collapse());
+const zoomAt=(f,cx,cy)=>{const w=Math.min(FULL[2]*1.2,Math.max(6,vb[2]*f)),h=w*FULL[3]/FULL[2],r=w/vb[2];return[cx-(cx-vb[0])*r,cy-(cy-vb[1])*r,w,h]};
+const centre=()=>[vb[0]+vb[2]/2,vb[1]+vb[3]/2];
+$("zin").onclick=()=>animTo(zoomAt(1/1.6,...centre()),320);$("zout").onclick=()=>animTo(zoomAt(1.6,...centre()),320);
+const toMap=e=>{const f=fit(),r=mc.getBoundingClientRect();return[vb[0]+(e.clientX-r.left-f.ox)/f.s,vb[1]+(e.clientY-r.top-f.oy)/f.s]};
+mc.addEventListener("wheel",e=>{if(mc.classList.contains("small"))return;e.preventDefault();if(anim){cancelAnimationFrame(anim.id);anim=null}setVB(zoomAt(Math.exp(e.deltaY*.0015),...toMap(e)))},{passive:false});
+svg.addEventListener("dblclick",e=>{if(!mc.classList.contains("small"))animTo(zoomAt(1/1.8,...toMap(e)),320)});
+let drag=null;svg.addEventListener("pointerdown",e=>{if(mc.classList.contains("small"))return expand();if(anim){cancelAnimationFrame(anim.id);anim=null}drag={x:e.clientX,y:e.clientY,v:vb.slice()};svg.setPointerCapture(e.pointerId);svg.style.cursor="grabbing"});
+svg.addEventListener("pointermove",e=>{if(!drag)return;const s=fit().s;setVB([drag.v[0]-(e.clientX-drag.x)/s,drag.v[1]-(e.clientY-drag.y)/s,drag.v[2],drag.v[3]])});
+const endDrag=()=>{drag=null;svg.style.cursor=""};svg.addEventListener("pointerup",endDrag);svg.addEventListener("pointercancel",endDrag);
 $("areas").innerHTML=PINS.map(p=>`<option value="${esc(p.area)}, ${esc(p.region)}">`).join("");
-$("search").addEventListener("change",e=>{const v=e.target.value.toLowerCase(),p=PINS.find(p=>`${p.area}, ${p.region}`.toLowerCase()===v)||PINS.find(p=>p.area.toLowerCase().startsWith(v));if(p)choose(p)});
+$("search").addEventListener("change",e=>{const v=e.target.value.toLowerCase(),p=PINS.find(p=>`${p.area}, ${p.region}`.toLowerCase()===v)||PINS.find(p=>p.area.toLowerCase().startsWith(v));if(p){preview(p);e.target.blur()}});
 // ---- charts
 function chart1(u,c){const s=$("c1"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=38,r=8,t=8,b=24,xs=q=>l+(q-5000)/25000*(W-l-r),ys=p=>t+(1-p)*(H-t-b),narrow=W<420;
  const pts=[];for(let q=5000;q<=30000;q+=1250)pts.push([q,chance(u,c,q,700).p]);const me=chance(u,c,c.cost.full,2500);
@@ -229,14 +247,13 @@ function bars(o,c){const gv={empty:0,partial_aircon:o.partial_aircon.net-o.empty
  $("bars").innerHTML=OPT.map(x=>{const v=gv[x],w=Math.abs(v)/M*50;return `<div class="r"><div>${LBL[x]}${x===o.best?" ★":""}</div><div class="tr"><span class="mid"></span>${x==="empty"?"":`<i style="left:${v>=0?50:50-w}%;width:${Math.max(.8,w)}%;background:${COL[x]}"></i>`}</div><div class="val">${x==="empty"?"baseline":(v>=0?"+":"−")+k(Math.abs(v))}</div></div>`}).join("")}
 function render(){const c=C(),u=U(sel.area),o=decide(u,c,2500),b=o[o.best],me=o.me;
  $("qv").textContent=rm(c.cost.full);
- $("place").innerHTML=`${esc(sel.area)}, ${sel.region==="Kuala Lumpur"?"KL":esc(sel.region)}<small>${sel.n.toLocaleString()} listings${sel.n<40?" · thin data, less sure":""}</small>`;
  $("best").textContent="List it "+LBL[o.best].toLowerCase();
  $("bestSub").textContent=o.best==="full"?"Furniture should earn back its cost":o.best==="partial_aircon"?"A cheaper fit-out still beats empty":"Furniture won't earn back its cost";
  $("tag").className="tag "+(o.best==="full"?"yes":"no");$("tag").textContent=o.best==="full"?"Full furnishing pays":"Full furnishing doesn't pay";
  $("rent").textContent=rm(b.rent);$("range").textContent="a month · 8 in 10 between "+k(b.rent*Math.exp(P.range_log[0]))+" and "+k(b.rent*Math.exp(P.range_log[1]));
  $("be").textContent=k(o.full.be);$("beS").textContent="Your quote: "+k(c.cost.full);
  $("pc").textContent=Math.round(me.p*100)+"%";$("pcS").textContent="Needs over "+Math.round(me.cut*100)+"% to be worth it";
- chart1(u,c);bars(o,c);drawPins(c)}
+ chart1(u,c);bars(o,c);prices(c);placeCard()}
 function setCase(n){const c=P.cases[n];$("cpart").value=c.cost.partial_aircon;$("life").value=c.life_years;$("agreed").value=Math.round(c.agreed_ratio*100);$("eE").value=c.empty_months.empty;$("eF").value=c.empty_months.full;$("hz").value=24;
  if(n!=="base")$("quote").value=c.cost.full;document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.c===n));render()}
 $("type").innerHTML=P.types.map(t=>`<option>${t}</option>`).join("");
@@ -245,7 +262,7 @@ $("rooms").querySelectorAll("button").forEach(b=>b.onclick=()=>{rooms=+b.dataset
 $("presets").innerHTML=[["low","Cautious"],["base","Base"],["high","Favourable"]].map(([v,l])=>`<button type="button" data-c="${v}">${l}</button>`).join("");
 $("presets").querySelectorAll("button").forEach(b=>b.onclick=()=>setCase(b.dataset.c));
 document.querySelectorAll(".inputs input,.adv input,.adv select").forEach(e=>e.addEventListener("input",render));
-const ro=new ResizeObserver(()=>render());ro.observe($("c1"));ro.observe(mc);
+const ro=new ResizeObserver(()=>chart1(U(sel.area),C()));ro.observe($("c1"));const ro2=new ResizeObserver(()=>place());ro2.observe(mc);
 setVB(FULL);setCase("base");
 }</script></body></html>"""
 
