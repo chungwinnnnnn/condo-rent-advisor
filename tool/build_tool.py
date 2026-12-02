@@ -64,7 +64,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 .wrap{max-width:1120px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 48px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
 .lede{color:var(--ink2);margin:0 0 18px}
-.mapcard{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--land);height:440px;transition:height .35s ease}
+.mapcard{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--land);height:440px;transition:height .7s cubic-bezier(.65,0,.35,1)}
 .mapcard.small{height:132px}
 @media(prefers-reduced-motion:reduce){.mapcard{transition:none}}
 .mapcard svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -216,10 +216,14 @@ function placeCard(){const p=pending||sel,c=pending?`<div class="cf"><button cla
  $("place").innerHTML=`${esc(p.area)}, ${p.region==="Kuala Lumpur"?"KL":esc(p.region)}<small>${p.n.toLocaleString()} listings${p.n<40?" · thin data, less sure":""}${pending?" · about "+k(PRICE[PINS.indexOf(p)]||0)+" a month":""}</small>${c}`;
  $("toggle").style.display=pending?"none":"";
  if(pending){$("ok").onclick=confirmArea;$("no").onclick=()=>{pending=null;placeCard();place()}}}
-function preview(p){if(mc.classList.contains("small"))return expand();if(p===pending)return;pending=p===sel?null:p;placeCard();animTo(around(p,Math.min(vb[2],FULL[2]*.55)))}
+// keep the pin comfortably in view: pan only as far as needed, never re-centre or zoom
+function ensureVisible(p){const f=fit(),x=f.ox+(p.x-vb[0])*f.s,y=f.oy+(p.y-vb[1])*f.s,mx=f.w*.18,top=80,bottom=f.h-150,left=Math.max(mx,300);
+ let dx=0,dy=0;if(x<left)dx=x-left;else if(x>f.w-mx)dx=x-(f.w-mx);if(y<top)dy=y-top;else if(y>bottom)dy=y-bottom;
+ if(dx||dy)animTo([vb[0]+dx/f.s,vb[1]+dy/f.s,vb[2],vb[3]],750)}
+function preview(p){if(mc.classList.contains("small"))return expand();if(p===pending)return;pending=p===sel?null:p;placeCard();place();ensureVisible(p)}
 function confirmArea(){if(pending){sel=pending;pending=null}$("search").value="";collapse();render()}
-function collapse(){mc.classList.add("small");$("toggle").textContent="Change area";placeCard();setTimeout(()=>animTo(focusSel(),420),360)}
-function expand(){mc.classList.remove("small");$("toggle").textContent="Use this area";placeCard();setTimeout(()=>animTo(around(sel,FULL[2]*.75)),360)}
+function collapse(){mc.classList.add("small");$("toggle").textContent="Change area";placeCard();animTo(focusSel(),700)}
+function expand(){mc.classList.remove("small");$("toggle").textContent="Use this area";placeCard();animTo(around(sel,FULL[2]*.75),700)}
 $("toggle").onclick=()=>mc.classList.contains("small")?expand():(pending?confirmArea():collapse());
 const zoomAt=(f,cx,cy)=>{const w=Math.min(FULL[2]*1.2,Math.max(6,vb[2]*f)),h=w*FULL[3]/FULL[2],r=w/vb[2];return[cx-(cx-vb[0])*r,cy-(cy-vb[1])*r,w,h]};
 const centre=()=>[vb[0]+vb[2]/2,vb[1]+vb[3]/2];
