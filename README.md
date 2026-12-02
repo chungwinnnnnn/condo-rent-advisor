@@ -40,6 +40,15 @@ pip install -r requirements.txt
 ```
 Then download the data as described in [data/README.md](data/README.md).
 
+## Run everything
+```bash
+python notebooks/02_models.py          # simple -> complex models, furnishing premium, tool parameters
+python notebooks/03_money.py           # owner's 3 units (low/base/high), break-even KPI, business case
+python notebooks/04_seeded_error_test.py
+python tool/build_tool.py              # writes tool/owner_tool.html (open in any browser)
+```
+Start with `reports/proposal/draft_proposal.md` and `tool/owner_tool.html`.
+
 ## Team
 | Member | Role |
 |---|---|

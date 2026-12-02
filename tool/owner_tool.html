@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rent & Furnish Check: owner tool</title>
+<style>
+:root{--surface:#fff;--bg:#f6f6f4;--text:#191919;--text2:#666;--line:#e3e3e0;--s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#0a7d23;--bad:#b42318}
+@media (prefers-color-scheme:dark){:root{--surface:#191919;--bg:#111;--text:#efefef;--text2:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--good:#3fbf5a;--bad:#f07070}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:20px 28px 8px}h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:var(--text2)}
+main{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:12px 28px 28px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2);margin:0 0 10px}
+label{display:block;margin:8px 0 2px;color:var(--text2);font-size:12px}
+input[type=number],select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk{display:flex;gap:6px;align-items:center;margin:4px 0;color:var(--text)}
+.lever{border:2px solid var(--s1);border-radius:8px;padding:8px 10px;margin-top:10px}.lever b{color:var(--s1)}
+.presets button{font:inherit;padding:5px 10px;margin:4px 4px 0 0;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer}
+.presets button.on{border-color:var(--s1);box-shadow:inset 0 0 0 1px var(--s1)}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.hero{grid-template-columns:1fr}}
+.kpi .v{font-size:28px;font-weight:700;margin:2px 0}.kpi .s{color:var(--text2);font-size:12px}
+.verdict{font-size:16px;margin:0 0 12px}.ok{color:var(--good)}.no{color:var(--bad)}
+.bars{margin-top:6px}.bar{display:grid;grid-template-columns:190px 1fr 90px;align-items:center;gap:8px;margin:8px 0}
+.track{height:22px;position:relative}.fill{height:22px;border-radius:0 4px 4px 0;min-width:2px}
+.bar .val{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{color:var(--text2);font-weight:600;font-size:12px}tr.pick{cursor:pointer}tr.pick:hover{background:var(--bg)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;display:none;box-shadow:0 2px 8px #0002}
+.note{color:var(--text2);font-size:12px;margin-top:10px}.grid2{display:grid;gap:18px}
+</style></head><body>
+<header><h1>Rent &amp; Furnish Check</h1>
+<p>Which listing earns the most for your unit over the next tenancy: <b>empty</b>, <b>partly furnished</b> or <b>fully furnished</b>, and at what rent?</p></header>
+<main>
+<section class="card" aria-label="Inputs">
+ <h2>Your unit</h2>
+ <label for="area">Location</label><select id="area"></select>
+ <div class="row"><div><label for="type">Property type</label><select id="type"></select></div>
+ <div><label for="size">Size (sq ft)</label><input id="size" type="number" min="250" max="3000" step="10"></div></div>
+ <div class="row"><div><label for="rooms">Bedrooms</label><input id="rooms" type="number" min="1" max="6"></div>
+ <div><label for="bath">Bathrooms</label><input id="bath" type="number" min="1" max="5"></div></div>
+ <div class="row"><div><label for="park">Parking bays</label><input id="park" type="number" min="0" max="4"></div><div></div></div>
+ <div class="chk"><input type="checkbox" id="pool" checked><label for="pool" style="margin:0">Swimming pool</label></div>
+ <div class="chk"><input type="checkbox" id="gym" checked><label for="gym" style="margin:0">Gym</label></div>
+ <div class="chk"><input type="checkbox" id="sec" checked><label for="sec" style="margin:0">Security</label></div>
+ <div class="chk"><input type="checkbox" id="rail"><label for="rail" style="margin:0">Near KTM/LRT</label></div>
+ <h2 style="margin-top:16px">Scenario</h2>
+ <div class="presets" id="presets"></div>
+ <div class="lever"><b>Biggest lever: furniture cost and how long it lasts</b>
+  <div class="row"><div><label for="cfull">Full package (RM)</label><input id="cfull" type="number" step="500"></div>
+  <div><label for="cpart">Partial + aircon (RM)</label><input id="cpart" type="number" step="500"></div></div>
+  <label for="life">Furniture lasts (years)</label><input id="life" type="number" min="1" max="10" step="0.5"></div>
+ <label for="eE">Empty months per tenancy: empty / partial / full</label>
+ <div class="row" style="grid-template-columns:1fr 1fr 1fr"><input id="eE" type="number" step="0.5" min="0"><input id="eP" type="number" step="0.5" min="0"><input id="eF" type="number" step="0.5" min="0"></div>
+ <div class="row"><div><label for="agreed">Agreed rent as % of asking</label><input id="agreed" type="number" min="80" max="105"></div>
+ <div><label for="hz">Horizon (months)</label><input id="hz" type="number" min="6" max="60" step="6"></div></div>
+</section>
+<div class="grid2">
+ <section class="card" aria-label="Result">
+  <p class="verdict" id="verdict"></p>
+  <div class="hero">
+   <div class="kpi"><div class="s">Recommended asking rent</div><div class="v" id="k1"></div><div class="s" id="k1s"></div></div>
+   <div class="kpi"><div class="s">Fully furnish only if it costs under</div><div class="v" id="k2"></div><div class="s" id="k2s"></div></div>
+   <div class="kpi"><div class="s">Gain vs leaving it empty, over horizon</div><div class="v" id="k3"></div><div class="s" id="k3s"></div></div>
+  </div>
+  <h2 style="margin-top:18px" id="barsTitle">Gain vs leaving it empty</h2>
+  <div class="bars" id="bars" role="img" aria-label="Net income by option"></div>
+  <table id="tbl"><thead><tr><th>Option</th><th>Asking rent</th><th>80% range</th><th>Furniture cost</th><th>Pays back in</th><th>Net income</th></tr></thead><tbody></tbody></table>
+ </section>
+ <section class="card" aria-label="Portfolio">
+  <h2>Your three units (base case; click a row to load it)</h2>
+  <table id="port"><thead><tr><th>Unit</th><th>Best option</th><th>Asking rent</th><th>Full furnishing break-even</th><th>Gain vs empty</th></tr></thead><tbody></tbody></table>
+  <p class="note">The three unit profiles are assumptions; edit the inputs to match the real units.
+  Rents: mudah.my listings (Kaggle, Mar 2023), adjusted to Oct 2026 with DOSM's rent index (+6.2%).
+  Furnishing premiums are measured within the same building in Cheras/Kajang. Rent model typical error in Cheras/Kajang: ~RM 270/month; the 80% range is calibrated on held-out data.
+  Not in the data: how fast a unit fills, unit condition, floor and view, agreed (vs asking) rents.</p>
+ </section>
+</div></main>
+<div class="tip" id="tip"></div>
+<script>
+const P={"intercept": 3.8731601455894795, "log_size": 0.5306278285235867, "rooms": -0.04003854840546856, "bathroom": 0.08419758005327915, "parking": 0.040226215938612656, "smearing": 0.025384218557488316, "fur": {"Fully Furnished": 0.0, "Not Furnished": -0.3147107550675133, "Partially Furnished": -0.20516003114886125}, "property_type": {"Apartment": 0.0, "Condominium": 0.1244065023006846, "Duplex": 0.16912946598455905, "Flat": -0.08146974828818668, "Others": 0.1149910351290719, "Service Residence": 0.2631859200074569, "Studio": 0.1915800446055328, "Townhouse Condo": 0.23337330098672637}, "fac": {"has_aircon": 0.024412254352856065, "near_rail": -0.014089074034460927, "fac_swimming_pool": 0.02666091576577821, "fac_gymnasium": 0.06693038295598597, "fac_security": -0.003939675287792361, "fac_minimart": -0.05484622272748457}, "range_log": [-0.26078065167320313, 0.27153991406833505], "premium": {"all": {"partial_basic": {"pct": 0.06315847882386612, "lo": 0.05233897910139146, "hi": 0.07408921796307757}, "partial_aircon": {"pct": 0.08743110897047966, "lo": 0.0757100347230707, "hi": 0.09927989754338402}, "full": {"pct": 0.24659951715493997, "lo": 0.23355260855987134, "hi": 0.2597844189111489}}, "cheras_kajang": {"partial_basic": {"pct": 0.07194959785911319, "lo": 0.04485345129987323, "hi": 0.09974842780179453}, "partial_aircon": {"pct": 0.07987612339845178, "lo": 0.05157949621497663, "hi": 0.1089341757645618}, "full": {"pct": 0.24997226409547912, "lo": 0.21744790833179006, "hi": 0.28336551429859635}}}, "cpi_uplift": 1.061926605504587, "cpi_month": "Oct 2026", "area": {"360": 0.0, "389": -0.46879471147395635, "Ampang": -0.2706928995179507, "Ampang Hilir": -0.03165828388908094, "Ara Damansara": -0.10205375286265311, "Balakong": -0.5761902773265779, "Bandar Kinrara": -0.3065849097515247, "Bandar Mahkota Cheras": -0.4940287089199676, "Bandar Menjalara": -0.364702255556744, "Bandar Saujana Putra": -0.6023045936102799, "Bandar Sri Damansara": -0.4223156836074754, "Bandar Sungai Long": -0.5383091711266116, "Bandar Sunway": -0.20692601581505013, "Bangi": -0.48880344920434693, "Bangsar": 0.13530328772531225, "Bangsar South": 0.06739984285296137, "Batu Caves": -0.509473080360409, "Brickfields": 0.020379441405087, "Bukit Bintang": 0.049544836194475736, "Bukit Jalil": -0.26316524033390515, "Cheras": -0.31947452311727487, "Cyberjaya": -0.41138108961960523, "Damansara Damai": -0.45794129168138203, "Damansara Perdana": -0.35766765245647353, "Dengkil": -0.5645227584671448, "Desa Pandan": -0.19371266891085445, "Desa ParkCity": 0.06085661139103406, "Desa Petaling": -0.3531737213412558, "Gombak": -0.3080366388219572, "I-City": -0.30928930154869966, "Jalan Ipoh": -0.304456542247641, "Jalan Kuching": -0.33856382122043477, "Jalan Sultan Ismail": -0.18520351590013615, "Jenjarom": -0.562963717514547, "KL City": -0.0028960369651996566, "KLCC": 0.21377955893607575, "Kajang": -0.565430949494308, "Kelana Jaya": -0.05277040185811489, "Kepong": -0.3534189815922902, "Keramat": -0.08366766787231225, "Klang": -0.3297873240291833, "Kota Damansara": -0.26177866961263746, "Kota Kemuning": -0.07858032281841068, "Kuala Langat": -0.44957902302244807, "Kuchai Lama": -0.33177017576951956, "Mont Kiara": 0.1367310611389029, "OUG": -0.5799028134444606, "Old Klang Road": -0.3160398866809928, "Pandan Indah": -0.2944051496913935, "Pandan Jaya": -0.14225889955532645, "Pandan Perdana": -0.013218358730246672, "Pantai": -0.05360460311636602, "Petaling Jaya": -0.2145494228326875, "Port Klang": -0.29685202201110433, "Puchong": -0.447288903888278, "Puncak Alam": -0.5443117838050665, "Rawang": -0.6060539546514297, "Segambut": -0.19641708134157762, "Selayang": -0.478887453363048, "Semenyih": -0.6578305124330139, "Sentul": -0.21709188301542842, "Sepang": -0.37218198019636195, "Seputeh": -0.20637567545821306, "Seri Kembangan": -0.5172130355313812, "Setapak": -0.2582810118116732, "Setia Alam": -0.22125113876667807, "Setiawangsa": -0.059715372728355046, "Shah Alam": -0.26690472197779136, "Solaris Dutamas": -0.11159586773597294, "Sri Damansara": -0.02830538573921692, "Sri Hartamas": -0.143278023986696, "Sri Petaling": -0.31587047609278307, "Subang Jaya": -0.22303016276096693, "Sungai Besi": -0.35010778460144637, "Sungai Buloh": -0.4076543832240395, "Taman Desa": -0.27304341683728783, "Taman Melawati": -0.14838872683192939, "Titiwangsa": -0.088494041859971, "USJ": -0.2420411328698133, "Wangsa Maju": -0.13679158070785}, "area_counts": {"360": 27, "389": 37, "Ampang": 464, "Ampang Hilir": 60, "Ara Damansara": 62, "Balakong": 53, "Bandar Kinrara": 24, "Bandar Mahkota Cheras": 42, "Bandar Menjalara": 36, "Bandar Saujana Putra": 34, "Bandar Sri Damansara": 40, "Bandar Sungai Long": 26, "Bandar Sunway": 73, "Bangi": 143, "Bangsar": 38, "Bangsar South": 111, "Batu Caves": 132, "Brickfields": 24, "Bukit Bintang": 61, "Bukit Jalil": 364, "Cheras": 1436, "Cyberjaya": 612, "Damansara Damai": 149, "Damansara Perdana": 174, "Dengkil": 72, "Desa Pandan": 109, "Desa ParkCity": 30, "Desa Petaling": 56, "Gombak": 77, "I-City": 30, "Jalan Ipoh": 147, "Jalan Kuching": 108, "Jalan Sultan Ismail": 34, "Jenjarom": 25, "KL City": 180, "KLCC": 182, "Kajang": 672, "Kelana Jaya": 22, "Kepong": 438, "Keramat": 181, "Klang": 235, "Kota Damansara": 118, "Kota Kemuning": 50, "Kuala Langat": 33, "Kuchai Lama": 130, "Mont Kiara": 199, "OUG": 37, "Old Klang Road": 238, "Pandan Indah": 20, "Pandan Jaya": 23, "Pandan Perdana": 24, "Pantai": 56, "Petaling Jaya": 456, "Port Klang": 51, "Puchong": 595, "Puncak Alam": 51, "Rawang": 108, "Segambut": 126, "Selayang": 94, "Semenyih": 216, "Sentul": 465, "Sepang": 99, "Seputeh": 28, "Seri Kembangan": 519, "Setapak": 637, "Setia Alam": 181, "Setiawangsa": 39, "Shah Alam": 706, "Solaris Dutamas": 46, "Sri Damansara": 32, "Sri Hartamas": 49, "Sri Petaling": 90, "Subang Jaya": 198, "Sungai Besi": 129, "Sungai Buloh": 45, "Taman Desa": 205, "Taman Melawati": 61, "Titiwangsa": 45, "USJ": 21, "Wangsa Maju": 309}, "types": ["Apartment", "Condominium", "Flat", "Service Residence"], "cases": {"low": {"cost": {"empty": 0, "partial_aircon": 8000, "full": 20000}, "life_years": 3, "agreed_ratio": 0.93, "empty_months": {"empty": 1.0, "partial_aircon": 1.0, "full": 1.0}}, "base": {"cost": {"empty": 0, "partial_aircon": 6000, "full": 15000}, "life_years": 5, "agreed_ratio": 0.97, "empty_months": {"empty": 1.0, "partial_aircon": 1.0, "full": 1.0}}, "high": {"cost": {"empty": 0, "partial_aircon": 4500, "full": 10000}, "life_years": 6, "agreed_ratio": 1.0, "empty_months": {"empty": 1.5, "partial_aircon": 1.0, "full": 0.5}}}}, UNITS=[{"name": "Unit 1 \u00b7 Cheras 3-room", "area": "Cheras", "type": "Condominium", "size": 900, "rooms": 3, "bath": 2, "park": 1}, {"name": "Unit 2 \u00b7 Cheras 2-room", "area": "Cheras", "type": "Condominium", "size": 750, "rooms": 2, "bath": 2, "park": 1}, {"name": "Unit 3 \u00b7 Kajang 3-room", "area": "Kajang", "type": "Condominium", "size": 1000, "rooms": 3, "bath": 2, "park": 1}];
+const OPT=["empty","partial_aircon","full"], LBL={empty:"Empty",partial_aircon:"Partly furnished + aircon",full:"Fully furnished"};
+const COL={empty:"var(--s1)",partial_aircon:"var(--s2)",full:"var(--s3)"};
+const $=id=>document.getElementById(id), rm=x=>"RM "+Math.round(x).toLocaleString("en-MY");
+let scenario="base";
+function emptyRent(u){
+  const f=P.fac; let x=P.intercept+P.log_size*Math.log(u.size)+P.rooms*u.rooms+P.bathroom*u.bath+P.parking*u.park
+   +P.fur["Not Furnished"]+(P.property_type[u.type]||0)+(P.area[u.area]||0)
+   +f.fac_swimming_pool*u.pool+f.fac_gymnasium*u.gym+f.fac_security*u.sec+f.near_rail*u.rail+P.smearing;
+  return Math.exp(x);
+}
+function evaluate(u,c){
+  const base=emptyRent(u)*P.cpi_uplift*c.agreed_ratio, lo=Math.exp(P.range_log[0]), hi=Math.exp(P.range_log[1]);
+  const share=Math.min(1,c.horizon/(12*c.life_years)), out={};
+  for(const o of OPT){const prem=o==="empty"?0:P.premium.cheras_kajang[o].pct, rent=base*(1+prem), cost=c.cost[o];
+    const income=rent*(c.horizon-c.empty_months[o]); out[o]={rent,lo:rent*lo,hi:rent*hi,cost,income,net:income-cost*share,
+    payback:rent>base?cost/(rent-base):null};}
+  for(const o of OPT) out[o].breakeven=Math.max(0,(out[o].income-out.empty.income)/share);
+  out.best=OPT.reduce((a,b)=>out[b].net>out[a].net?b:a); return out;
+}
+function caseFrom(name){const c=JSON.parse(JSON.stringify(P.cases[name]));c.horizon=24;return c}
+function readInputs(){
+  const u={area:$("area").value,type:$("type").value,size:+$("size").value,rooms:+$("rooms").value,bath:+$("bath").value,park:+$("park").value,
+    pool:+$("pool").checked,gym:+$("gym").checked,sec:+$("sec").checked,rail:+$("rail").checked};
+  const c={cost:{empty:0,partial_aircon:+$("cpart").value,full:+$("cfull").value},life_years:+$("life").value,
+    agreed_ratio:+$("agreed").value/100,empty_months:{empty:+$("eE").value,partial_aircon:+$("eP").value,full:+$("eF").value},horizon:+$("hz").value};
+  return [u,c];
+}
+function setCase(name){scenario=name;const c=caseFrom(name);$("cfull").value=c.cost.full;$("cpart").value=c.cost.partial_aircon;$("life").value=c.life_years;
+  $("agreed").value=Math.round(c.agreed_ratio*100);$("eE").value=c.empty_months.empty;$("eP").value=c.empty_months.partial_aircon;$("eF").value=c.empty_months.full;$("hz").value=c.horizon;
+  document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.c===name));render();}
+function loadUnit(u){for(const k of ["area","type","size","rooms","bath","park"]) $(k).value=u[k];render();}
+function render(){
+  const [u,c]=readInputs(), r=evaluate(u,c), b=r[r.best];
+  $("k1").textContent=rm(b.rent); $("k1s").textContent=LBL[r.best]+" · 80% range "+rm(b.lo)+"–"+rm(b.hi);
+  $("k2").textContent=rm(r.full.breakeven); const fullOk=c.cost.full<r.full.breakeven;
+  $("k2s").innerHTML="Your quote "+rm(c.cost.full)+": <span class='"+(fullOk?"ok":"no")+"'>"+(fullOk?"✓ pays":"✗ does not pay")+"</span>";
+  const g=b.net-r.empty.net; $("k3").textContent=(g>=0?"+":"")+rm(g); $("k3s").textContent="over "+c.horizon+" months, after furniture used up";
+  $("verdict").innerHTML="<b>Recommendation:</b> list it <b>"+LBL[r.best].toLowerCase()+"</b> at about <b>"+rm(b.rent)+"/month</b>."+
+    (r.best==="empty"?" Furnishing does not earn back its cost under these assumptions.":" It beats leaving the unit empty by "+rm(g)+".");
+  $("barsTitle").textContent="Gain vs leaving it empty, over "+c.horizon+" months (after furniture used up)";
+  const gv=Object.fromEntries(OPT.map(o=>[o,r[o].net-r.empty.net])), M=Math.max(1,...OPT.map(o=>Math.abs(gv[o])));
+  $("bars").innerHTML=OPT.map(o=>{const w=Math.abs(gv[o])/M*50, left=gv[o]>=0?50:50-w;
+   return `<div class="bar" data-o="${o}"><div><span class="sw" style="background:${COL[o]}"></span>${LBL[o]}${o===r.best?" ★":""}</div>
+   <div class="track"><div style="position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--text2)"></div>
+   <div class="fill" style="position:absolute;left:${left}%;width:${w}%;background:${COL[o]};border-radius:${gv[o]>=0?"0 4px 4px 0":"4px 0 0 4px"}"></div></div>
+   <div class="val">${o==="empty"?"baseline":(gv[o]>=0?"+":"−")+rm(Math.abs(gv[o]))}</div></div>`}).join("");
+  document.querySelectorAll(".bar").forEach(el=>{el.onmousemove=e=>{const o=el.dataset.o,x=r[o];$("tip").style.display="block";$("tip").style.left=e.clientX+12+"px";$("tip").style.top=e.clientY+12+"px";
+    $("tip").innerHTML=`<b>${LBL[o]}</b><br>Rent ${rm(x.rent)}/month × ${c.horizon-c.empty_months[o]} months let<br>Furniture used up ${rm(x.income-x.net)}<br>Net ${rm(x.net)}`};el.onmouseleave=()=>$("tip").style.display="none"});
+  $("tbl").querySelector("tbody").innerHTML=OPT.map(o=>`<tr><td><span class="sw" style="background:${COL[o]}"></span>${LBL[o]}</td><td>${rm(r[o].rent)}</td><td>${rm(r[o].lo)}–${rm(r[o].hi)}</td>
+   <td>${rm(r[o].cost)}</td><td>${r[o].payback?Math.round(r[o].payback)+" months":"–"}</td><td>${rm(r[o].net)}</td></tr>`).join("");
+}
+function portfolio(){
+  const c=caseFrom("base");
+  $("port").querySelector("tbody").innerHTML=UNITS.map((u,i)=>{const x={...u,pool:1,gym:1,sec:1,rail:0},r=evaluate(x,c);
+   return `<tr class="pick" data-i="${i}"><td>${u.name}</td><td>${LBL[r.best]}</td><td>${rm(r[r.best].rent)}</td><td>${rm(r.full.breakeven)}</td><td>${rm(r[r.best].net-r.empty.net)}</td></tr>`}).join("");
+  document.querySelectorAll("#port tr.pick").forEach(tr=>tr.onclick=()=>loadUnit(UNITS[+tr.dataset.i]));
+}
+$("area").innerHTML=Object.keys(P.area).map(a=>`<option value="${a}">${a} (${P.area_counts[a]} listings)</option>`).join("");
+$("type").innerHTML=P.types.map(t=>`<option>${t}</option>`).join("");
+$("presets").innerHTML=[["low","Cautious"],["base","Base"],["high","Favourable"]].map(([k,l])=>`<button data-c="${k}">${l}</button>`).join("");
+document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>setCase(b.dataset.c));
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",render));
+loadUnit(UNITS[0]); setCase("base"); portfolio();
+</script></body></html>
