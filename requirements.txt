@@ -8,3 +8,4 @@ seaborn>=0.13
 jupyter>=1.0
 kaggle>=1.6
 pyarrow>=15
+xgboost>=2.0
