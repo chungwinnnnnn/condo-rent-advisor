@@ -3,8 +3,8 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-*.csv
-*.parquet
+data/**/*.csv
+data/**/*.parquet
 *.zip
 
 # Secrets

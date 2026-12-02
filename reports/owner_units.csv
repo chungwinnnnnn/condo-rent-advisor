@@ -1,0 +1,10 @@
+unit,case,best,rent_empty,rent_partial_aircon,rent_full,net24_empty,net24_partial_aircon,net24_full,payback_full_m,payback_partial_m,gain_vs_full,gain_vs_empty
+"Unit 1, Cheras 3-room",low,Empty,1292,1395,1615,29717,26757,23812,62,78,5905,0
+"Unit 1, Cheras 3-room",base,Fully furnished,1348,1455,1684,30995,31071,32743,45,56,0,1748
+"Unit 1, Cheras 3-room",high,Fully furnished,1389,1500,1737,31259,33006,37476,29,41,0,6217
+"Unit 2, Cheras 2-room",low,Empty,1221,1318,1526,28079,24988,21764,66,82,6314,0
+"Unit 2, Cheras 2-room",base,Fully furnished,1273,1375,1592,29286,29226,30607,47,59,0,1321
+"Unit 2, Cheras 2-room",high,Fully furnished,1313,1418,1641,29536,31104,35226,30,43,0,5691
+"Unit 3, Kajang 3-room",low,Empty,1068,1154,1335,24573,21203,17383,75,94,7191,0
+"Unit 3, Kajang 3-room",base,Fully furnished,1114,1203,1393,25630,25278,26037,54,67,0,407
+"Unit 3, Kajang 3-room",high,Fully furnished,1149,1241,1436,25849,27034,30413,35,49,0,4564
