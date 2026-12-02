@@ -46,7 +46,7 @@ VIEW = [min(xs_) - pad, min(ys_) - pad, max(xs_) - min(xs_) + 2 * pad, max(ys_) 
 
 HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rent & Furnish Check</title>
+<title>Condo Rent & Furnish Check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -125,8 +125,8 @@ summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
 .presets button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .foot{font-size:13px;color:var(--ink2);margin-top:18px}
 </style></head><body><div class="wrap">
-<h1>What to ask, and whether to furnish</h1>
-<p class="lede">Pick your area once. Then set size, bedrooms and your furniture quote.</p>
+<h1>Condo Rent &amp; Furnish Check</h1>
+<p class="lede">Your asking rent, and whether furniture pays. Pick your area, then set size, bedrooms and your furniture quote.</p>
 <div class="mapcard" id="mc">
  <svg id="map" aria-label="Map of Klang Valley areas with estimated rents"></svg>
  <div class="pins" id="pins"></div>

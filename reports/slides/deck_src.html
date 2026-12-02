@@ -2,248 +2,279 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rent & Furnish Check: pitch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE  an investor pitch: one claim per slide, the number big, the proof under it
-   IDEA   a Klang Valley rail map: sections are stations on one line, the progress bar is the train
-   PICTURE faint metro lines drifting behind every slide; charts that draw themselves on arrival
-   COLOUR night navy ground, white ink; metro blue, amber, green, red as the four line colours
-   TYPE   Figtree 800 for claims and numbers, Figtree 500 for proof; LAYOUT 16:9 stage, bar on top, page number bottom right */
-:root{--bg:#0c111b;--ink:#f3f5f8;--ink2:#a3acba;--line:#243042;--card:#121a27;--blue:#3d7bff;--amber:#ffb400;--green:#19c37d;--red:#ff4d4d}
+/* VOICE  investor pitch for a big room: one claim per slide, numbers huge, proof under them
+   IDEA   a Klang Valley condo district at night: the decision lives in those lit windows
+   PICTURE a still skyline of condo towers along the bottom of every slide; charts and the tool demo move, nothing else does
+   COLOUR night navy, white ink; green = pays, amber = partly/Kajang, red = doesn't pay, blue = data
+   TYPE   Figtree 800 claims and numbers, Figtree 600 proof; LAYOUT fixed 1920×1080 stage scaled to the screen */
+:root{--bg:#0b1220;--ink:#f4f6f9;--ink2:#aab3c2;--line:#26324a;--card:#111a2b;--blue:#4c8dff;--amber:#ffb400;--green:#1fd18a;--red:#ff5a5a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 18px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.5}
-#bg path{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.22;stroke-dasharray:14 22;animation:flow 26s linear infinite}
-#bg path:nth-child(2){animation-duration:34s;animation-direction:reverse}#bg path:nth-child(3){animation-duration:30s}#bg path:nth-child(4){animation-duration:40s;animation-direction:reverse}
-#bg circle{opacity:.55}
-@keyframes flow{to{stroke-dashoffset:-720}}
-.top{position:fixed;left:0;right:0;top:0;z-index:5;padding:14px 4vw 0;display:flex;gap:6px}
-.sec{flex:1;font:700 12px Figtree;color:var(--ink2);letter-spacing:.02em}
-.sec i{display:block;height:4px;border-radius:2px;background:var(--line);margin-bottom:6px;position:relative;overflow:hidden}
-.sec i b{position:absolute;inset:0;width:0;background:var(--ink);transition:width .5s ease}
+html,body{margin:0;height:100%;background:#05080f;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--ink);font:600 30px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+#sky{position:absolute;left:0;right:0;bottom:0;height:250px;z-index:0;opacity:.75}
+.top{position:absolute;left:96px;right:96px;top:34px;z-index:5;display:flex;gap:10px}
+.sec{flex:1;font:700 20px Figtree;color:var(--ink2)}
+.sec i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:10px;overflow:hidden}
+.sec i b{display:block;height:100%;width:0;background:var(--ink);transition:width .5s ease}
 .sec.cur{color:var(--ink)}
-.pg{position:fixed;right:4vw;bottom:18px;z-index:5;font:700 14px Figtree;color:var(--ink2)}
-.nav{position:fixed;left:4vw;bottom:12px;z-index:5;display:flex;gap:8px}
-.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 18px Figtree;cursor:pointer}
-.nav button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.deck{position:fixed;inset:0;z-index:2}
-.s{position:absolute;inset:0;padding:clamp(70px,9vh,100px) 6vw 80px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease,visibility 0s .5s}
-.s.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease,transform .5s ease}
-h1,h2{font-weight:800;letter-spacing:-.025em;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
-h1{font-size:clamp(40px,6vw,76px)}h2{font-size:clamp(28px,3.6vw,48px);max-width:24ch}
-.kick{font:700 15px Figtree;color:var(--amber);margin-bottom:12px}
-.sub{color:var(--ink2);font-size:clamp(17px,1.6vw,22px);max-width:60ch}
-.big{font:800 clamp(64px,11vw,150px)/1 Figtree;letter-spacing:-.04em}
-.row{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:20px}
-.card{background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
-.card .n{font:800 clamp(30px,3.4vw,46px)/1.05 Figtree;letter-spacing:-.03em;white-space:nowrap}
-.card .t{color:var(--ink2);font-size:15px;margin-top:6px}
-.fade{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s ease}
+.pg{position:absolute;right:96px;bottom:34px;z-index:5;font:800 24px Figtree;color:var(--ink2)}
+.nav{position:absolute;left:96px;bottom:28px;z-index:5;display:flex;gap:12px}
+.nav button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 24px Figtree;cursor:pointer}
+.s{position:absolute;left:96px;right:96px;top:110px;bottom:110px;z-index:2;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(20px);transition:opacity .5s,transform .5s,visibility 0s .5s}
+.s.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .5s}
+.kick{font:800 28px Figtree;color:var(--amber);margin-bottom:14px}
+h1{font:800 112px/1.02 Figtree;letter-spacing:-.03em;margin:0 0 30px;max-width:1500px}
+h2{font:800 66px/1.06 Figtree;letter-spacing:-.025em;margin:0 0 34px;max-width:1650px}
+.sub{color:var(--ink2);font-size:34px;max-width:1500px;margin:0}
+.grid{display:grid;gap:36px}
+.card{background:color-mix(in srgb,var(--card) 92%,transparent);border:2px solid var(--line);border-radius:28px;padding:34px 38px}
+.n{font:800 96px/1 Figtree;letter-spacing:-.035em;white-space:nowrap}
+.n.xl{font-size:164px}
+.t{color:var(--ink2);font-size:30px;margin-top:14px;line-height:1.3}
+.t b{color:var(--ink)}
+.fade{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
 .s.on .fade{opacity:1;transform:none}
-.s.on .d1{transition-delay:.25s}.s.on .d2{transition-delay:.55s}.s.on .d3{transition-delay:.85s}.s.on .d4{transition-delay:1.15s}
-.bars{margin-top:18px;max-width:1000px}
-.br{display:grid;grid-template-columns:minmax(150px,280px) minmax(0,1fr) 90px;gap:14px;align-items:center;margin:9px 0;font-size:16px}
-.br .tr{height:22px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:4px;overflow:hidden}
-.br .tr i{display:block;height:100%;width:0;border-radius:0 4px 4px 0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
-.br .v{font-weight:800;text-align:right;white-space:nowrap}
-.pair .tr{height:12px;margin:2px 0}
-.legend{display:flex;gap:18px;color:var(--ink2);font-size:14px;margin-top:6px}.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
-.fig{position:relative;height:min(46vh,380px);max-width:980px;margin-top:10px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.draw{stroke-dasharray:2000;stroke-dashoffset:2000;transition:stroke-dashoffset 1.8s ease}.s.on .draw{stroke-dashoffset:0}
-.shot{border-radius:16px;border:1px solid var(--line);max-height:58vh;max-width:100%;box-shadow:0 20px 60px #0008}
-.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
-ul.clean{list-style:none;padding:0;margin:14px 0 0}ul.clean li{padding:10px 0;border-top:1px solid var(--line)}ul.clean li b{color:var(--ink)}
-.tag{display:inline-block;font:700 14px Figtree;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
-.names{color:var(--ink2);margin-top:26px;font-size:18px}
-.formula{align-self:flex-start;font:700 clamp(18px,2vw,26px) Figtree;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:inline-block;margin-top:10px}
-@media(max-width:760px){.row{--n:1!important}.two{grid-template-columns:1fr}.top .sec span{display:none}.br{grid-template-columns:110px minmax(0,1fr) 64px;font-size:14px}}
-@media(prefers-reduced-motion:reduce){#bg path{animation:none}.s,.fade,.br .tr i,.draw{transition:none!important}}
+.s.on .d1{transition-delay:.3s}.s.on .d2{transition-delay:.6s}.s.on .d3{transition-delay:.9s}.s.on .d4{transition-delay:1.2s}.s.on .d5{transition-delay:1.5s}
+.bars{display:flex;flex-direction:column;gap:20px}
+.br{display:grid;grid-template-columns:560px minmax(0,1fr) 210px;gap:28px;align-items:center;font-size:32px}
+.br .tr{height:52px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:8px;overflow:hidden}
+.br .tr i{display:block;height:100%;width:0;border-radius:0 8px 8px 0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.br .v{font:800 40px Figtree;text-align:right;white-space:nowrap}
+.pair .tr{height:30px;margin:4px 0}
+.legend{display:flex;gap:40px;color:var(--ink2);font-size:28px;margin-top:8px}.legend span::before{content:"";display:inline-block;width:26px;height:26px;border-radius:6px;margin-right:12px;vertical-align:-4px;background:var(--c)}
+.fig{position:relative;height:620px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.draw{stroke-dasharray:3000;stroke-dashoffset:3000;transition:stroke-dashoffset 2s ease .3s}.s.on .draw{stroke-dashoffset:0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.steps li{display:flex;gap:22px;align-items:center;font-size:34px;color:var(--ink2);padding:18px 24px;border-radius:20px;border:2px solid transparent;transition:all .35s}
+.steps li b{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font:800 28px Figtree;transition:background .35s}
+.steps li.on{color:var(--ink);border-color:var(--line);background:var(--card)}.steps li.on b{background:var(--green);color:#04120b}
+video{width:100%;border-radius:22px;border:2px solid var(--line);box-shadow:0 30px 80px #0009;display:block;background:#fff}
+.formula{font:800 40px/1.25 Figtree;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:30px 34px}
+ul.big{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}
+ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:var(--ink2)}ul.big li b{color:var(--ink)}
+.pill{display:inline-block;font:800 40px Figtree;padding:20px 34px;border-radius:999px;background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--green)}
+@media(prefers-reduced-motion:reduce){.s,.fade,.br .tr i,.draw,.sec i b{transition:none!important}}
 </style></head><body>
-<svg id="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
- <path id="l1" stroke="#3d7bff" d="M-50 160 H420 L620 360 H1050 L1250 160 H1700"/>
- <path id="l2" stroke="#ffb400" d="M180 -40 V260 L420 500 V720 L560 860 H1700"/>
- <path id="l3" stroke="#19c37d" d="M-50 640 H300 L520 420 H900 L1120 640 V960"/>
- <path id="l4" stroke="#ff4d4d" d="M1350 -40 V300 L1180 470 H760 L580 650 V960"/>
- <circle r="9" fill="#3d7bff"><animateMotion dur="22s" repeatCount="indefinite"><mpath href="#l1"/></animateMotion></circle>
- <circle r="9" fill="#ffb400"><animateMotion dur="28s" repeatCount="indefinite"><mpath href="#l2"/></animateMotion></circle>
- <circle r="9" fill="#19c37d"><animateMotion dur="25s" repeatCount="indefinite"><mpath href="#l3"/></animateMotion></circle>
- <circle r="9" fill="#ff4d4d"><animateMotion dur="31s" repeatCount="indefinite"><mpath href="#l4"/></animateMotion></circle>
+<div id="stage">
+<svg id="sky" viewBox="0 0 1920 330" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <pattern id="w" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="5" y="6" width="10" height="12" rx="1" fill="#1a2742"/></pattern>
+  <linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1220" stop-opacity="1"/><stop offset=".35" stop-color="#0b1220" stop-opacity="0"/></linearGradient>
+ </defs>
+ <g id="towers"></g>
+ <rect width="1920" height="330" fill="url(#fadeTop)"/>
 </svg>
 <div class="top" id="top"></div>
-<main class="deck" id="deck">
 
 <section class="s" data-sec="Problem">
  <div class="kick">DMD Final Project 3 · Rent &amp; Furnish Check</div>
  <h1>Before you spend RM 15,000 on furniture, spend RM 50 on a check.</h1>
  <p class="sub">What rent to ask for a condo in Cheras or Kajang, and whether furnishing it pays.</p>
- <p class="names">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
+ <p class="sub" style="margin-top:60px;color:var(--ink)">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
 </section>
 
 <section class="s" data-sec="Problem">
  <div class="kick">The belief</div>
- <h2>Agents say a furnished unit earns more each month by</h2>
- <div class="big">RM <span class="count" data-to="800">0</span></div>
- <p class="sub fade d3">In the same building, with the same size and rooms, it is <b style="color:var(--green)">RM 280 to RM 340</b>. Most of the gap is the building, not the furniture.</p>
+ <h2>Agents say furnishing adds RM 800 a month. In the same building, it adds a third of that.</h2>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="card fade d1"><div class="t" style="margin:0 0 10px">All listings, furnished vs empty</div><div class="n xl" style="color:var(--ink2)"><span class="cnt" data-to="800" data-pre="RM "></span></div></div>
+  <div class="card fade d3"><div class="t" style="margin:0 0 10px">Same building, same size and rooms</div><div class="n xl" style="color:var(--green)"><span class="cnt" data-to="300" data-pre="≈ RM "></span></div></div>
+ </div>
 </section>
 
 <section class="s" data-sec="Problem">
  <div class="kick">One owner, one decision</div>
- <h2>For each unit: list it empty, partly or fully furnished, and at what rent?</h2>
- <div class="row" style="--n:3">
-  <div class="card fade d1"><div class="n">RM 4,800</div><div class="t">lost over two years by asking RM 200 too little</div></div>
-  <div class="card fade d2"><div class="n">RM 1,100–1,400</div><div class="t">lost for each extra empty month</div></div>
-  <div class="card fade d3"><div class="n">RM 10–20k</div><div class="t">for a full furniture package that may never pay back</div></div>
+ <h2>For each of 3 units: list it empty, partly or fully furnished, and at what rent?</h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card fade d1"><div class="n"><span class="cnt" data-to="4800" data-pre="RM "></span></div><div class="t">lost over 2 years by asking <b>RM 200 too little</b></div></div>
+  <div class="card fade d2"><div class="n">RM 1.1–1.4k</div><div class="t">lost for <b>each extra empty month</b></div></div>
+  <div class="card fade d3"><div class="n">RM 10–20k</div><div class="t">for <b>furniture</b> that may never pay back</div></div>
  </div>
- <p class="sub fade d4" style="margin-top:18px">Three units, assumed: Cheras 900 sq ft · Cheras 750 sq ft · Kajang 1,000 sq ft.</p>
+ <p class="sub fade d4" style="margin-top:34px">Units assumed: Cheras 900 sq ft · Cheras 750 sq ft · Kajang 1,000 sq ft</p>
 </section>
 
 <section class="s" data-sec="Data">
  <div class="kick">The data</div>
- <h2>13,626 clean listings, and they reproduce the brief's numbers exactly.</h2>
- <div class="bars" data-max="19991">
-  <div class="br"><div>Raw mudah.my listings</div><div class="tr"><i style="background:var(--ink2)" data-w="19991"></i></div><div class="v">19,991</div></div>
-  <div class="br"><div>After removing typos and 5,225 re-posts</div><div class="tr"><i style="background:var(--blue)" data-w="13626"></i></div><div class="v">13,626</div></div>
-  <div class="br"><div>In Cheras and Kajang</div><div class="tr"><i style="background:var(--green)" data-w="2150"></i></div><div class="v">2,150</div></div>
- </div>
- <div class="row" style="--n:2;max-width:1000px">
-  <div class="card fade d2"><div class="n">RM 1,800 / 1,000</div><div class="t">furnished / empty medians: our first check, matching the brief</div></div>
-  <div class="card fade d3"><div class="n">+6.2%</div><div class="t">DOSM rent index, Mar 2023 to Oct 2026: our second source, to bring rents to today</div></div>
+ <h2>13,626 clean listings, matching the brief's numbers exactly.</h2>
+ <div class="grid" style="grid-template-columns:1.45fr 1fr;align-items:center">
+  <div class="bars" data-max="19991">
+   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>Raw listings</div><div class="tr"><i style="background:var(--ink2)" data-w="19991"></i></div><div class="v">19,991</div></div>
+   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>After cleaning</div><div class="tr"><i style="background:var(--blue)" data-w="13626"></i></div><div class="v">13,626</div></div>
+   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>Cheras + Kajang</div><div class="tr"><i style="background:var(--green)" data-w="2150"></i></div><div class="v">2,150</div></div>
+   <p class="sub" style="font-size:28px;margin-top:6px">Removed 5,225 re-posts of the same unit, so tests stay honest.</p>
+  </div>
+  <div class="grid" style="gap:28px">
+   <div class="card fade d2"><div class="n" style="font-size:80px">RM 1,800 / 1,000</div><div class="t">furnished / empty medians: <b>our first check</b></div></div>
+   <div class="card fade d3"><div class="n" style="font-size:80px"><span class="cnt" data-to="6.2" data-dec="1" data-pre="+" data-suf="%"></span></div><div class="t">DOSM rent index 2023→2026: <b>our second source</b></div></div>
+  </div>
  </div>
 </section>
 
 <section class="s" data-sec="Analysis">
- <div class="kick">From a straight line to boosting · 10 test rounds each</div>
- <h2>For a building nobody has listed, the linear and boosting models win all 10 rounds.</h2>
+ <div class="kick">Straight line → boosting · each tested over 10 rounds · building hidden from the model</div>
+ <h2>For an unlisted building, linear and boosting models beat the owner's rule every round.</h2>
  <div class="bars" data-max="520">
-  <div class="br"><div>Owner's rule (building RM/sq ft × size)</div><div class="tr"><i style="background:var(--red)" data-w="345"></i></div><div class="v">RM 345</div></div>
+  <div class="br"><div>Owner's rule: building RM/sq ft</div><div class="tr"><i style="background:var(--red)" data-w="345"></i></div><div class="v">RM 345</div></div>
   <div class="br"><div>Simple linear (size only)</div><div class="tr"><i style="background:var(--ink2)" data-w="496"></i></div><div class="v">RM 496</div></div>
   <div class="br"><div>Random forest</div><div class="tr"><i style="background:var(--amber)" data-w="319"></i></div><div class="v">RM 319</div></div>
   <div class="br"><div>Neural network</div><div class="tr"><i style="background:var(--amber)" data-w="289"></i></div><div class="v">RM 289</div></div>
   <div class="br"><div>XGBoost</div><div class="tr"><i style="background:var(--blue)" data-w="264"></i></div><div class="v">RM 264</div></div>
-  <div class="br"><div><b>Multiple linear (our choice)</b></div><div class="tr"><i style="background:var(--green)" data-w="263"></i></div><div class="v">RM 263</div></div>
+  <div class="br"><div><b>Multiple linear · our choice</b></div><div class="tr"><i style="background:var(--green)" data-w="263"></i></div><div class="v">RM 263</div></div>
  </div>
- <p class="sub fade d3">Average error per month, Cheras and Kajang, whole buildings hidden. Where a building already has listings, the owner's rule wins (RM 219).</p>
+ <p class="sub fade d5" style="margin-top:26px">Average error per month, Cheras + Kajang. If the building already has listings, the owner's rule wins: RM 219.</p>
 </section>
 
 <section class="s" data-sec="Analysis">
  <div class="kick">Overfitting check · sealed test</div>
  <h2>The simplest model overfits least, so we use it.</h2>
- <div class="bars pair" data-max="420">
-  <div class="br"><div>Building rule</div><div><div class="tr"><i style="background:var(--ink2)" data-w="177"></i></div><div class="tr"><i style="background:var(--red)" data-w="399"></i></div></div><div class="v">+126%</div></div>
-  <div class="br"><div>XGBoost</div><div><div class="tr"><i style="background:var(--ink2)" data-w="164"></i></div><div class="tr"><i style="background:var(--red)" data-w="299"></i></div></div><div class="v">+82%</div></div>
-  <div class="br"><div>Random forest</div><div><div class="tr"><i style="background:var(--ink2)" data-w="205"></i></div><div class="tr"><i style="background:var(--red)" data-w="338"></i></div></div><div class="v">+65%</div></div>
-  <div class="br"><div><b>Multiple linear</b></div><div><div class="tr"><i style="background:var(--ink2)" data-w="277"></i></div><div class="tr"><i style="background:var(--green)" data-w="308"></i></div></div><div class="v">+11%</div></div>
+ <div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:center">
+  <div>
+   <div class="bars pair" data-max="420">
+    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 170px"><div>Building rule</div><div><div class="tr"><i style="background:var(--ink2)" data-w="177"></i></div><div class="tr"><i style="background:var(--red)" data-w="399"></i></div></div><div class="v">+126%</div></div>
+    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 170px"><div>XGBoost</div><div><div class="tr"><i style="background:var(--ink2)" data-w="164"></i></div><div class="tr"><i style="background:var(--red)" data-w="299"></i></div></div><div class="v">+82%</div></div>
+    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 170px"><div>Random forest</div><div><div class="tr"><i style="background:var(--ink2)" data-w="205"></i></div><div class="tr"><i style="background:var(--red)" data-w="338"></i></div></div><div class="v">+65%</div></div>
+    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 170px"><div><b>Multiple linear</b></div><div><div class="tr"><i style="background:var(--ink2)" data-w="277"></i></div><div class="tr"><i style="background:var(--green)" data-w="308"></i></div></div><div class="v">+11%</div></div>
+   </div>
+   <div class="legend"><span style="--c:var(--ink2)">Data it learned from</span><span style="--c:var(--red)">Hidden buildings</span></div>
+  </div>
+  <div class="card fade d3"><div class="t" style="margin:0 0 12px">Sealed 20% of buildings, opened once</div><div class="n">RM 267</div><div class="t">multiple linear vs <b>RM 263</b> XGBoost: a tie, so the simpler model wins</div></div>
  </div>
- <div class="legend"><span style="--c:var(--ink2)">Error on data it learned from</span><span style="--c:var(--red)">Error on hidden buildings</span></div>
- <p class="sub fade d3">On 20% of buildings held back to the end: multiple linear RM 267, XGBoost RM 263. Within one standard error, so simpler wins.</p>
 </section>
 
 <section class="s" data-sec="Analysis">
- <div class="kick">The furniture's real effect</div>
+ <div class="kick">What furniture really adds</div>
  <h2>About 70% of the RM 800 gap is the building, not the furniture.</h2>
- <div class="bars" data-max="85">
-  <div class="br"><div>Fully furnished, all listings</div><div class="tr"><i style="background:var(--ink2)" data-w="80"></i></div><div class="v">+80%</div></div>
-  <div class="br"><div><b>Fully furnished, same building</b></div><div class="tr"><i style="background:var(--green)" data-w="25"></i></div><div class="v">+25%</div></div>
-  <div class="br"><div>Partly furnished + aircon, same building</div><div class="tr"><i style="background:var(--amber)" data-w="8"></i></div><div class="v">+8%</div></div>
-  <div class="br"><div>Adding a washing machine</div><div class="tr"><i style="background:var(--blue)" data-w="0.5"></i></div><div class="v">≈ 0</div></div>
+ <div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:center">
+  <div class="bars" data-max="85">
+   <div class="br" style="grid-template-columns:420px minmax(0,1fr) 150px"><div>Full, all listings</div><div class="tr"><i style="background:var(--ink2)" data-w="80"></i></div><div class="v">+80%</div></div>
+   <div class="br" style="grid-template-columns:420px minmax(0,1fr) 150px"><div><b>Full, same building</b></div><div class="tr"><i style="background:var(--green)" data-w="25"></i></div><div class="v">+25%</div></div>
+   <div class="br" style="grid-template-columns:420px minmax(0,1fr) 150px"><div>Partly + aircon</div><div class="tr"><i style="background:var(--amber)" data-w="8"></i></div><div class="v">+8%</div></div>
+   <div class="br" style="grid-template-columns:420px minmax(0,1fr) 150px"><div>Adding a washer</div><div class="tr"><i style="background:var(--blue)" data-w="0.6"></i></div><div class="v">≈ 0</div></div>
+  </div>
+  <div class="card fade d3"><div class="n"><span class="cnt" data-to="1284"></span></div><div class="t">buildings with both furnished and empty units, compared <b>like for like</b></div></div>
  </div>
- <p class="sub fade d3">Units compared inside 1,284 buildings with more than one furnishing level, same size and rooms.</p>
 </section>
 
 <section class="s" data-sec="Decision">
  <div class="kick">A probability, then a cutoff</div>
  <h2>Furnish only if the chance it pays beats the cost of being wrong.</h2>
- <div class="fig"><svg id="curve" role="img" aria-label="Chance full furnishing pays by furniture budget, Cheras and Kajang"></svg></div>
- <div class="formula fade d3">Furnish if chance &gt; loss if wrong ÷ (loss if wrong + gain if right)</div>
-</section>
-
-<section class="s" data-sec="Decision">
- <div class="kick">The three units · quote RM 15,000 · base case</div>
- <h2>Furnish all three, but Kajang only just.</h2>
- <div class="row" style="--n:3">
-  <div class="card fade d1"><div class="t">Cheras · 900 sq ft · 3 rooms</div><div class="n">RM 1,684</div><div class="t">ask, furnished · furnish if under <b>RM 19.4k</b> · <b style="color:var(--green)">98%</b> chance</div></div>
-  <div class="card fade d2"><div class="t">Cheras · 750 sq ft · 2 rooms</div><div class="n">RM 1,592</div><div class="t">ask, furnished · furnish if under <b>RM 18.3k</b> · <b style="color:var(--green)">93%</b> chance</div></div>
-  <div class="card fade d3"><div class="t">Kajang · 1,000 sq ft · 3 rooms</div><div class="n">RM 1,393</div><div class="t">ask, furnished · furnish if under <b>RM 16.0k</b> · <b style="color:var(--amber)">70%</b> chance</div></div>
+ <div class="grid" style="grid-template-columns:1.7fr 1fr;align-items:center">
+  <div class="fig"><svg id="curve" role="img" aria-label="Chance full furnishing pays by furniture budget, Cheras and Kajang"></svg></div>
+  <div class="grid" style="gap:20px">
+   <div class="card fade d2"><div class="n" style="color:var(--green)"><span class="cnt" data-to="98" data-suf="%"></span></div><div class="t">Cheras unit at a <b>RM 15k</b> quote</div></div>
+   <div class="card fade d3"><div class="n" style="color:var(--amber)"><span class="cnt" data-to="70" data-suf="%"></span></div><div class="t">Kajang unit: <b>needs 38%</b>, so still yes</div></div>
+   <div class="formula fade d4" style="font-size:34px;padding:24px 30px">Furnish if chance &gt; loss if wrong ÷ (loss + gain)</div>
+  </div>
  </div>
- <p class="sub fade d4" style="margin-top:18px">If furniture lasts 3 years instead of 5, the limits fall to RM 9–11k and all three should stay empty.</p>
 </section>
 
 <section class="s" data-sec="Decision">
- <div class="two">
-  <div><div class="kick">The product</div><h2>Pick the area once. Move the quote. Get the answer.</h2>
-   <ul class="clean"><li><b>Ask</b> with an 8-in-10 range</li><li><b>Furnish only if under</b> RM X</li><li><b>Chance it pays</b> at your quote</li></ul>
-   <p class="sub" style="margin-top:14px">Live tool: claude.ai/artifact/FL6KwjBXtj6emcLqsGFrKo</p></div>
-  <img class="shot fade d1" alt="Screenshot of the Rent and Furnish Check tool" src="__SHOT__">
+ <div class="kick">The three units · RM 15,000 quote · base case</div>
+ <h2>Furnish all three, but Kajang only just.</h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card fade d1"><div class="t" style="margin:0 0 12px">Cheras · 900 sq ft · 3 rooms</div><div class="n"><span class="cnt" data-to="1684" data-pre="RM "></span></div><div class="t">furnish if under <b>RM 19.4k</b><br>chance it pays <b style="color:var(--green)">98%</b></div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 12px">Cheras · 750 sq ft · 2 rooms</div><div class="n"><span class="cnt" data-to="1592" data-pre="RM "></span></div><div class="t">furnish if under <b>RM 18.3k</b><br>chance it pays <b style="color:var(--green)">93%</b></div></div>
+  <div class="card fade d3"><div class="t" style="margin:0 0 12px">Kajang · 1,000 sq ft · 3 rooms</div><div class="n"><span class="cnt" data-to="1393" data-pre="RM "></span></div><div class="t">furnish if under <b>RM 16.0k</b><br>chance it pays <b style="color:var(--amber)">70%</b></div></div>
+ </div>
+ <p class="sub fade d4" style="margin-top:34px">If furniture lasts 3 years, not 5, the limit falls to RM 9–11k: leave all three empty.</p>
+</section>
+
+<section class="s" data-sec="Decision" id="demo">
+ <div class="grid" style="grid-template-columns:1.55fr 1fr;align-items:center;gap:56px">
+  <video id="vid" muted playsinline preload="auto" poster="__POSTER__" src="__VIDEO__"></video>
+  <div>
+   <div class="kick">The product, live</div>
+   <h2 style="font-size:56px;margin-bottom:28px">Pick the area. Move the quote. Get the answer.</h2>
+   <ol class="steps" id="steps">
+    <li data-t="0"><b>1</b>Tap Kajang on the map</li>
+    <li data-t="4.4"><b>2</b>Confirm the area</li>
+    <li data-t="7.0"><b>3</b>Quote RM 21k: leave it empty</li>
+    <li data-t="10.8"><b>4</b>Quote RM 12k: furnish, 97%</li>
+    <li data-t="13.9"><b>5</b>Charts update live</li>
+   </ol>
+  </div>
  </div>
 </section>
 
 <section class="s" data-sec="Money">
  <div class="kick">The money</div>
- <h2>RM 50 a check against RM 2,000 of avoided error.</h2>
- <div class="row" style="--n:3">
-  <div class="card fade d1"><div class="n">RM 7,200</div><div class="t">per unit at stake for the owner over 2 years, cautious case</div></div>
-  <div class="card fade d2"><div class="n">33–66×</div><div class="t">value to a property manager vs a RM 30–60 check, buildings with few listings</div></div>
-  <div class="card fade d3"><div class="n">RM 33–392k</div><div class="t">revenue a year, low and high: 2–8% of listings checked</div></div>
+ <h2>RM 50 a check against RM 2,000 of avoided pricing error.</h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card fade d1"><div class="n"><span class="cnt" data-to="7200" data-pre="RM "></span></div><div class="t">per unit at stake for the owner, 2 years, cautious case</div></div>
+  <div class="card fade d2"><div class="n">33–66×</div><div class="t">value to a property manager vs a <b>RM 30–60</b> check</div></div>
+  <div class="card fade d3"><div class="n">RM 33–392k</div><div class="t">revenue a year if <b>2–8%</b> of listings are checked</div></div>
  </div>
- <div class="bars" data-max="260" style="margin-top:22px">
-  <div class="br"><div>Year-1 profit, low case</div><div class="tr"><i style="background:var(--red)" data-w="57"></i></div><div class="v">−RM 57k</div></div>
-  <div class="br"><div>Year-1 profit, high case</div><div class="tr"><i style="background:var(--green)" data-w="212"></i></div><div class="v">+RM 212k</div></div>
+ <div class="bars" data-max="240" style="margin-top:40px">
+  <div class="br" style="grid-template-columns:420px minmax(0,1fr) 200px"><div>Year-1 profit, low case</div><div class="tr"><i style="background:var(--red)" data-w="57"></i></div><div class="v">−RM 57k</div></div>
+  <div class="br" style="grid-template-columns:420px minmax(0,1fr) 200px"><div>Year-1 profit, high case</div><div class="tr"><i style="background:var(--green)" data-w="212"></i></div><div class="v">+RM 212k</div></div>
  </div>
 </section>
 
 <section class="s" data-sec="Trust">
  <div class="kick">Why trust our numbers</div>
- <h2>We caught 18 real mistakes, and planted 7 more to test our checks.</h2>
- <ul class="clean" style="max-width:1000px">
+ <h2>We caught 22 real mistakes, and planted 7 more to test our checks.</h2>
+ <ul class="big">
   <li class="fade d1"><b>The size parser removed every row.</b> The cleaning log printed zero.</li>
-  <li class="fade d2"><b>The tool's "empty" rent was the furnished rent</b> (RM 1,792 vs an actual RM 1,204).</li>
+  <li class="fade d2"><b>The "empty" rent was really the furnished rent:</b> RM 1,792 vs an actual RM 1,204.</li>
   <li class="fade d3"><b>One test split understated the model's value by half.</b> Ten rounds fixed it.</li>
-  <li class="fade d4"><b>Seeded test:</b> 5 of 7 planted mistakes caught; rent typos 47 of 50 after adding a building check.</li>
+  <li class="fade d4"><b>Planted mistakes:</b> 5 of 7 caught; rent typos 47 of 50 after a new building check.</li>
  </ul>
 </section>
 
 <section class="s" data-sec="Ask">
  <div class="kick">Risks and the ask</div>
  <h2>RM 60,000 now. The next RM 60,000 only after 5 paying agencies.</h2>
- <div class="row" style="--n:2;max-width:1100px">
-  <div class="card fade d1"><div class="t" style="color:var(--ink)"><b>What the data cannot show</b></div><div class="t">Agreed rents (we cut 7% in the low case) · how fast units let · condition, floor, view · 2023 levels</div></div>
-  <div class="card fade d2"><div class="t" style="color:var(--ink)"><b>What the pilot captures</b></div><div class="t">Agreed rents and empty days from partner agencies: data no portal publishes</div></div>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="card fade d1"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the data cannot show</b></div><div class="t">Agreed rents (low case: −7%) · how fast units let · condition, floor, view · 2023 levels</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the pilot captures</b></div><div class="t">Agreed rents and empty days from partner agencies: data no portal publishes</div></div>
  </div>
- <p class="sub fade d3" style="margin-top:20px">High case: your RM 120k back in about 7 months. Low case: we stop after the pilot, and you risk RM 60k.</p>
- <p class="fade d4"><span class="tag">Before you spend RM 15,000 on furniture, spend RM 50 on a check.</span></p>
+ <p class="sub fade d3" style="margin:34px 0">High case: your RM 120k back in about 7 months. Low case: we stop after the pilot; you risk RM 60k.</p>
+ <div class="fade d4"><span class="pill">Before you spend RM 15,000 on furniture, spend RM 50 on a check.</span></div>
 </section>
 
-</main>
 <div class="nav"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>
 <div class="pg" id="pg"></div>
+</div>
 <script>{
-const S=[...document.querySelectorAll(".s")],secs=[...new Set(S.map(s=>s.dataset.sec))];
-const CURVE={cheras:__CHERAS__,kajang:__KAJANG__};
-let cur=0;
-document.getElementById("top").innerHTML=secs.map(n=>`<div class="sec" data-n="${n}"><i><b></b></i><span>${n}</span></div>`).join("");
-function bars(s,on){s.querySelectorAll(".bars").forEach(g=>{const m=+g.dataset.max;g.querySelectorAll("i[data-w]").forEach((i,k)=>{i.style.transitionDelay=on?(k*0.12)+"s":"0s";i.style.width=on?Math.max(.6,+i.dataset.w/m*100)+"%":"0"})})}
-function count(s){s.querySelectorAll(".count").forEach(e=>{const to=+e.dataset.to,t0=performance.now(),d=1400;const f=t=>{const p=Math.min(1,(t-t0)/d);e.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
-function curve(){const s=document.getElementById("curve"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=48,r=16,t=12,b=34,xs=i=>l+i/(CURVE.cheras.length-1)*(W-l-r),ys=p=>t+(1-p)*(H-t-b),q=i=>5000+i*1250;
- let g=[0,.5,1].map(v=>`<line x1="${l}" x2="${W-r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${l-8}" y="${ys(v)+5}" fill="var(--ink2)" font-size="14" text-anchor="end">${v*100}%</text>`).join("");
- [0,4,8,12,16,20].forEach(i=>g+=`<text x="${xs(i)}" y="${H-8}" fill="var(--ink2)" font-size="14" text-anchor="${i===0?"start":i===20?"end":"middle"}">RM ${q(i)/1000}k</text>`);
- const line=(arr,c)=>`<polyline class="draw" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" points="${arr.map((p,i)=>xs(i)+","+ys(p)).join(" ")}"/>`;
+const stage=document.getElementById("stage"),S=[...document.querySelectorAll(".s")],secs=[...new Set(S.map(s=>s.dataset.sec))];
+const CURVE={cheras:__CHERAS__,kajang:__KAJANG__};let cur=0;
+// fit the 1920x1080 stage to the window
+function fitStage(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${k})`;stage.style.left=(innerWidth-1920*k)/2+"px";stage.style.top=(innerHeight-1080*k)/2+"px"}
+addEventListener("resize",fitStage);fitStage();
+// static skyline: condo towers with a few lit windows (seeded, so it never changes)
+{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;let x=-20,g="";const shades=["#121c30","#16223a","#1a2844"];
+ while(x<1940){const w=70+r()*120,h=70+r()*200,c=shades[Math.floor(r()*3)],y=330-h;
+  g+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${c}"/><rect x="${(x+8).toFixed(0)}" y="${(y+12).toFixed(0)}" width="${(w-16).toFixed(0)}" height="${(h-12).toFixed(0)}" fill="url(#w)"/>`;
+  for(let i=0;i<4;i++){if(r()<.55){const wx=x+8+Math.floor(r()*((w-16)/22))*22+5,wy=y+12+Math.floor(r()*((h-20)/26))*26+6;g+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="10" height="12" rx="1" fill="#ffb400" opacity=".55"/>`}}
+  x+=w+6+r()*18}
+ document.getElementById("towers").innerHTML=g}
+document.getElementById("top").innerHTML=secs.map(n=>`<div class="sec"><i><b></b></i>${n}</div>`).join("");
+function bars(s,on){s.querySelectorAll(".bars").forEach(g=>{const m=+g.dataset.max;g.querySelectorAll("i[data-w]").forEach((i,k)=>{i.style.transitionDelay=on?(.2+k*.15)+"s":"0s";i.style.width=on?Math.max(.6,+i.dataset.w/m*100)+"%":"0"})})}
+function counts(s){s.querySelectorAll(".cnt").forEach(e=>{const to=+e.dataset.to,dec=+(e.dataset.dec||0),pre=e.dataset.pre||"",suf=e.dataset.suf||"",t0=performance.now()+300,d=1500;
+ const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/d)),v=to*(1-Math.pow(1-p,3));e.textContent=pre+(dec?v.toFixed(dec):Math.round(v).toLocaleString("en-MY"))+suf;if(p<1)requestAnimationFrame(f)};e.textContent=pre+(dec?(0).toFixed(dec):"0")+suf;requestAnimationFrame(f)})}
+function curve(){const s=document.getElementById("curve"),W=1060,H=620,l=90,r=20,t=20,b=60,xs=i=>l+i/(CURVE.cheras.length-1)*(W-l-r),ys=p=>t+(1-p)*(H-t-b);s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ let g=[0,.5,1].map(v=>`<line x1="${l}" x2="${W-r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)" stroke-width="2"/><text x="${l-14}" y="${ys(v)+10}" fill="var(--ink2)" font-size="28" font-weight="700" text-anchor="end">${v*100}%</text>`).join("");
+ [0,8,16,20].forEach(i=>g+=`<text x="${xs(i)}" y="${H-12}" fill="var(--ink2)" font-size="28" font-weight="700" text-anchor="${i===0?"start":i===20?"end":"middle"}">RM ${5+i*1.25}k</text>`);
+ const line=(a,c)=>`<polyline class="draw" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" points="${a.map((p,i)=>xs(i)+","+ys(p)).join(" ")}"/>`;
  g+=line(CURVE.cheras,"var(--green)")+line(CURVE.kajang,"var(--amber)");
- const i15=8;g+=`<line x1="${xs(i15)}" x2="${xs(i15)}" y1="${t}" y2="${H-b}" stroke="var(--ink2)" stroke-dasharray="4 5"/>`;
- g+=`<circle cx="${xs(i15)}" cy="${ys(.98)}" r="8" fill="var(--green)" stroke="var(--bg)" stroke-width="3"/><circle cx="${xs(i15)}" cy="${ys(.70)}" r="8" fill="var(--amber)" stroke="var(--bg)" stroke-width="3"/>`;
- g+=`<text x="${xs(i15)-14}" y="${ys(.98)-12}" fill="var(--green)" font-size="16" font-weight="800" text-anchor="end">Cheras 98%</text><text x="${xs(i15)-14}" y="${ys(.70)+6}" fill="var(--amber)" font-size="16" font-weight="800" text-anchor="end">Kajang 70%</text>`;
- g+=`<text x="${xs(i15)-8}" y="${H-b-8}" fill="var(--ink2)" font-size="13" text-anchor="end">quote RM 15k</text>`;
- s.innerHTML=g;s.getBoundingClientRect();if(S[cur].contains(s))requestAnimationFrame(()=>s.querySelectorAll(".draw").forEach(p=>p.style.strokeDashoffset="0"))}
-function go(n,push=true){n=Math.max(0,Math.min(S.length-1,n));S.forEach((s,i)=>{const on=i===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);bars(s,on)});
- cur=n;const sec=S[n].dataset.sec,si=secs.indexOf(sec);
- document.querySelectorAll(".sec").forEach((e,i)=>{const inSec=S.filter(s=>s.dataset.sec===secs[i]),done=inSec.filter(s=>S.indexOf(s)<=n).length;e.classList.toggle("cur",i===si);e.querySelector("b").style.width=(done/inSec.length*100)+"%"});
- document.getElementById("pg").textContent=(n+1)+" / "+S.length;
- if(S[n].querySelector(".count"))count(S[n]);if(S[n].querySelector("#curve"))curve();
- if(push)history.replaceState(null,"","#s"+(n+1))}
+ g+=`<line x1="${xs(8)}" x2="${xs(8)}" y1="${t}" y2="${H-b}" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="8 10"/>`;
+ g+=`<circle class="fade d3" cx="${xs(8)}" cy="${ys(.98)}" r="14" fill="var(--green)" stroke="var(--bg)" stroke-width="5"/><circle class="fade d3" cx="${xs(8)}" cy="${ys(.69)}" r="14" fill="var(--amber)" stroke="var(--bg)" stroke-width="5"/>`;
+ g+=`<text x="${xs(13)+22}" y="${ys(.42)}" fill="var(--green)" font-size="32" font-weight="800">Cheras</text><text x="${xs(5.2)}" y="${ys(.6)}" fill="var(--amber)" font-size="32" font-weight="800" text-anchor="end">Kajang</text>`;
+ g+=`<text x="${xs(8)+16}" y="${H-b-16}" fill="var(--ink2)" font-size="26" font-weight="700">your quote</text>`;s.innerHTML=g}
+curve();
+const vid=document.getElementById("vid"),steps=[...document.querySelectorAll("#steps li")];
+vid.addEventListener("timeupdate",()=>{let k=0;steps.forEach((li,i)=>{if(vid.currentTime>=+li.dataset.t)k=i});steps.forEach((li,i)=>li.classList.toggle("on",i===k))});
+vid.addEventListener("ended",()=>{setTimeout(()=>{if(S[cur].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}},1500)});
+function go(n){n=Math.max(0,Math.min(S.length-1,n));S.forEach((s,i)=>{const on=i===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);bars(s,on)});cur=n;
+ const si=secs.indexOf(S[n].dataset.sec);document.querySelectorAll(".sec").forEach((e,i)=>{const inS=S.filter(s=>s.dataset.sec===secs[i]),done=inS.filter(s=>S.indexOf(s)<=n).length;e.classList.toggle("cur",i===si);e.querySelector("b").style.width=(done/inS.length*100)+"%"});
+ document.getElementById("pg").textContent=(n+1)+" / "+S.length;counts(S[n]);
+ if(S[n].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}else vid.pause();
+ history.replaceState(null,"","#s"+(n+1))}
 document.getElementById("next").onclick=()=>go(cur+1);document.getElementById("prev").onclick=()=>go(cur-1);
 addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(cur+1)}if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(cur-1)}if(e.key==="Home")go(0);if(e.key==="End")go(S.length-1)});
 let tx=null;addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));tx=null});
-const ro=new ResizeObserver(()=>{if(S[cur].querySelector("#curve"))curve()});ro.observe(document.getElementById("curve"));
-const h=/^#s(\d+)$/.exec(location.hash);go(h?+h[1]-1:0,false);
-addEventListener("hashchange",()=>{const m=/^#s(\d+)$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1,false)});
+const h=/^#s(\d+)$/.exec(location.hash);go(h?+h[1]-1:0);
 }</script>
 </body></html>
