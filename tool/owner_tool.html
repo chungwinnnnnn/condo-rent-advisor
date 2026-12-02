@@ -213,7 +213,7 @@ function chart1(u,c){const s=$("c1"),W=s.clientWidth,H=s.clientHeight;if(!W)retu
  $("c1t").textContent="Chance it pays, by furniture budget · at your "+k(c.cost.full)+": "+Math.round(me.p*100)+"%";
  s.innerHTML=g}
 function bars(o,c){const m=o.me,rows=[["Extra rent from furnishing",m.ei,"var(--green)",0],["Furniture used up",-m.eu,"var(--red)",0],["Net gain",m.eg,m.eg>=0?"var(--green)":"var(--red)",1]],M=Math.max(1,...rows.map(r=>Math.abs(r[1])));
- $("c2t").textContent="If you furnish: expected over "+c.horizon+" months";
+ $("c2t").textContent="If you furnish: expected over "+c.horizon+" months, furniture lasting "+c.life_years+" years";
  $("bars").innerHTML=rows.map(([l,v,col,net])=>`<div class="r${net?" net":""}"><div class="rl"><span>${l}</span><b>${(v>=0?"+":"−")+k(Math.abs(v))}</b></div><div class="tr"><i style="left:0;width:${Math.max(1,Math.abs(v)/M*100)}%;background:${col}"></i></div></div>`).join("")}
 function render(){const c=C(),u=U(sel.area),o=decide(u,c,2500),b=o[o.best],me=o.me;
  $("qv").textContent=rm(c.cost.full);
@@ -225,7 +225,7 @@ function render(){const c=C(),u=U(sel.area),o=decide(u,c,2500),b=o[o.best],me=o.
  $("pc").textContent=Math.round(me.p*100)+"%";$("pcS").textContent="Needs over "+Math.round(me.cut*100)+"% to be worth it";
  chart1(u,c);bars(o,c);prices(c);placeCard()}
 function setCase(n){const c=P.cases[n];$("life").value=c.life_years;$("agreed").value=Math.round(c.agreed_ratio*100);$("eE").value=c.empty_months.empty;$("eF").value=c.empty_months.full;$("hz").value=24;
- if(n!=="base")$("quote").value=c.cost.full;document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.c===n));render()}
+ document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.c===n));render()}
 $("type").innerHTML=P.types.map(t=>`<option>${t}</option>`).join("");
 $("rooms").innerHTML=[1,2,3,4].map(n=>`<button type="button" data-n="${n}" class="${n===rooms?"on":""}" aria-label="${n} bedrooms">${n}</button>`).join("");
 $("rooms").querySelectorAll("button").forEach(b=>b.onclick=()=>{rooms=+b.dataset.n;$("rooms").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render()});
