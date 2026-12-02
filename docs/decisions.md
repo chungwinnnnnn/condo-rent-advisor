@@ -11,3 +11,4 @@ Record each decision that changes a number in the proposal: what, why, who, date
 | 2026-12-02 | Re-posted unit = same building, rent, size, rooms, baths, furnishing (5,225 removed) | Re-posts inflate test accuracy; premium robust (24.2% vs 25.1% without) | Sean |
 | 2026-12-02 | Secondary data: DOSM rent CPI 04110, +6.2% Mar 2023 → Oct 2026 | Brings 2023 rents to today; national, so used in low/high cases only | Sean |
 | 2026-12-02 | Furnishing tiers from text: empty / partial (± aircon) / full (± washer) | Only distinctions the data supports; "premium/custom" not observable | Sean |
+| 2026-12-02 | Furniture cost counted as used up evenly over its life (straight line), not all within 24 months | Decided by Sean (option b). Base case then favours full furnishing; cautious case and break-even budget show the sensitivity | Sean |
