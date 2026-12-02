@@ -73,3 +73,32 @@ def evaluate(u: Unit, case: str = "base", horizon_m: int = 24, scope: str = "che
     out["gain_vs_empty"] = out[best]["net"] - out["empty"]["net"]
     out["gain_vs_full"] = out[best]["net"] - out["full"]["net"]
     return out
+
+
+# ---------------------------------------------------------------- Lecture 4: probability, then a cost-based cutoff
+def chance_full_pays(u: Unit, quote: float, case: str = "base", n: int = 4000, horizon_m: int = 24, seed: int = 42) -> dict:
+    """Chance that fully furnishing beats leaving the unit empty (Lecture 4: a probability, then a cost-based cutoff).
+
+    Uncertainty is centred on the chosen scenario (same as the tool):
+      premium ~ normal from the within-building estimate and its 95% interval (Cheras/Kajang)
+      furniture life ~ scenario life +/- 1 year; agreed rent ~ scenario ratio +/- 3 points;
+      empty months saved by furnishing ~ scenario value +/- 0.5 (not below 0)
+    Furnish when p > loss_if_wrong / (loss_if_wrong + gain_if_right)  (equivalent to expected gain > 0).
+    """
+    import numpy as np
+    c = CASES[case]
+    rng = np.random.default_rng(seed)
+    pr = PARAMS["premium"]["cheras_kajang"]["full"]
+    se = (pr["hi"] - pr["lo"]) / (2 * 1.96)
+    prem = rng.normal(pr["pct"], se, n)
+    life = np.maximum(1, c["life_years"] - 1 + 2 * rng.random(n))
+    agreed = c["agreed_ratio"] - 0.03 + 0.06 * rng.random(n)
+    eE = c["empty_months"]["empty"]
+    saved = np.maximum(0, eE - c["empty_months"]["full"] - 0.5 + rng.random(n))
+    b = empty_rent_2023(u) * PARAMS["cpi_uplift"] * agreed
+    gain = b * (1 + prem) * (horizon_m - (eE - saved)) - b * (horizon_m - eE) - quote * np.minimum(1, horizon_m / (12 * life))
+    p = float((gain > 0).mean())
+    lw = float(-gain[gain <= 0].mean()) if (gain <= 0).any() else 0.0
+    gr = float(gain[gain > 0].mean()) if (gain > 0).any() else 0.0
+    cutoff = lw / (lw + gr) if (lw + gr) > 0 else 0.5
+    return dict(p=p, cutoff=cutoff, furnish=p > cutoff, loss_if_wrong=lw, gain_if_right=gr, expected_gain=float(gain.mean()))

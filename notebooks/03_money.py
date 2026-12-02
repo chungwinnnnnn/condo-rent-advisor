@@ -68,7 +68,10 @@ snapshot = 13_626                    # unique KL+Selangor listings on mudah at o
 turns = (4, 6)                       # listing snapshots per year (avg 2-3 months listed) -- assumption
 share = (0.02, 0.08)                 # share of listings checked by our customers -- assumption
 price = (30, 60)                     # RM per check to agents/managers -- assumption
-value = ((297 - 262) * 24, (297 - 262) * 24)  # RM saved per check on a new building, Cheras/Kajang test
+rs = pd.read_csv(ROOT / "reports" / "resampling_results.csv")  # repeated grouped CV (notebooks/05_resampling.py)
+rb = rs[(rs.design == "B_grouped_kfold_by_building") & (rs.scope == "Cheras+Kajang")].groupby("method").MAE.mean()
+saved_m = rb["Rule: building RM/sqft x size"] - rb["Multiple linear (log rent)"]  # the tool's model vs the owner's rule
+value = (saved_m * 24, saved_m * 24)  # RM of pricing error avoided per 24-month tenancy, new or thinly listed building
 for i, case in enumerate(["low", "high"]):
     checks = snapshot * turns[i] * share[i]
     rev = checks * price[i]

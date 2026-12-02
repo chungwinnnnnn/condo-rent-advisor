@@ -21,6 +21,6 @@ PRICING ERROR in owner's units (Cheras+Kajang test listings)
   new building          : rule RM 297/month, multiple linear RM 267, boosting RM 262 -> rule error over a 24-month tenancy RM 7,128; best model saves RM 840
 
 BUSINESS CASE (assumptions labelled; low / high)
-  low: 1,090 checks/yr x RM 30 = revenue RM 32,702/yr; value to customer per check ~RM 840 -> 28x the price
-  high: 6,540 checks/yr x RM 60 = revenue RM 392,429/yr; value to customer per check ~RM 840 -> 14x the price
+  low: 1,090 checks/yr x RM 30 = revenue RM 32,702/yr; value to customer per check ~RM 1,969 -> 66x the price
+  high: 6,540 checks/yr x RM 60 = revenue RM 392,429/yr; value to customer per check ~RM 1,969 -> 33x the price
   Note: checks on buildings that already have listings save little (rule ~ model), so the product must sell the furnishing answer and new-building pricing, not rent alone.

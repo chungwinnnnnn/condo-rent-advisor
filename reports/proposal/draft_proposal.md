@@ -38,23 +38,33 @@ This owner is our first case study.
 **Step 1: simple answers.** In Cheras and Kajang the median listing asks RM 900 empty, RM 1,200 partly furnished and
 RM 1,600 fully furnished, or RM 1.38 per sq ft. An owner can use these today, but they mix very different buildings.
 
-**Step 2: rent, tested on listings the models never saw.** We held out 20% of listings in two ways:
-(A) the building has other listings; (B) **the whole building is new to the model**. The error is in RM per month for Cheras and Kajang.
+**Step 2: rent, from a straight line to boosting (L3, L4).** We added inputs one at a time, as in class:
+size alone (simple linear regression), then rooms, furnishing, area, type and facilities (multiple linear regression on
+log rent, so each input moves rent by a percentage), then random forest and extra trees (bagging), LightGBM and XGBoost
+(boosting) and a neural network. We tested two ways (L4, "rotate what you hide"), 5 folds × 2 repeats each:
+(A) the building has other listings; (B) **whole buildings hidden**, as for a building with no other listings.
+Average error, RM per month, Cheras and Kajang, mean ± spread across 10 rounds:
 
-| Method | A: building has listings | B: new building |
-|---|---|---|
-| Rule: area × furnishing median | RM 373 | RM 357 |
-| **Rule: building's RM/sq ft × size** (owner can do this) | **RM 222** | RM 297 |
-| Simple linear regression (size only) | RM 500 | RM 465 |
-| Multiple linear regression (size, rooms, furnishing, area, type, facilities) | RM 280 | RM 267 |
-| Random forest | RM 281 | RM 323 |
-| Neural network | RM 271 | RM 273 |
-| Gradient boosting | RM 246 | **RM 262** |
+| Method | A: building has listings | B: building hidden | B: beats the rule |
+|---|---|---|---|
+| **Rule: building's RM/sq ft × size** (owner can do this) | **RM 219 ± 12** | RM 345 ± 58 | – |
+| Rule: area × furnishing median | RM 352 ± 16 | RM 364 ± 47 | 3 of 10 rounds |
+| Simple linear regression (size only) | RM 496 ± 14 | RM 496 ± 83 | 0 of 10 |
+| **Multiple linear regression** | RM 262 ± 16 | **RM 263 ± 33** | **10 of 10** |
+| Random forest / extra trees (bagging) | RM 277 / 304 | RM 319 / 333 | 7 of 10 |
+| LightGBM / XGBoost (boosting) | RM 234 / 233 | RM 260 / 264 | 10 of 10 |
+| Neural network | RM 264 ± 16 | RM 289 ± 35 | 9 of 10 |
 
-**What this shows.** When a building has other listings, **the owner's simple rule wins**: no model beats
-RM 222. Models help only for a **new or thinly listed building**, where error falls from RM 297 to RM 262 (−12%).
-The multiple linear regression comes within RM 5 of the most complex model. We use it in the owner's tool
-because each of its numbers can be explained. Complexity bought little.
+**What this shows.** Where a building has other listings, **the owner's simple rule wins** in Cheras and Kajang.
+Where it does not, the multiple linear regression and both boosting models beat the rule in all 10 rounds, by about **RM 83 a month (95% range RM 77–90)**.
+One split had suggested only RM 35: **one split can be lucky** (L4). Boosting beat bagging, as the lecture said it often does,
+but the multiple linear regression ties with XGBoost on hidden buildings (RM 263 vs 264, inside the ±30 spread).
+
+**Overfitting (L4).** Error on data a model learned from vs on hidden buildings: the building rule RM 177 → RM 399
+(it memorises buildings), XGBoost +82%, random forest +65%, **multiple linear only +11%**.
+**Choice (L2: practise, check, seal).** We chose on validation folds the simplest model within one standard error of the best:
+the multiple linear regression. On a sealed 20% of buildings it scored RM 267 in Cheras and Kajang (XGBoost RM 263).
+Then we refitted it on all listings for the tool (L4, "then learn from all").
 
 **How sure.** A typical error of RM 220–270 on a RM 1,300 rent is about 20%. Our 80% range is checked on held-out data:
 it covers 80% of actual rents, and it is wide (about −23% to +31%). We say so; agents who quote one number hide this.
@@ -72,9 +82,12 @@ About **70% of the RM 800 gap comes from which buildings are furnished, not from
 A washing machine adds nothing measurable. A logistic regression shows what competing listings look like
 (it predicts which comparable units are fully furnished better than area averages: AUC 0.76 vs 0.68).
 
-**Step 4: the decision.** For each option: rent (from step 2, plus the step 3 premium, adjusted to 2026) × months let,
-minus the share of the furniture used up over 24 months. The owner's tool (`tool/owner_tool.html`) runs this for any
-location, size and furniture quote. The **biggest lever is the furniture's cost and lifespan**, not the rent model.
+**Step 4: the decision: a probability, then a cutoff (L3, L4).** Rent (step 2) plus the furnishing premium (step 3),
+adjusted to 2026, gives each option's income; minus the share of the furniture used up over 24 months. We do not know the
+premium, the furniture's life or the agreed rent exactly, so the tool draws 3,000 plausible combinations and reports the
+**chance that full furnishing pays**. As in Lecture 4, a probability is not a decision: furnish only if
+the chance > loss if wrong ÷ (loss if wrong + gain if right). Unit 1 at a RM 15,000 quote: 98% chance, furnish.
+Kajang (900 sq ft): 57% against a 47% cutoff, a near coin flip. The **biggest lever is the furniture's cost and life**.
 
 ## 4. The money
 
@@ -89,9 +102,9 @@ location, size and furniture quote. The **biggest lever is the furniture's cost 
 **The one number for the owner: the break-even furniture budget.** Compare it with the quote. In Kajang the margin is thin,
 so a quote above about RM 16,000 means the owner should leave the unit empty.
 
-**For an investor.** A manager pricing a unit in a new or thinly listed building saves about RM 35 a month of error,
-about **RM 840 over a tenancy**. The bigger value is avoiding a furniture spend that never pays back
-(up to RM 5,900–7,200 per unit in the cautious case). At RM 30–60 a check, the customer gets 14–28 times the price.
+**For an investor.** A manager pricing a unit in a new or thinly listed building avoids about RM 83 a month of error,
+about **RM 2,000 over a tenancy**. A furniture spend that never pays back costs up to RM 5,900–7,200 per unit
+in the cautious case. At RM 30–60 a check, the customer gets 33–66 times the price.
 Market (assumptions): ~13,600 live listings in KL and Selangor on one portal, turning over 4–6 times a year;
 2–8% checked → **1,100–6,500 checks, RM 33,000–392,000 revenue a year.**
 **Ask: RM 60,000 now, for a 6-month pilot** (data refresh, a web version of the tool, pilots with 5 agencies).
@@ -104,10 +117,14 @@ The rent check alone does not pay in the low case, so the pilot sells the furnis
 1. **Asking rents are not agreed rents.** Our low case cuts them by 7%.
 2. **How fast a unit fills is not in the data.** If furnished units let a month faster, furnishing wins more often. One agent interview would test this.
 3. **The data is from 2023.** The DOSM index adjusts the level nationally; local Cheras and Kajang trends may differ.
-4. **Unit condition, floor, view and renovation are missing.** This is most of the remaining error.
+4. **Unit condition, floor, view and renovation are missing.** This is most of the remaining error. Lecture 1 showed AI
+   grading a condo's condition from a photo: scoring each listing's photos 1–5 is our first model improvement.
 5. **Units that do not rent stay listed longer** and are over-represented, so asking rents skew high.
 6. **The furniture costs are vendor and forum prices**, not quotes. Two local quotes would firm up the break-even.
 7. **Business risk:** free portal estimates exist; our edge must be the furnishing answer and honest ranges.
+   Our moat (Lecture 1: "capture is the moat") is the agreed rents and empty days the pilot collects from agencies.
+8. **Our sealed test was not perfectly sealed.** Earlier runs had already scored those buildings. The truly sealed test
+   is fresh 2026 listings, opened once before the pitch.
 
 ### How we checked the numbers
 - **Real mistakes we caught** (full log in the appendix): the size parser dropped every row; the "empty" rent was really
@@ -115,6 +132,7 @@ The rent check alone does not pay in the low case, so the pilot sells the furnis
 - **Seeded-error test:** we planted seven typical mistakes in a copy of the pipeline (leaked duplicates,
   square metres instead of square feet, an extra zero in rents, target leakage, errors in log units, the raw furnishing gap).
   Our checks caught 5 fully. The range check missed some rent typos, so **we added a building comparison: 47 of 50 caught**.
+- **Benchmark first (L2):** the cleaned data had to reproduce the brief's medians (RM 1,800 / RM 1,000) before we trusted it.
   The last three sit in buildings with only one or two listings.
 
 ---
