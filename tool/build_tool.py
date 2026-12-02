@@ -69,7 +69,7 @@ details[open] summary::after{content:"－"}
 .foot{font-size:12px;color:var(--ink2);margin-top:16px}
 .pin{background:var(--pill);border:1px solid #d8d3ca;border-radius:999px;padding:3px 8px;font:700 12px Manrope;color:var(--ink);white-space:nowrap;box-shadow:0 1px 3px #0002;transform:translate(-50%,-50%);display:inline-block;cursor:pointer}
 .pin.thin{opacity:.55;font-weight:600}.pin.sel{background:var(--ink);color:#fff;border-color:var(--ink);z-index:1000;transform:translate(-50%,-50%) scale(1.12)}
-.leaflet-div-icon{background:none;border:0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#16181d;opacity:.45;border:2px solid #fff;transform:translate(-50%,-50%);cursor:pointer}.tiles{filter:grayscale(1) contrast(.9) brightness(1.06)}
+.leaflet-div-icon{background:none;border:0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#16181d;opacity:.45;border:2px solid #fff;transform:translate(-50%,-50%);cursor:pointer}
 .tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:none;box-shadow:0 2px 8px #0002;z-index:2000}
 </style></head><body>
 <div class="app">
@@ -134,7 +134,9 @@ function chance(u,c,quote,n=3000){const r=rng(42),pr=P.premium.cheras_kajang.ful
  const p=pos/n,lw=np?gn/np:0,gr=pos?gp/pos:0;return{p,cut:lw+gr>0?lw/(lw+gr):.5,eg:(gp-gn)/n}}
 // ---- map
 const map=L.map("map",{zoomControl:true}).setView([3.10,101.66],11);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap contributors",maxZoom:17,className:"tiles"}).addTo(map);
+const ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+L.tileLayer(ESRI+"World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",maxZoom:16}).addTo(map);
+L.tileLayer(ESRI+"World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16}).addTo(map);
 const markers=PINS.map(p=>{const m=L.marker([p.lat,p.lon],{icon:L.divIcon({html:"",className:""})}).addTo(map);m.on("click",()=>{sel=p;render()});return m});
 function decide(u,c,n=3000){const o=evaluate(u,c),me=chance(u,c,c.cost.full,n);
  o.me=me;o.best=me.p>me.cut?"full":(o.partial_aircon.net>o.empty.net?"partial_aircon":"empty");return o}
@@ -148,10 +150,11 @@ function chart1(u,c,o){const s=$("c1"),W=s.clientWidth||520,H=150,l=40,r=12,t=10
  let pts=[];for(let q=5000;q<=30000;q+=1000){const x=chance(u,c,q,1200);pts.push([q,x.p])}
  const me=chance(u,c,c.cost.full);let g=`<line x1="${l}" x2="${W-r}" y1="${ys(.5)}" y2="${ys(.5)}" stroke="var(--line)"/>`;
  [0,.5,1].forEach(v=>g+=`<text x="${l-6}" y="${ys(v)+4}" font-size="11" text-anchor="end" fill="var(--ink2)">${v*100}%</text>`);
- [5000,10000,15000,20000,25000,30000].forEach(q=>g+=`<text x="${xs(q)}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--ink2)">${k(q)}</text>`);
+ [5000,10000,15000,20000,25000,30000].forEach(q=>g+=`<text x="${xs(q)}" y="${H-8}" font-size="11" text-anchor="${q===30000?"end":q===5000?"start":"middle"}" fill="var(--ink2)">${k(q)}</text>`);
  g+=`<polyline fill="none" stroke="var(--s3)" stroke-width="2.5" points="${pts.map(([q,p])=>xs(q)+","+ys(p)).join(" ")}"/>`;
  g+=`<circle cx="${xs(Math.min(30000,Math.max(5000,c.cost.full)))}" cy="${ys(me.p)}" r="6" fill="var(--ink)" stroke="#fff" stroke-width="2"/>`;
- g+=`<text x="${Math.min(W-90,xs(Math.min(30000,Math.max(5000,c.cost.full)))+10)}" y="${ys(me.p)-8}" font-size="12" font-weight="700" fill="var(--ink)">Your quote: ${Math.round(me.p*100)}%</text>`;
+ const px=xs(Math.min(30000,Math.max(5000,c.cost.full))),py=ys(me.p),right=px>W-130,ly=me.p>0.8?py+20:py-10;
+ g+=`<text x="${right?px-10:px+10}" y="${ly}" text-anchor="${right?"end":"start"}" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="#fff" stroke-width="4">Your quote: ${Math.round(me.p*100)}%</text>`;
  s.innerHTML=g;return me}
 function chart2(o,c){const s=$("c2"),W=s.clientWidth||520,l=130,r=70,gv=OPT.map(x=>x==="full"?o.me.eg:o[x].net-o.empty.net),M=Math.max(1,...gv.map(Math.abs)),mid=l+(W-l-r)/2,sc=(W-l-r)/2/M;let g=`<line x1="${mid}" x2="${mid}" y1="0" y2="100" stroke="var(--ink2)"/>`;
  OPT.forEach((x,i)=>{const y=6+i*32,v=gv[i],w=Math.abs(v)*sc,x0=v>=0?mid:mid-w;g+=`<text x="0" y="${y+15}" font-size="13" fill="var(--ink)">${LBL[x]}${x===o.best?" ★":""}</text>`;
