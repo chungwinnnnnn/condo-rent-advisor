@@ -12,3 +12,4 @@
 | 8 | 2 Dec | Compare simple linear, multiple linear, logistic, random forest, neural network | Model comparison table |
 | 9 | 2 Dec | Error in owner units, one KPI, owner tool with variable location | Break-even budget KPI; owner tool |
 | 10 | 2 Dec | Plant mistakes and test whether our checks find them | Seeded-error test |
+| 11 | 2 Dec | Lock decisions; walk through the presentation flow | Staged RM 60k ask; 9-slide script with speakers and Q\&A routing |

@@ -94,9 +94,10 @@ about **RM 840 over a tenancy**. The bigger value is avoiding a furniture spend 
 (up to RM 5,900–7,200 per unit in the cautious case). At RM 30–60 a check, the customer gets 14–28 times the price.
 Market (assumptions): ~13,600 live listings in KL and Selangor on one portal, turning over 4–6 times a year;
 2–8% checked → **1,100–6,500 checks, RM 33,000–392,000 revenue a year.**
-**Ask:** about RM 120,000 for 12 months (data refresh, a web version of the tool, sales to 20 agencies).
-Payback is about 1–2 years in the high case; **in the low case the rent check alone does not pay back**, so it needs
-the furnishing answer, or a fee on furnishing packages, to work.
+**Ask: RM 60,000 now, for a 6-month pilot** (data refresh, a web version of the tool, pilots with 5 agencies).
+**A second RM 60,000 only if the pilot reaches 5 paying agencies and 500 checks.** In the high case revenue returns the
+money within the first year. In the low case we stop after the pilot: investors risk at most RM 60,000, not RM 120,000.
+The rent check alone does not pay in the low case, so the pilot sells the furnishing answer first.
 
 ## 5. What can go wrong, and what the data cannot show
 
