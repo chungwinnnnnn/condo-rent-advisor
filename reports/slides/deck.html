@@ -5,13 +5,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  investor pitch for a big room: one claim per slide, numbers huge, proof under them
-   IDEA   a Klang Valley condo district at night: the decision lives in those lit windows
+   IDEA   a Klang Valley condo district by day: the decision lives in those lit windows
    PICTURE a still skyline of condo towers along the bottom of every slide; charts and the tool demo move, nothing else does
-   COLOUR night navy, white ink; green = pays, amber = partly/Kajang, red = doesn't pay, blue = data
+   COLOUR light grey-white ground, near-black ink; green = pays, amber = partly/Kajang, red = doesn't pay, blue = data
    TYPE   Figtree 800 claims and numbers, Figtree 600 proof; LAYOUT fixed 1920×1080 stage scaled to the screen */
-:root{--bg:#0b1220;--ink:#f4f6f9;--ink2:#aab3c2;--line:#26324a;--card:#111a2b;--blue:#4c8dff;--amber:#ffb400;--green:#1fd18a;--red:#ff5a5a}
+:root{--bg:#f6f7f9;--ink:#141a24;--ink2:#5a6476;--line:#dde2ea;--card:#ffffff;--blue:#2563eb;--amber:#c27c00;--green:#0a9a5c;--red:#d63a3a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#05080f;overflow:hidden}
+html,body{margin:0;height:100%;background:#e7ebf1;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--ink);font:600 30px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
 #sky{position:absolute;left:0;right:0;bottom:0;height:250px;z-index:0;opacity:.75}
 .top{position:absolute;left:96px;right:96px;top:34px;z-index:5;display:flex;gap:10px}
@@ -49,8 +49,8 @@ h2{font:800 66px/1.06 Figtree;letter-spacing:-.025em;margin:0 0 34px;max-width:1
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
 .steps li{display:flex;gap:22px;align-items:center;font-size:34px;color:var(--ink2);padding:18px 24px;border-radius:20px;border:2px solid transparent;transition:all .35s}
 .steps li b{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font:800 28px Figtree;transition:background .35s}
-.steps li.on{color:var(--ink);border-color:var(--line);background:var(--card)}.steps li.on b{background:var(--green);color:#04120b}
-video{width:100%;border-radius:22px;border:2px solid var(--line);box-shadow:0 30px 80px #0009;display:block;background:#fff}
+.steps li.on{color:var(--ink);border-color:var(--line);background:var(--card)}.steps li.on b{background:var(--green);color:#fff}
+video{width:100%;border-radius:22px;border:2px solid var(--line);box-shadow:0 24px 60px #1a243a26;display:block;background:#fff}
 .formula{font:800 40px/1.25 Figtree;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:30px 34px}
 ul.big{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}
 ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:var(--ink2)}ul.big li b{color:var(--ink)}
@@ -60,8 +60,8 @@ ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:v
 <div id="stage">
 <svg id="sky" viewBox="0 0 1920 330" preserveAspectRatio="none" aria-hidden="true">
  <defs>
-  <pattern id="w" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="5" y="6" width="10" height="12" rx="1" fill="#1a2742"/></pattern>
-  <linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1220" stop-opacity="1"/><stop offset=".35" stop-color="#0b1220" stop-opacity="0"/></linearGradient>
+  <pattern id="w" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="5" y="6" width="10" height="12" rx="1" fill="#cfd7e3"/></pattern>
+  <linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f7f9" stop-opacity="1"/><stop offset=".35" stop-color="#f6f7f9" stop-opacity="0"/></linearGradient>
  </defs>
  <g id="towers"></g>
  <rect width="1920" height="330" fill="url(#fadeTop)"/>
@@ -244,10 +244,10 @@ const CURVE={cheras:[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.998, 0.977, 0.9, 0.77,
 function fitStage(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${k})`;stage.style.left=(innerWidth-1920*k)/2+"px";stage.style.top=(innerHeight-1080*k)/2+"px"}
 addEventListener("resize",fitStage);fitStage();
 // static skyline: condo towers with a few lit windows (seeded, so it never changes)
-{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;let x=-20,g="";const shades=["#121c30","#16223a","#1a2844"];
+{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;let x=-20,g="";const shades=["#e6eaf0","#e0e5ec","#d9dfe8"];
  while(x<1940){const w=70+r()*120,h=70+r()*200,c=shades[Math.floor(r()*3)],y=330-h;
   g+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${c}"/><rect x="${(x+8).toFixed(0)}" y="${(y+12).toFixed(0)}" width="${(w-16).toFixed(0)}" height="${(h-12).toFixed(0)}" fill="url(#w)"/>`;
-  for(let i=0;i<4;i++){if(r()<.55){const wx=x+8+Math.floor(r()*((w-16)/22))*22+5,wy=y+12+Math.floor(r()*((h-20)/26))*26+6;g+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="10" height="12" rx="1" fill="#ffb400" opacity=".55"/>`}}
+  for(let i=0;i<4;i++){if(r()<.55){const wx=x+8+Math.floor(r()*((w-16)/22))*22+5,wy=y+12+Math.floor(r()*((h-20)/26))*26+6;g+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="10" height="12" rx="1" fill="#f2c14e" opacity=".7"/>`}}
   x+=w+6+r()*18}
  document.getElementById("towers").innerHTML=g}
 document.getElementById("top").innerHTML=secs.map(n=>`<div class="sec"><i><b></b></i>${n}</div>`).join("");
