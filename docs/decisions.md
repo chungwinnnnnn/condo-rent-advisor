@@ -7,3 +7,7 @@ Record each decision that changes a number in the proposal: what, why, who, date
 | 2026-12-02 | Remove duplicate listings **before** the train/test split | Copies of one unit in both sets would make test error look too low | |
 | 2026-12-02 | Report a second test split **by building** (no test building in training) | Answers "how good is it for a building with no other listings?" | |
 | 2026-12-02 | Estimate furnishing premium **within the same building** | Raw RM 800 furnished/empty gap is confounded by building type and location | |
+| 2026-12-02 | Cleaning rules: rent RM 300–15,000; size 200–5,000 sq ft; RM 0.5–10/sq ft; rooms ≤ 8 | Remove placeholders and typos; removes ~1% of rows | Sean |
+| 2026-12-02 | Re-posted unit = same building, rent, size, rooms, baths, furnishing (5,225 removed) | Re-posts inflate test accuracy; premium robust (24.2% vs 25.1% without) | Sean |
+| 2026-12-02 | Secondary data: DOSM rent CPI 04110, +6.2% Mar 2023 → Oct 2026 | Brings 2023 rents to today; national, so used in low/high cases only | Sean |
+| 2026-12-02 | Furnishing tiers from text: empty / partial (± aircon) / full (± washer) | Only distinctions the data supports; "premium/custom" not observable | Sean |

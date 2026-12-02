@@ -13,7 +13,7 @@ The rent model feeds the furnishing decision.
 ## Data
 - `data/raw/`: Kaggle "rent-pricing-kuala-lumpur-malaysi" (mudah.my, March 2023), ~20k listings,
   ~2,800 buildings, KL and Selangor. Download steps are in `data/README.md`. Never commit data.
-- Expected columns (**verify on first load**, then update this list): ads_id, prop_name, completion_year,
+- Columns (verified 2 Dec on the downloaded file `mudah-apartment-kl-selangor.csv`, 19,991 rows, CC BY 4.0): ads_id, prop_name, completion_year,
   monthly_rent, location, property_type, rooms, parking, bathroom, size, furnished, facilities,
   additional_facilities, region.
 - Known cleaning issues to check: rent and size stored as text ("RM 1 800 per month", "850 sq.ft."),

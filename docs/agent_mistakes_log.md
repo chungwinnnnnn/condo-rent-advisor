@@ -1,8 +1,19 @@
-# AI-agent mistakes we caught
+# AI-agent mistakes caught
 
-The brief gives credit for each mistake an agent made that we found, **and how we found it**.
-This log feeds the proposal appendix. Add entries as they happen.
+The brief (p.1): "If you find a mistake that the agent made and show how you found it, you get credit."
+Only **real** mistakes go here. Record who found each one honestly. Entries 1–8 came up in the
+2 Dec session (Sean + Claude Code). Teammates' checks add further rows.
 
-| # | Date | What the agent did | How we caught it | Effect on numbers | Fix | Who |
-|---|---|---|---|---|---|---|
-| 1 | | | | | | |
+| # | What the agent did | How it was found | Effect if missed | Fix | Found by |
+|---|---|---|---|---|---|
+| 1 | Size parser kept '.' from "850 sq.ft." → "850.." → not a number. **Every one of 19,991 rows was dropped** | Cleaning log printed 0 clean rows; checked one raw size value by hand | No analysis, or (if partly affected) silently biased sample | Remove spaces, extract first number (`clean._num`) | Session check (cleaning log) |
+| 2 | Agent stated "CPI subclass 04110 = actual rentals" from memory, after its download of the code list silently saved a 310-byte error page | File size of the "lookup" file was 310 bytes; label not shown | Wrong series used to adjust rents to 2026 | Downloaded DOSM's MCOICOP dictionary; confirmed 04110 = "Actual rentals paid by tenants" | Session check (file size) |
+| 3 | v1 plan labelled the team's own choices (duplicate removal, split by building, rent range) as brief requirements, and planned for the agent to fill this log itself | Independent review against the brief PDF in a separate context | Misstating the brief; claiming credit for checks no person made | Plan v2 labels [Brief] vs [Ours]; the group fills this log | Independent review |
+| 4 | Agent repeated the brief's "~20,000 listings"; Kaggle's page says "about 10k" | Compared Kaggle metadata with the brief | Wrong data size quoted to investors | Counted the file: 19,991 raw, 13,626 clean | Session check |
+| 5 | Date column compared with text dates → crash in CPI calculation | Error on run | None (crash) | Convert to timestamps | Session (crash) |
+| 6 | Tier labels cut by wrong character count ("artial") | Read the printed output | Wrong labels in a chart | Fixed slice | Session (reading output) |
+| 7 | `np.select` text/number type clash in the tier step | Error on run | None (crash) | `default=""` | Session (crash) |
+| 8 | Scratch script named a module `C`, hiding the formula function `C()` | Error on run | None (crash) | Renamed | Session (crash) |
+
+Most useful for the proposal: **#1** (shows why we print a cleaning log), **#2** (shows why we check
+a source before using it), **#3** (shows an independent check of the agent's plan).
