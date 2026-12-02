@@ -106,13 +106,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 .k .t{font-size:13px;font-weight:600;color:var(--ink2)}
 .k .n{font:800 clamp(30px,4vw,44px)/1.05 Figtree;letter-spacing:-.03em;margin-top:6px;white-space:nowrap}
 .k .s{font-size:13px;color:var(--ink2);margin-top:6px}
-.charts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.charts{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
 @media(max-width:800px){.charts{grid-template-columns:1fr}}
-.ch{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.ch{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column}
 .ch h2{font:700 15px Figtree;margin:0 0 8px}
 .fig{position:relative;height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.bars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 72px;gap:10px;align-items:center;margin:14px 0}
-.bars .tr{position:relative;height:22px}.bars .tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+.bars{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:18px;padding:6px 0}
+.bars .r{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.bars .rl{display:flex;justify-content:space-between;align-items:baseline;font:600 16px Figtree}.bars .rl b{font:800 22px Figtree;white-space:nowrap}.bars .rl b.base{font:600 15px Figtree;color:var(--ink2)}
+.bars .tr{position:relative;height:30px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:6px}.bars .tr i{position:absolute;top:0;bottom:0;border-radius:4px}
 .bars .mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink2)}
 .bars .val{text-align:right;font-weight:700;white-space:nowrap}
 details{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
@@ -258,7 +260,7 @@ function chart1(u,c){const s=$("c1"),W=s.clientWidth,H=s.clientHeight;if(!W)retu
  s.innerHTML=g}
 function bars(o,c){const gv={empty:0,full:o.me.eg},M=Math.max(1,...OPT.map(x=>Math.abs(gv[x])));
  $("c2t").textContent="Expected gain vs leaving it empty, "+c.horizon+" months";
- $("bars").innerHTML=OPT.map(x=>{const v=gv[x],w=Math.abs(v)/M*50;return `<div class="r"><div>${LBL[x]}${x===o.best?" ★":""}</div><div class="tr"><span class="mid"></span>${x==="empty"?"":`<i style="left:${v>=0?50:50-w}%;width:${Math.max(.8,w)}%;background:${COL[x]}"></i>`}</div><div class="val">${x==="empty"?"baseline":(v>=0?"+":"−")+k(Math.abs(v))}</div></div>`}).join("")}
+ $("bars").innerHTML=OPT.map(x=>{const v=gv[x],w=Math.abs(v)/M*50;return `<div class="r"><div class="rl"><span>${LBL[x]}${x===o.best?" ★":""}</span><b${x==="empty"?" class=\"base\"":""}>${x==="empty"?"baseline":(v>=0?"+":"−")+k(Math.abs(v))}</b></div><div class="tr"><span class="mid"></span>${x==="empty"?"":`<i style="left:${v>=0?50:50-w}%;width:${Math.max(.8,w)}%;background:${COL[x]}"></i>`}</div></div>`}).join("")}
 function render(){const c=C(),u=U(sel.area),o=decide(u,c,2500),b=o[o.best],me=o.me;
  $("qv").textContent=rm(c.cost.full);
  $("best").textContent="List it "+LBL[o.best].toLowerCase();
