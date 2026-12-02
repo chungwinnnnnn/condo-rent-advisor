@@ -1,7 +1,8 @@
-"""Build tool/owner_tool.html: map-first owner tool (Leaflet + OpenStreetMap/CARTO tiles, no API key).
+"""Build tool/owner_tool.html: a self-contained page (no external scripts, no map tiles), so it works offline
+and can be hosted as a Claude artifact. The map is drawn from geoBoundaries district outlines (CC BY 3.0).
 
-Run from repo root after notebooks/02_models.py and tool/geocode_areas.py:  python tool/build_tool.py
-The page re-implements src/condo_rent/decision.py in JavaScript; the numbers printed below must match the page.
+Run from repo root after notebooks/02_models.py:  python tool/build_tool.py
+The page re-implements src/condo_rent/decision.py in JavaScript; the Python check printed below must match it.
 """
 import csv
 import json
@@ -12,178 +13,248 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from condo_rent.decision import CASES, PARAMS, Unit, chance_full_pays, evaluate  # noqa: E402
 
+# ---------------------------------------------------------------- map geometry (km grid; y grows southwards)
+LAT0, LON0, KX, KY = 3.80, 101.00, 110.8, 111.0
+proj = lambda lat, lon: (round((lon - LON0) * KX, 1), round((LAT0 - lat) * KY, 1))
+geo = json.loads((ROOT / "tool" / "districts_klang_valley.geojson").read_text())
+paths = []
+for f in geo["features"]:
+    g = f["geometry"]
+    polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+    d = ""
+    for poly in polys:
+        for ring in poly:
+            pts = [proj(lat, lon) for lon, lat in ring]
+            d += "M" + "L".join(f"{x},{y}" for x, y in pts) + "Z"
+    paths.append({"name": f["properties"]["shapeName"], "d": d})
+
 coords = [r for r in csv.DictReader(open(ROOT / "tool" / "area_coords.csv")) if r["lat"]]
-PINS = [dict(area=r["area"], region=r["region"], n=int(r["n"]), lat=round(float(r["lat"]), 4), lon=round(float(r["lon"]), 4))
-        for r in coords if r["area"] in PARAMS["area"] and int(r["n"]) >= 10 and r["area"] != "Others"]
+PINS = []
+for r in coords:
+    if r["area"] in PARAMS["area"] and int(r["n"]) >= 10 and r["area"] != "Others":
+        x, y = proj(float(r["lat"]), float(r["lon"]))
+        PINS.append(dict(area=r["area"], region=r["region"], n=int(r["n"]), x=x, y=y))
+
 P = {k: PARAMS[k] for k in ["intercept", "log_size", "rooms", "bathroom", "parking", "smearing", "fur",
                             "property_type", "fac", "range_log", "premium", "cpi_uplift", "cpi_month"]}
 P["area"] = {p["area"]: PARAMS["area"].get(p["area"], 0.0) for p in PINS}
 P["types"] = ["Condominium", "Apartment", "Service Residence", "Flat"]
 P["cases"] = CASES
+xs_, ys_ = [q["x"] for q in PINS], [q["y"] for q in PINS]
+pad = 4
+VIEW = [min(xs_) - pad, min(ys_) - pad, max(xs_) - min(xs_) + 2 * pad, max(ys_) - min(ys_) + 2 * pad]
 
 HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rent & Furnish Check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f5f1;--card:#fff;--ink:#16181d;--ink2:#5f646d;--line:#e7e3dc;--accent:#1f6feb;--s1:#257de0;--s2:#f47230;--s3:#00b894;--good:#0a7d23;--bad:#c0362c;--pill:#fff}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{font:15px/1.45 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.num,.big,h1{font-family:"Bricolage Grotesque",Manrope,system-ui,sans-serif}
-.app{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);height:100vh}
-@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}#map{height:52vh}}
-#map{height:100%;border-right:1px solid var(--line)}
-.panel{overflow:auto;padding:22px 26px 40px}
-h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0}
-.sub{color:var(--ink2);margin:2px 0 18px}
-.place{font:700 20px/1.2 "Bricolage Grotesque",sans-serif;margin:0 0 2px}.place small{font:500 13px Manrope;color:var(--ink2)}
-.basics{display:flex;gap:14px;align-items:flex-end;margin:14px 0 18px;flex-wrap:wrap}
-.field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px;font-weight:600}
-.field input{width:110px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:600 16px Manrope;background:var(--card)}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
-.seg button{border:0;background:none;padding:9px 14px;font:600 15px Manrope;cursor:pointer;color:var(--ink)}
-.seg button.on{background:var(--ink);color:#fff}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.card.hero{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
-.big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:4px}
-.mid{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
-.small{font-size:13px;color:var(--ink2);margin-top:4px}
-.tag{display:inline-block;padding:6px 12px;border-radius:999px;font:700 14px Manrope;white-space:nowrap}
-.tag.yes{background:#e3f4e6;color:var(--good)}.tag.no{background:#fbe6e3;color:var(--bad)}
-.chart{margin-top:12px}.chart h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink2)}
-details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px}
-summary{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none}summary::after{content:"＋";float:right;color:var(--ink2)}
-details[open] summary::after{content:"－"}
-.adv{padding:0 18px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
-.adv h4{grid-column:1/-1;margin:10px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
-.adv label{font-size:13px;color:var(--ink2);display:block;margin-bottom:3px}
-.adv input[type=number],.adv select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:500 14px Manrope;background:var(--card)}
-.chk{display:flex;gap:8px;align-items:center;font-size:14px}
-.presets{grid-column:1/-1;display:flex;gap:6px}.presets button{flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:600 13px Manrope;cursor:pointer}
+/* VOICE  calm money tool: verdict first, three big numbers, two honest charts
+   IDEA   a transit map: areas are stops; you pick your stop once, then ride the numbers
+   PICTURE the Klang Valley drawn as district shapes with rent pills; it folds to a strip once you choose
+   COLOUR white ground, black ink; metro blue (empty), amber (partly), green (fully), red only for "doesn't pay"
+   TYPE   Figtree 800 for figures and titles, Figtree for text; LAYOUT one column: map band, inputs row, results */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#121417,#eef0f3);--ink2:light-dark(#5d636c,#9aa1ab);
+--line:light-dark(#e4e6ea,#262b33);--card:light-dark(#ffffff,#141920);--land:light-dark(#eef0f3,#161b22);--edge:light-dark(#c9cdd4,#353c46);
+--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--red:#e6261f;--pill:light-dark(#ffffff,#1d232c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 48px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--ink2);margin:0 0 18px}
+.mapcard{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--land);height:440px;transition:height .35s ease}
+.mapcard.small{height:132px}
+@media(prefers-reduced-motion:reduce){.mapcard{transition:none}}
+.mapcard svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.mapcard svg path{fill:var(--bg);stroke:var(--edge);stroke-width:1;vector-effect:non-scaling-stroke}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid var(--edge);background:var(--pill);color:var(--ink);
+border-radius:999px;padding:3px 9px;font:700 13px Figtree;white-space:nowrap;cursor:pointer;box-shadow:0 1px 3px #0002}
+.pin.thin{opacity:.6}.pin.sel{background:var(--ink);color:var(--bg);border-color:var(--ink);z-index:3}
+.dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink2);border:2px solid var(--bg);pointer-events:auto;cursor:pointer;padding:0}
+.mapbar{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:4}
+.search{flex:1;max-width:340px;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:500 16px Figtree;background:var(--card);color:var(--ink)}
+.mbtn{height:44px;min-width:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 16px Figtree;cursor:pointer;padding:0 14px}
+.mbtn:focus-visible,.search:focus-visible,.seg button:focus-visible,input:focus-visible,.pin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.mapcard.small .zoom,.mapcard.small .search{display:none}
+.place{position:absolute;left:12px;bottom:12px;z-index:4;font:800 20px/1.1 Figtree;background:var(--card);padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
+.place small{display:block;font:500 13px Figtree;color:var(--ink2)}
+.mapcard.small .mapbar{left:auto}
+.inputs{display:grid;grid-template-columns:150px auto minmax(0,1fr);gap:18px;align-items:end;margin:20px 0 18px}
+@media(max-width:700px){.inputs{grid-template-columns:1fr 1fr}.inputs .q{grid-column:1/-1}}
+label.l{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.num{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:700 18px Figtree;background:var(--card);color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);height:44px}
+.seg button{border:0;background:none;color:var(--ink);font:700 16px Figtree;min-width:44px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.q .row{display:flex;justify-content:space-between;align-items:baseline}.q b{font:800 18px Figtree}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+.verdict{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;border-top:3px solid var(--ink);padding:16px 0 4px}
+.verdict .v{font:800 clamp(26px,3.6vw,36px)/1.05 Figtree;letter-spacing:-.02em}
+.verdict .s{color:var(--ink2);margin-top:4px}
+.tag{font:700 15px Figtree;padding:8px 14px;border-radius:999px;white-space:nowrap}
+.tag.yes{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.tag.no{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+@media(max-width:700px){.kpis{grid-template-columns:1fr}}
+.k{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.k .t{font-size:13px;font-weight:600;color:var(--ink2)}
+.k .n{font:800 clamp(30px,4vw,44px)/1.05 Figtree;letter-spacing:-.03em;margin-top:6px;white-space:nowrap}
+.k .s{font-size:13px;color:var(--ink2);margin-top:6px}
+.charts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.charts{grid-template-columns:1fr}}
+.ch{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.ch h2{font:700 15px Figtree;margin:0 0 8px}
+.fig{position:relative;height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 72px;gap:10px;align-items:center;margin:14px 0}
+.bars .tr{position:relative;height:22px}.bars .tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+.bars .mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink2)}
+.bars .val{text-align:right;font-weight:700;white-space:nowrap}
+details{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
+.adv{padding:0 16px 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+@media(max-width:700px){.adv{grid-template-columns:1fr 1fr}}
+.adv h3{grid-column:1/-1;margin:8px 0 0;font:700 14px Figtree}
+.adv label{font-size:13px;color:var(--ink2);display:block;margin-bottom:4px}
+.adv input[type=number],.adv select{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:500 16px Figtree;background:var(--card);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}.chk input{width:20px;height:20px}
+.presets{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.presets button{height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px Figtree;cursor:pointer}
 .presets button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.foot{font-size:12px;color:var(--ink2);margin-top:16px}
-.pin{background:var(--pill);border:1px solid #d8d3ca;border-radius:999px;padding:3px 8px;font:700 12px Manrope;color:var(--ink);white-space:nowrap;box-shadow:0 1px 3px #0002;transform:translate(-50%,-50%);display:inline-block;cursor:pointer}
-.pin.thin{opacity:.55;font-weight:600}.pin.sel{background:var(--ink);color:#fff;border-color:var(--ink);z-index:1000;transform:translate(-50%,-50%) scale(1.12)}
-.leaflet-div-icon{background:none;border:0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#16181d;opacity:.45;border:2px solid #fff;transform:translate(-50%,-50%);cursor:pointer}
-.tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;display:none;box-shadow:0 2px 8px #0002;z-index:2000}
-</style></head><body>
-<div class="app">
- <div id="map" aria-label="Map of areas with estimated rents"></div>
- <div class="panel">
-  <h1>Rent &amp; Furnish Check</h1>
-  <div class="sub">Pick an area on the map. Enter size and bedrooms.</div>
-  <div class="place" id="place"></div>
-  <div class="basics">
-   <div class="field"><label for="size">Size, sq ft</label><input id="size" type="number" min="300" max="3000" step="10" value="900"></div>
-   <div class="field"><label>Bedrooms</label><div class="seg" id="rooms"></div></div>
-  </div>
-  <div class="cards">
-   <div class="card hero"><div><div class="lab">List it as</div><div class="mid" id="best"></div><div class="small" id="bestSub"></div></div><span class="tag" id="decTag"></span></div>
-   <div class="card"><div class="lab">Ask</div><div class="big num" id="rent"></div><div class="small" id="range"></div></div>
-   <div class="card"><div class="lab">Furnish only if under</div><div class="big num" id="be"></div><div class="small" id="beSub"></div></div>
-   <div class="card" style="grid-column:1/-1">
-    <div class="chart"><h3 id="c1t">Chance full furnishing pays, by furniture budget</h3><svg id="c1" width="100%" height="150" role="img" aria-label="Chance furnishing pays by budget"></svg></div>
-    <div class="chart"><h3 id="c2t">Expected gain vs leaving it empty, 24 months</h3><svg id="c2" width="100%" height="104" role="img" aria-label="Gain by option"></svg></div>
-   </div>
-  </div>
-  <details id="advd"><summary>Fine-tune</summary><div class="adv">
-   <h4>Unit</h4>
-   <div><label for="type">Property type</label><select id="type"></select></div>
-   <div><label for="bath">Bathrooms</label><input id="bath" type="number" min="1" max="5" value="2"></div>
-   <div><label for="park">Parking bays</label><input id="park" type="number" min="0" max="4" value="1"></div><div></div>
-   <h4>Building</h4>
-   <div class="chk"><input type="checkbox" id="pool" checked><label for="pool" style="margin:0">Pool</label></div>
-   <div class="chk"><input type="checkbox" id="gym" checked><label for="gym" style="margin:0">Gym</label></div>
-   <div class="chk"><input type="checkbox" id="sec" checked><label for="sec" style="margin:0">Security</label></div>
-   <div class="chk"><input type="checkbox" id="rail"><label for="rail" style="margin:0">Near public transport (MRT/LRT/KTM)</label></div>
-   <h4>Furniture: the biggest lever</h4>
-   <div><label for="cfull">Your full-package quote (RM)</label><input id="cfull" type="number" step="500"></div>
-   <div><label for="cpart">Partial + aircon (RM)</label><input id="cpart" type="number" step="500"></div>
-   <div><label for="life">Lasts (years)</label><input id="life" type="number" min="1" max="10" step="0.5"></div><div></div>
-   <h4>Market</h4>
-   <div class="presets" id="presets"></div>
-   <div><label for="eE">Empty months: empty unit</label><input id="eE" type="number" step="0.5" min="0"></div>
-   <div><label for="eF">Empty months: furnished</label><input id="eF" type="number" step="0.5" min="0"></div>
-   <div><label for="agreed">Agreed rent, % of asking</label><input id="agreed" type="number" min="80" max="105"></div>
-   <div><label for="hz">Horizon (months)</label><input id="hz" type="number" min="6" max="60" step="6"></div>
-  </div></details>
-  <div class="foot">Estimates from 13,626 mudah.my listings (Mar 2023) adjusted to __CPI__ (DOSM rent index, +__UPL__%). Furnishing effect measured inside the same buildings in Cheras/Kajang. Zoom in for more areas. Faded pins: fewer than 40 listings, less sure. Not in the data: how fast units let, condition, floor, view.</div>
- </div>
+.foot{font-size:13px;color:var(--ink2);margin-top:18px}
+</style></head><body><div class="wrap">
+<h1>What to ask, and whether to furnish</h1>
+<p class="lede">Pick your area once. Then set size, bedrooms and your furniture quote.</p>
+<div class="mapcard" id="mc">
+ <svg id="map" aria-label="Map of Klang Valley areas with estimated rents"></svg>
+ <div class="pins" id="pins"></div>
+ <div class="mapbar"><input class="search" id="search" list="areas" placeholder="Search an area, e.g. Kajang" aria-label="Search an area"><datalist id="areas"></datalist>
+  <button class="mbtn" id="toggle" type="button">Done</button></div>
+ <div class="zoom"><button class="mbtn" id="zin" type="button" aria-label="Zoom in">+</button><button class="mbtn" id="zout" type="button" aria-label="Zoom out">−</button></div>
+ <div class="place" id="place"></div>
 </div>
-<div class="tip" id="tip"></div>
-<script>
-const P=__PARAMS__, PINS=__PINS__;
-const OPT=["empty","partial_aircon","full"],LBL={empty:"Empty",partial_aircon:"Partly furnished",full:"Fully furnished"},COL={empty:"var(--s1)",partial_aircon:"var(--s2)",full:"var(--s3)"};
-const $=id=>document.getElementById(id),rm=x=>"RM "+Math.round(x).toLocaleString("en-MY"),k=x=>"RM "+(x/1000).toFixed(x<10000?1:0)+"k";
-let sel=PINS.find(p=>p.area==="Cheras"&&p.region==="Kuala Lumpur")||PINS[0],rooms=3,scen="base";
-function U(area){return{area,type:$("type").value,size:+$("size").value||900,rooms,bath:+$("bath").value,park:+$("park").value,pool:+$("pool").checked,gym:+$("gym").checked,sec:+$("sec").checked,rail:+$("rail").checked}}
-function C(){return{cost:{empty:0,partial_aircon:+$("cpart").value,full:+$("cfull").value},life_years:+$("life").value,agreed_ratio:+$("agreed").value/100,empty_months:{empty:+$("eE").value,partial_aircon:+$("eE").value,full:+$("eF").value},horizon:+$("hz").value}}
+<div class="inputs">
+ <div><label class="l" for="size">Size, sq ft</label><input class="num" id="size" type="number" min="300" max="3000" step="10" value="900"></div>
+ <div><label class="l">Bedrooms</label><div class="seg" id="rooms"></div></div>
+ <div class="q"><div class="row"><label class="l" for="quote">Your full-furniture quote</label><b id="qv"></b></div><input id="quote" type="range" min="5000" max="30000" step="500" value="15000"></div>
+</div>
+<div class="verdict"><div><div class="v" id="best"></div><div class="s" id="bestSub"></div></div><span class="tag" id="tag"></span></div>
+<div class="kpis">
+ <div class="k"><div class="t">Ask</div><div class="n" id="rent"></div><div class="s" id="range"></div></div>
+ <div class="k"><div class="t">Furnish only if it costs under</div><div class="n" id="be"></div><div class="s" id="beS"></div></div>
+ <div class="k"><div class="t">Chance full furnishing pays</div><div class="n" id="pc"></div><div class="s" id="pcS"></div></div>
+</div>
+<div class="charts">
+ <div class="ch"><h2 id="c1t">Chance it pays, by furniture budget</h2><div class="fig"><svg id="c1" role="img" aria-label="Chance full furnishing pays at each budget"></svg></div></div>
+ <div class="ch"><h2 id="c2t">Expected gain vs leaving it empty</h2><div class="bars" id="bars"></div></div>
+</div>
+<details><summary>Fine-tune</summary><div class="adv">
+ <h3>Unit</h3>
+ <div><label for="type">Property type</label><select id="type"></select></div>
+ <div><label for="bath">Bathrooms</label><input id="bath" type="number" min="1" max="5" value="2"></div>
+ <div><label for="park">Parking bays</label><input id="park" type="number" min="0" max="4" value="1"></div><div></div>
+ <h3>Building</h3>
+ <div class="chk"><input type="checkbox" id="pool" checked><label for="pool" style="margin:0">Pool</label></div>
+ <div class="chk"><input type="checkbox" id="gym" checked><label for="gym" style="margin:0">Gym</label></div>
+ <div class="chk"><input type="checkbox" id="sec" checked><label for="sec" style="margin:0">Security</label></div>
+ <div class="chk"><input type="checkbox" id="rail"><label for="rail" style="margin:0">Near public transport (MRT/LRT/KTM)</label></div>
+ <h3>Furniture and market</h3>
+ <div class="presets" id="presets"></div>
+ <div><label for="cpart">Partial + aircon (RM)</label><input id="cpart" type="number" step="500"></div>
+ <div><label for="life">Furniture lasts (years)</label><input id="life" type="number" min="1" max="10" step="0.5"></div>
+ <div><label for="eE">Empty months, unfurnished</label><input id="eE" type="number" step="0.5" min="0"></div>
+ <div><label for="eF">Empty months, furnished</label><input id="eF" type="number" step="0.5" min="0"></div>
+ <div><label for="agreed">Agreed rent, % of asking</label><input id="agreed" type="number" min="80" max="105"></div>
+ <div><label for="hz">Horizon, months</label><input id="hz" type="number" min="6" max="60" step="6"></div>
+</div></details>
+<p class="foot">Estimates from 13,626 mudah.my listings (Kaggle, Mar 2023, CC BY 4.0), adjusted to __CPI__ with DOSM's rent index (+__UPL__%). Furnishing effect measured inside the same buildings in Cheras/Kajang. Faded pins: under 40 listings, less sure. Not in the data: how fast units let, condition, floor, view. Map: district outlines from geoBoundaries (CC BY 3.0); area points from OpenStreetMap Nominatim.</p>
+</div>
+<script>{
+const P=__PARAMS__,PINS=__PINS__,DIST=__DIST__;
+const OPT=["empty","partial_aircon","full"],LBL={empty:"Empty",partial_aircon:"Partly furnished",full:"Fully furnished"},COL={empty:"var(--blue)",partial_aircon:"var(--amber)",full:"var(--green)"};
+const $=id=>document.getElementById(id),rm=x=>"RM "+Math.round(x).toLocaleString("en-MY"),k=x=>"RM "+(x>=10000?Math.round(x/1000)+"k":(x/1000).toFixed(1)+"k");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sel=PINS.find(p=>p.area==="Cheras"&&p.region==="Kuala Lumpur")||PINS[0],rooms=3;
+const U=area=>({area,type:$("type").value,size:Math.max(300,+$("size").value||900),rooms,bath:+$("bath").value,park:+$("park").value,pool:+$("pool").checked,gym:+$("gym").checked,sec:+$("sec").checked,rail:+$("rail").checked});
+const C=()=>({cost:{empty:0,partial_aircon:+$("cpart").value,full:+$("quote").value},life_years:+$("life").value||5,agreed_ratio:(+$("agreed").value||97)/100,empty_months:{empty:+$("eE").value,partial_aircon:+$("eE").value,full:+$("eF").value},horizon:+$("hz").value||24});
 function emptyRent(u){const f=P.fac;return Math.exp(P.intercept+P.log_size*Math.log(u.size)+P.rooms*u.rooms+P.bathroom*u.bath+P.parking*u.park+P.fur["Not Furnished"]+(P.property_type[u.type]||0)+(P.area[u.area]||0)+f.fac_swimming_pool*u.pool+f.fac_gymnasium*u.gym+f.fac_security*u.sec+f.near_rail*u.rail+P.smearing)}
 function evaluate(u,c){const base=emptyRent(u)*P.cpi_uplift*c.agreed_ratio,share=Math.min(1,c.horizon/(12*c.life_years)),o={};
- for(const x of OPT){const pr=x==="empty"?0:P.premium.cheras_kajang[x].pct,rent=base*(1+pr),inc=rent*(c.horizon-c.empty_months[x]);o[x]={rent,inc,cost:c.cost[x],net:inc-c.cost[x]*share}}
- for(const x of OPT)o[x].be=Math.max(0,(o[x].inc-o.empty.inc)/share);o.best=OPT.reduce((a,b)=>o[b].net>o[a].net?b:a);return o}
-function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function chance(u,c,quote,n=3000){const r=rng(42),pr=P.premium.cheras_kajang.full,se=(pr.hi-pr.lo)/3.92,e=emptyRent(u)*P.cpi_uplift,hz=c.horizon,eE=c.empty_months.empty,d=eE-c.empty_months.full;let pos=0,gp=0,gn=0,np=0;
+ for(const x of OPT){const pr=x==="empty"?0:P.premium.cheras_kajang[x].pct,rent=base*(1+pr),inc=rent*(c.horizon-c.empty_months[x]);o[x]={rent,inc,net:inc-c.cost[x]*share}}
+ for(const x of OPT)o[x].be=Math.max(0,(o[x].inc-o.empty.inc)/share);return o}
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function chance(u,c,quote,n){const r=rng(42),pr=P.premium.cheras_kajang.full,se=(pr.hi-pr.lo)/3.92,e=emptyRent(u)*P.cpi_uplift,hz=c.horizon,eE=c.empty_months.empty,d=eE-c.empty_months.full;let pos=0,gp=0,gn=0,np=0;
  for(let i=0;i<n;i++){const z=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r()),prem=pr.pct+se*z,life=Math.max(1,c.life_years-1+2*r()),ag=c.agreed_ratio-.03+.06*r(),eF=eE-Math.max(0,d-.5+r()),b=e*ag;
   const g=b*(1+prem)*(hz-eF)-b*(hz-eE)-quote*Math.min(1,hz/(12*life));if(g>0){pos++;gp+=g}else{np++;gn-=g}}
  const p=pos/n,lw=np?gn/np:0,gr=pos?gp/pos:0;return{p,cut:lw+gr>0?lw/(lw+gr):.5,eg:(gp-gn)/n}}
-// ---- map
-const map=L.map("map",{zoomControl:true}).setView([3.10,101.66],11);
-const ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
-L.tileLayer(ESRI+"World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",maxZoom:16}).addTo(map);
-L.tileLayer(ESRI+"World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:16}).addTo(map);
-const markers=PINS.map(p=>{const m=L.marker([p.lat,p.lon],{icon:L.divIcon({html:"",className:""})}).addTo(map);m.on("click",()=>{sel=p;render()});return m});
-function decide(u,c,n=3000){const o=evaluate(u,c),me=chance(u,c,c.cost.full,n);
- o.me=me;o.best=me.p>me.cut?"full":(o.partial_aircon.net>o.empty.net?"partial_aircon":"empty");return o}
-function pins(c){const z=map.getZoom();PINS.forEach((p,i)=>{const show=p===sel||z>=13||(z>=12&&p.n>=30)||p.n>=150;
- if(!show){markers[i].setIcon(L.divIcon({className:"",html:`<span class="dot" title="${p.area}: zoom in"></span>`}));markers[i].setZIndexOffset(-100);return}
- const o=decide(U(p.area),c,600),cls="pin"+(p.n<40?" thin":"")+(p===sel?" sel":"");
- markers[i].setIcon(L.divIcon({className:"",html:`<span class="${cls}" title="${p.area}, ${p.region}: ${p.n} listings">${k(o[o.best].rent)}</span>`}));markers[i].setZIndexOffset(p===sel?1000:p.n)})}
-map.on("zoomend",()=>pins(C()));
-// ---- charts (inline SVG)
-function chart1(u,c,o){const s=$("c1"),W=s.clientWidth||520,H=150,l=40,r=12,t=10,b=26,xs=q=>l+(q-5000)/(30000-5000)*(W-l-r),ys=p=>t+(1-p)*(H-t-b);
- let pts=[];for(let q=5000;q<=30000;q+=1000){const x=chance(u,c,q,1200);pts.push([q,x.p])}
- const me=chance(u,c,c.cost.full);let g=`<line x1="${l}" x2="${W-r}" y1="${ys(.5)}" y2="${ys(.5)}" stroke="var(--line)"/>`;
- [0,.5,1].forEach(v=>g+=`<text x="${l-6}" y="${ys(v)+4}" font-size="11" text-anchor="end" fill="var(--ink2)">${v*100}%</text>`);
- [5000,10000,15000,20000,25000,30000].forEach(q=>g+=`<text x="${xs(q)}" y="${H-8}" font-size="11" text-anchor="${q===30000?"end":q===5000?"start":"middle"}" fill="var(--ink2)">${k(q)}</text>`);
- g+=`<polyline fill="none" stroke="var(--s3)" stroke-width="2.5" points="${pts.map(([q,p])=>xs(q)+","+ys(p)).join(" ")}"/>`;
- g+=`<circle cx="${xs(Math.min(30000,Math.max(5000,c.cost.full)))}" cy="${ys(me.p)}" r="6" fill="var(--ink)" stroke="#fff" stroke-width="2"/>`;
- const px=xs(Math.min(30000,Math.max(5000,c.cost.full))),py=ys(me.p),right=px>W-130,ly=me.p>0.8?py+20:py-10;
- g+=`<text x="${right?px-10:px+10}" y="${ly}" text-anchor="${right?"end":"start"}" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="#fff" stroke-width="4">Your quote: ${Math.round(me.p*100)}%</text>`;
- s.innerHTML=g;return me}
-function chart2(o,c){const s=$("c2"),W=s.clientWidth||520,l=130,r=70,gv=OPT.map(x=>x==="full"?o.me.eg:o[x].net-o.empty.net),M=Math.max(1,...gv.map(Math.abs)),mid=l+(W-l-r)/2,sc=(W-l-r)/2/M;let g=`<line x1="${mid}" x2="${mid}" y1="0" y2="100" stroke="var(--ink2)"/>`;
- OPT.forEach((x,i)=>{const y=6+i*32,v=gv[i],w=Math.abs(v)*sc,x0=v>=0?mid:mid-w;g+=`<text x="0" y="${y+15}" font-size="13" fill="var(--ink)">${LBL[x]}${x===o.best?" ★":""}</text>`;
-  if(x!=="empty")g+=`<rect x="${x0}" y="${y}" width="${Math.max(2,w)}" height="20" rx="4" fill="${COL[x]}"><title>${LBL[x]}: ${v>=0?"+":"−"}${rm(Math.abs(v))}</title></rect>`;
-  g+=`<text x="${W-2}" y="${y+15}" font-size="13" font-weight="700" text-anchor="end" fill="var(--ink)">${x==="empty"?"baseline":(v>=0?"+":"−")+k(Math.abs(v))}</text>`});s.innerHTML=g}
-function render(){const c=C(),u=U(sel.area),o=decide(u,c),b=o[o.best];
- $("place").innerHTML=`${sel.area}, ${sel.region==="Kuala Lumpur"?"KL":sel.region} <small>· ${sel.n} listings${sel.n<40?" · thin data, less sure":""}</small>`;
- $("best").textContent=LBL[o.best];$("bestSub").textContent=o.best==="empty"?"Furniture won't pay back":(o.best==="full"?Math.round(o.me.p*100)+"% chance it pays (needs "+Math.round(o.me.cut*100)+"%)":"Cheaper option that still beats empty");
- $("rent").textContent=rm(b.rent);$("range").textContent="per month · 8 in 10 between "+k(b.rent*Math.exp(P.range_log[0]))+"–"+k(b.rent*Math.exp(P.range_log[1]));
- $("be").textContent=k(o.full.be);chart1(u,c,o);const me=o.me,ok=o.best==="full";
- $("beSub").textContent=`Your quote ${k(c.cost.full)}: ${Math.round(me.p*100)}% chance it pays`;
- $("decTag").className="tag "+(ok?"yes":"no");$("decTag").textContent=ok?"✓ Full furnishing pays":"✗ Full furnishing doesn't pay";
- chart2(o,c);pins(c)}
-function setCase(n){scen=n;const c=JSON.parse(JSON.stringify(P.cases[n]));$("cfull").value=c.cost.full;$("cpart").value=c.cost.partial_aircon;$("life").value=c.life_years;$("agreed").value=Math.round(c.agreed_ratio*100);$("eE").value=c.empty_months.empty;$("eF").value=c.empty_months.full;$("hz").value=24;
- document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.c===n));render()}
+function decide(u,c,n){const o=evaluate(u,c),me=chance(u,c,c.cost.full,n);o.me=me;o.best=me.p>me.cut?"full":(o.partial_aircon.net>o.empty.net?"partial_aircon":"empty");return o}
+// ---- map: SVG districts, HTML pins positioned from the current view
+const svg=$("map"),mc=$("mc"),pinsEl=$("pins"),FULL=__VIEW__;let vb=FULL.slice();
+svg.innerHTML=DIST.map(d=>`<path d="${d.d}"><title>${esc(d.name)}</title></path>`).join("");
+function fit(){const w=mc.clientWidth,h=mc.clientHeight,s=Math.min(w/vb[2],h/vb[3]);return{s,ox:(w-vb[2]*s)/2,oy:(h-vb[3]*s)/2,w,h}}
+function setVB(v){vb=v;svg.setAttribute("viewBox",v.join(" "));svg.setAttribute("preserveAspectRatio","xMidYMid meet")}
+function drawPins(c){const f=fit(),small=mc.classList.contains("small"),placed=[],out=[],dots=[];
+ const list=PINS.slice().sort((a,b)=>(b===sel)-(a===sel)||b.n-a.n);
+ for(const p of list){const x=f.ox+(p.x-vb[0])*f.s,y=f.oy+(p.y-vb[1])*f.s,i=PINS.indexOf(p);if(x<-40||y<-20||x>f.w+40||y>f.h+20)continue;
+  const box=[x-34,y-14,x+34,y+14],hit=placed.some(b=>!(box[2]<b[0]||box[0]>b[2]||box[3]<b[1]||box[1]>b[3]));
+  if((small||hit)&&p!==sel){dots.push(`<button class="dot" type="button" style="left:${x}px;top:${y}px" data-i="${i}" title="${esc(p.area)}" aria-label="${esc(p.area)}"></button>`);continue}
+  placed.push(box);const o=decide(U(p.area),c,300);
+  out.push(`<button class="pin${p.n<40?" thin":""}${p===sel?" sel":""}" type="button" style="left:${x}px;top:${y}px" data-i="${i}" title="${esc(p.area)}, ${esc(p.region)}: ${p.n} listings">${k(o[o.best].rent)}</button>`)}
+ pinsEl.innerHTML=dots.join("")+out.join("");pinsEl.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>choose(PINS[+b.dataset.i]))}
+function focusSel(){const w=28,h=11;setVB([sel.x-w*.68,sel.y-h*.3,w,h])}
+function collapse(){mc.classList.add("small");$("toggle").textContent="Change area";setTimeout(()=>{focusSel();render()},360)}
+function expand(){mc.classList.remove("small");$("toggle").textContent="Done";setTimeout(()=>{setVB(FULL);render()},360)}
+function choose(p){sel=p;$("search").value="";render();collapse()}
+$("toggle").onclick=()=>mc.classList.contains("small")?expand():collapse();
+const zoom=f=>{const cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2,w=Math.min(FULL[2],Math.max(8,vb[2]*f)),h=w*FULL[3]/FULL[2];setVB([cx-w/2,cy-h/2,w,h]);drawPins(C())};
+$("zin").onclick=()=>zoom(1/1.6);$("zout").onclick=()=>zoom(1.6);
+let drag=null;svg.addEventListener("pointerdown",e=>{if(mc.classList.contains("small"))return;drag={x:e.clientX,y:e.clientY,v:vb.slice()};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener("pointermove",e=>{if(!drag)return;const s=fit().s;setVB([drag.v[0]-(e.clientX-drag.x)/s,drag.v[1]-(e.clientY-drag.y)/s,drag.v[2],drag.v[3]]);drawPins(C())});
+svg.addEventListener("pointerup",()=>drag=null);
+$("areas").innerHTML=PINS.map(p=>`<option value="${esc(p.area)}, ${esc(p.region)}">`).join("");
+$("search").addEventListener("change",e=>{const v=e.target.value.toLowerCase(),p=PINS.find(p=>`${p.area}, ${p.region}`.toLowerCase()===v)||PINS.find(p=>p.area.toLowerCase().startsWith(v));if(p)choose(p)});
+// ---- charts
+function chart1(u,c){const s=$("c1"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=38,r=8,t=8,b=24,xs=q=>l+(q-5000)/25000*(W-l-r),ys=p=>t+(1-p)*(H-t-b),narrow=W<420;
+ const pts=[];for(let q=5000;q<=30000;q+=1250)pts.push([q,chance(u,c,q,700).p]);const me=chance(u,c,c.cost.full,2500);
+ let g=[0,.5,1].map(v=>`<line x1="${l}" x2="${W-r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)"/><text x="${l-6}" y="${ys(v)+4}" font-size="12" text-anchor="end" fill="var(--ink2)">${v*100}%</text>`).join("");
+ g+=(narrow?[5000,15000,30000]:[5000,10000,15000,20000,25000,30000]).map(q=>`<text x="${xs(q)}" y="${H-6}" font-size="12" text-anchor="${q===30000?"end":q===5000?"start":"middle"}" fill="var(--ink2)">${k(q)}</text>`).join("");
+ g+=`<polyline fill="none" stroke="var(--green)" stroke-width="2.5" points="${pts.map(([q,p])=>xs(q)+","+ys(p)).join(" ")}"/>`;
+ const px=xs(c.cost.full),py=ys(me.p);
+ g+=`<line x1="${px}" x2="${px}" y1="${t}" y2="${H-b}" stroke="var(--ink2)" stroke-dasharray="3 4"/><circle cx="${px}" cy="${py}" r="7" fill="var(--ink)" stroke="var(--card)" stroke-width="2.5"/>`;
+ $("c1t").textContent="Chance it pays, by furniture budget · at your "+k(c.cost.full)+": "+Math.round(me.p*100)+"%";
+ s.innerHTML=g}
+function bars(o,c){const gv={empty:0,partial_aircon:o.partial_aircon.net-o.empty.net,full:o.me.eg},M=Math.max(1,...OPT.map(x=>Math.abs(gv[x])));
+ $("c2t").textContent="Expected gain vs leaving it empty, "+c.horizon+" months";
+ $("bars").innerHTML=OPT.map(x=>{const v=gv[x],w=Math.abs(v)/M*50;return `<div class="r"><div>${LBL[x]}${x===o.best?" ★":""}</div><div class="tr"><span class="mid"></span>${x==="empty"?"":`<i style="left:${v>=0?50:50-w}%;width:${Math.max(.8,w)}%;background:${COL[x]}"></i>`}</div><div class="val">${x==="empty"?"baseline":(v>=0?"+":"−")+k(Math.abs(v))}</div></div>`}).join("")}
+function render(){const c=C(),u=U(sel.area),o=decide(u,c,2500),b=o[o.best],me=o.me;
+ $("qv").textContent=rm(c.cost.full);
+ $("place").innerHTML=`${esc(sel.area)}, ${sel.region==="Kuala Lumpur"?"KL":esc(sel.region)}<small>${sel.n.toLocaleString()} listings${sel.n<40?" · thin data, less sure":""}</small>`;
+ $("best").textContent="List it "+LBL[o.best].toLowerCase();
+ $("bestSub").textContent=o.best==="full"?"Furniture should earn back its cost":o.best==="partial_aircon"?"A cheaper fit-out still beats empty":"Furniture won't earn back its cost";
+ $("tag").className="tag "+(o.best==="full"?"yes":"no");$("tag").textContent=o.best==="full"?"Full furnishing pays":"Full furnishing doesn't pay";
+ $("rent").textContent=rm(b.rent);$("range").textContent="a month · 8 in 10 between "+k(b.rent*Math.exp(P.range_log[0]))+" and "+k(b.rent*Math.exp(P.range_log[1]));
+ $("be").textContent=k(o.full.be);$("beS").textContent="Your quote: "+k(c.cost.full);
+ $("pc").textContent=Math.round(me.p*100)+"%";$("pcS").textContent="Needs over "+Math.round(me.cut*100)+"% to be worth it";
+ chart1(u,c);bars(o,c);drawPins(c)}
+function setCase(n){const c=P.cases[n];$("cpart").value=c.cost.partial_aircon;$("life").value=c.life_years;$("agreed").value=Math.round(c.agreed_ratio*100);$("eE").value=c.empty_months.empty;$("eF").value=c.empty_months.full;$("hz").value=24;
+ if(n!=="base")$("quote").value=c.cost.full;document.querySelectorAll("#presets button").forEach(b=>b.classList.toggle("on",b.dataset.c===n));render()}
 $("type").innerHTML=P.types.map(t=>`<option>${t}</option>`).join("");
-$("rooms").innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" class="${n===rooms?"on":""}">${n}</button>`).join("");
+$("rooms").innerHTML=[1,2,3,4].map(n=>`<button type="button" data-n="${n}" class="${n===rooms?"on":""}" aria-label="${n} bedrooms">${n}</button>`).join("");
 $("rooms").querySelectorAll("button").forEach(b=>b.onclick=()=>{rooms=+b.dataset.n;$("rooms").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render()});
-$("presets").innerHTML=[["low","Cautious"],["base","Base"],["high","Favourable"]].map(([k,l])=>`<button data-c="${k}">${l}</button>`).join("");
+$("presets").innerHTML=[["low","Cautious"],["base","Base"],["high","Favourable"]].map(([v,l])=>`<button type="button" data-c="${v}">${l}</button>`).join("");
 $("presets").querySelectorAll("button").forEach(b=>b.onclick=()=>setCase(b.dataset.c));
-document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",render));window.addEventListener("resize",render);
-setCase("base");
-</script></body></html>"""
+document.querySelectorAll(".inputs input,.adv input,.adv select").forEach(e=>e.addEventListener("input",render));
+const ro=new ResizeObserver(()=>render());ro.observe($("c1"));ro.observe(mc);
+setVB(FULL);setCase("base");
+}</script></body></html>"""
 
 html = (HTML.replace("__PARAMS__", json.dumps(P, default=float)).replace("__PINS__", json.dumps(PINS))
+        .replace("__DIST__", json.dumps(paths)).replace("__VIEW__", json.dumps([round(v, 1) for v in VIEW]))
         .replace("__CPI__", PARAMS["cpi_month"]).replace("__UPL__", f"{(PARAMS['cpi_uplift'] - 1) * 100:.1f}"))
 (ROOT / "tool" / "owner_tool.html").write_text(html)
 u = Unit("Unit 1", "Cheras", size_sqft=900, rooms=3, bathroom=2)
 r = evaluate(u, "base")
-print(f"Python check, Cheras 900 sq ft 3-room base: best={r['best']} rent={r[r['best']]['rent']:.0f} "
-      f"breakeven={r['full']['breakeven_cost']:.0f} chance@15k={chance_full_pays(u, 15000)['p']:.2f}")
-print(f"wrote tool/owner_tool.html with {len(PINS)} map pins")
+print(f"Python check, Cheras 900 sq ft 3-room base: rent full={r['full']['rent']:.0f} breakeven={r['full']['breakeven_cost']:.0f} "
+      f"chance@15k={chance_full_pays(u, 15000)['p']:.2f}")
+print(f"wrote tool/owner_tool.html: {len(PINS)} pins, {len(paths)} districts, {len(html)/1024:.0f} KB")

@@ -47,7 +47,7 @@ python notebooks/03_money.py           # owner's 3 units (low/base/high), break-
 python notebooks/04_seeded_error_test.py
 python tool/build_tool.py              # writes tool/owner_tool.html (open in any browser)
 ```
-Start with `reports/proposal/draft_proposal.md` and `tool/owner_tool.html`.
+Start with `reports/proposal/draft_proposal.md` and the owner tool: online at https://claude.ai/artifact/FL6KwjBXtj6emcLqsGFrKo (private until shared from that page), or open `tool/owner_tool.html` locally. It is self-contained: no map tiles or scripts from other sites.
 
 ## Team
 | Member | Role |
