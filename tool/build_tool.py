@@ -61,8 +61,10 @@ HTML = r"""<!DOCTYPE html>
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1120px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 48px}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.wrap{position:relative;max-width:1120px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 48px}
+.themebtn{position:absolute;top:clamp(18px,3vw,36px);right:max(4vw,16px);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.themebtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1{padding-right:60px;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
 .lede{color:var(--ink2);margin:0 0 18px}
 .mapcard{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--land);height:440px;transition:height .7s cubic-bezier(.65,0,.35,1)}
 .mapcard.small{height:132px}
@@ -125,6 +127,7 @@ summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
 .presets button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .foot{font-size:13px;color:var(--ink2);margin-top:18px}
 </style></head><body><div class="wrap">
+<button class="themebtn" id="theme" type="button" aria-label="Switch to dark mode"></button>
 <h1>Condo Rent &amp; Furnish Check</h1>
 <p class="lede">Your asking rent, and whether furniture pays. Pick your area, then set size, bedrooms and your furniture quote.</p>
 <div class="mapcard" id="mc">
@@ -173,6 +176,14 @@ summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
 </div>
 <script>{
 const P=__PARAMS__,PINS=__PINS__,DIST=__DIST__;
+// light/dark toggle: remembers the choice in this browser, otherwise follows the system setting
+{const root=document.documentElement,btn=document.getElementById("theme");
+ const SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+ const MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+ const set=t=>{root.dataset.theme=t;btn.innerHTML=t==="dark"?SUN:MOON;btn.setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");try{localStorage.setItem("rfc-theme",t)}catch(e){}};
+ let t0=null;try{t0=localStorage.getItem("rfc-theme")}catch(e){}
+ set(t0||(root.dataset.theme==="dark"||(!root.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"));
+ btn.onclick=()=>set(root.dataset.theme==="dark"?"light":"dark")}
 const OPT=["empty","partial_aircon","full"],LBL={empty:"Empty",partial_aircon:"Partly furnished",full:"Fully furnished"},COL={empty:"var(--blue)",partial_aircon:"var(--amber)",full:"var(--green)"};
 const $=id=>document.getElementById(id),rm=x=>"RM "+Math.round(x).toLocaleString("en-MY"),k=x=>"RM "+(x>=10000?Math.round(x/1000)+"k":(x/1000).toFixed(1)+"k");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -214,8 +225,8 @@ function focusSel(){const w=28,h=11;return[sel.x-w*.68,sel.y-h*.3,w,h]}
 function around(p,w){const h=w*FULL[3]/FULL[2];return[p.x-w/2,p.y-h/2,w,h]}
 function placeCard(){const p=pending||sel,c=pending?`<div class="cf"><button class="mbtn go" id="ok" type="button">Use this area</button><button class="mbtn" id="no" type="button">Cancel</button></div>`:"";
  $("place").innerHTML=`${esc(p.area)}, ${p.region==="Kuala Lumpur"?"KL":esc(p.region)}<small>${p.n.toLocaleString()} listings${p.n<40?" · thin data, less sure":""}${pending?" · about "+k(PRICE[PINS.indexOf(p)]||0)+" a month":""}</small>${c}`;
- $("toggle").style.display=pending?"none":"";
- if(pending){$("ok").onclick=confirmArea;$("no").onclick=()=>{pending=null;placeCard();place()}}}
+ $("toggle").style.display=mc.classList.contains("small")?"":"none";  // open map: the card holds the buttons
+ if(pending){$("ok").onclick=confirmArea;$("no").onclick=()=>{pending=null;collapse()}}}
 // keep the pin comfortably in view: pan only as far as needed, never re-centre or zoom
 function ensureVisible(p){const f=fit(),x=f.ox+(p.x-vb[0])*f.s,y=f.oy+(p.y-vb[1])*f.s,mx=f.w*.18,top=80,bottom=f.h-150,left=Math.max(mx,300);
  let dx=0,dy=0;if(x<left)dx=x-left;else if(x>f.w-mx)dx=x-(f.w-mx);if(y<top)dy=y-top;else if(y>bottom)dy=y-bottom;
@@ -223,7 +234,7 @@ function ensureVisible(p){const f=fit(),x=f.ox+(p.x-vb[0])*f.s,y=f.oy+(p.y-vb[1]
 function preview(p){if(mc.classList.contains("small"))return expand();if(p===pending)return;pending=p;placeCard();place();ensureVisible(p)}  // the current area can be re-confirmed too
 function confirmArea(){if(pending){sel=pending;pending=null}$("search").value="";collapse();render()}
 function collapse(){mc.classList.add("small");$("toggle").textContent="Change area";placeCard();animTo(focusSel(),700)}
-function expand(){mc.classList.remove("small");$("toggle").textContent="Use this area";placeCard();animTo(around(sel,FULL[2]*.75),700)}
+function expand(){mc.classList.remove("small");pending=sel;$("toggle").textContent="Use this area";placeCard();animTo(around(sel,FULL[2]*.75),700)}
 $("toggle").onclick=()=>mc.classList.contains("small")?expand():(pending?confirmArea():collapse());
 const zoomAt=(f,cx,cy)=>{const w=Math.min(FULL[2]*1.2,Math.max(6,vb[2]*f)),h=w*FULL[3]/FULL[2],r=w/vb[2];return[cx-(cx-vb[0])*r,cy-(cy-vb[1])*r,w,h]};
 const centre=()=>[vb[0]+vb[2]/2,vb[1]+vb[3]/2];
@@ -267,7 +278,7 @@ $("presets").innerHTML=[["low","Cautious"],["base","Base"],["high","Favourable"]
 $("presets").querySelectorAll("button").forEach(b=>b.onclick=()=>setCase(b.dataset.c));
 document.querySelectorAll(".inputs input,.adv input,.adv select").forEach(e=>e.addEventListener("input",render));
 const ro=new ResizeObserver(()=>chart1(U(sel.area),C()));ro.observe($("c1"));const ro2=new ResizeObserver(()=>place());ro2.observe(mc);
-setVB(FULL);setCase("base");
+pending=sel;setVB(FULL);setCase("base");
 }</script></body></html>"""
 
 html = (HTML.replace("__PARAMS__", json.dumps(P, default=float)).replace("__PINS__", json.dumps(PINS))
