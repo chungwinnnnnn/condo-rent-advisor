@@ -1,0 +1,88 @@
+"""The money: owner's three units (low/base/high), value of a better rent, and the business case.
+
+Run from repo root:  python notebooks/03_money.py   -> reports/money_summary.txt, reports/figures/
+"""
+import sys
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from condo_rent.decision import LABEL, OPTIONS, Unit, empty_rent_2023, evaluate  # noqa: E402
+
+lines = []
+
+
+def say(*a):
+    s = " ".join(str(x) for x in a); print(s); lines.append(s)
+
+
+# Assumed profiles (the brief gives none) -- replace with the owner's real units
+UNITS = [
+    Unit("Unit 1, Cheras 3-room", "Cheras", size_sqft=900, rooms=3, bathroom=2),
+    Unit("Unit 2, Cheras 2-room", "Cheras", size_sqft=750, rooms=2, bathroom=2),
+    Unit("Unit 3, Kajang 3-room", "Kajang", size_sqft=1000, rooms=3, bathroom=2),
+]
+
+say("OWNER: best listing per unit over 24 months (RM, 2026 rents)")
+rows = []
+for u in UNITS:
+    for case in ["low", "base", "high"]:
+        r = evaluate(u, case)
+        rows.append({"unit": u.name, "case": case, "best": LABEL[r["best"]],
+                     **{f"rent_{o}": round(r[o]["rent"]) for o in OPTIONS},
+                     **{f"net24_{o}": round(r[o]["net"]) for o in OPTIONS},
+                     "payback_full_m": round(r["full"]["payback_m"]), "payback_partial_m": round(r["partial_aircon"]["payback_m"]),
+                     "gain_vs_full": round(r["gain_vs_full"]), "gain_vs_empty": round(r["gain_vs_empty"])})
+t = pd.DataFrame(rows)
+say(t[["unit", "case", "best", "rent_empty", "rent_full", "payback_full_m", "payback_partial_m", "gain_vs_full"]].to_string(index=False))
+base = t[t.case == "base"]
+base = t[t.case == "base"]
+say("\nHEADLINE KPI: break-even furniture budget (full furnishing beats leaving it empty only if it costs less)")
+for u in UNITS:
+    be = {c: evaluate(u, c)["full"]["breakeven_cost"] for c in ["low", "base", "high"]}
+    say(f"  {u.name:<24} low RM {be['low']:,.0f} | base RM {be['base']:,.0f} | high RM {be['high']:,.0f}"
+        f"   (quoted full package RM 10,000-20,000)")
+gain = sum(evaluate(u, "base")[evaluate(u, "base")["best"]]["net"] - evaluate(u, "base")["empty"]["net"] for u in UNITS)
+say(f"  Portfolio, base case: best option vs leaving all 3 empty = RM {gain:,.0f} over 24 months; "
+    f"low case RM {sum(evaluate(u,'low')[evaluate(u,'low')['best']]['net']-evaluate(u,'low')['empty']['net'] for u in UNITS):,.0f}")
+t.to_csv(ROOT / "reports" / "owner_units.csv", index=False)
+
+# Value of a better rent estimate: error reduction x months (from model comparison)
+mc = pd.read_csv(ROOT / "reports" / "model_comparison.csv")
+g = lambda s, m, sc="Cheras+Kajang": mc[(mc.split == s) & (mc.model == m) & (mc.scope == sc)].MAE_RM.iloc[0]
+say("\nPRICING ERROR in owner's units (Cheras+Kajang test listings)")
+for s, lab in [("A_building_seen", "building has listings"), ("B_new_building", "new building")]:
+    rule, mlr, gb = g(s, "0b Rule: building RM/sqft x size"), g(s, "2 Multiple linear (log rent)"), g(s, "4 Gradient boosting")
+    say(f"  {lab:<22}: rule RM {rule:.0f}/month, multiple linear RM {mlr:.0f}, boosting RM {gb:.0f} "
+        f"-> rule error over a 24-month tenancy RM {rule*24:,.0f}; "
+        + (f"best model saves RM {(rule-min(mlr,gb))*24:,.0f}" if min(mlr, gb) < rule else "the simple rule is better here"))
+
+# Business: list-ready check sold to agents / property managers (assumptions, to be validated)
+say("\nBUSINESS CASE (assumptions labelled; low / high)")
+snapshot = 13_626                    # unique KL+Selangor listings on mudah at one time (this data)
+turns = (4, 6)                       # listing snapshots per year (avg 2-3 months listed) -- assumption
+share = (0.02, 0.08)                 # share of listings checked by our customers -- assumption
+price = (30, 60)                     # RM per check to agents/managers -- assumption
+value = ((297 - 262) * 24, (297 - 262) * 24)  # RM saved per check on a new building, Cheras/Kajang test
+for i, case in enumerate(["low", "high"]):
+    checks = snapshot * turns[i] * share[i]
+    rev = checks * price[i]
+    say(f"  {case}: {checks:,.0f} checks/yr x RM {price[i]} = revenue RM {rev:,.0f}/yr; "
+        f"value to customer per check ~RM {value[i]:,.0f} -> {value[i]/price[i]:.0f}x the price")
+say("  Note: checks on buildings that already have listings save little (rule ~ model), so the product must sell the"
+    " furnishing answer and new-building pricing, not rent alone.")
+
+# Figure: 24-month net by option, base case
+fig, ax = plt.subplots(figsize=(8, 4))
+pv = base.set_index("unit")[[f"net24_{o}" for o in OPTIONS]]
+pv.columns = [LABEL[o] for o in OPTIONS]
+pv.plot.bar(ax=ax, color=["#9D9D9D", "#72B7B2", "#E45756"], rot=0)
+ax.set_ylabel("Net income over 24 months, RM"); ax.set_xlabel("")
+ax.set_title("Base case: rent minus empty months minus furniture used up")
+fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "owner_net24_by_option.png", dpi=150); plt.close(fig)
+(ROOT / "reports" / "money_summary.txt").write_text("\n".join(lines))

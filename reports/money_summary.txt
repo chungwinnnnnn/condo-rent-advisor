@@ -1,0 +1,26 @@
+OWNER: best listing per unit over 24 months (RM, 2026 rents)
+                 unit case            best  rent_empty  rent_full  payback_full_m  payback_partial_m  gain_vs_full
+Unit 1, Cheras 3-room  low           Empty        1292       1615              62                 78          5905
+Unit 1, Cheras 3-room base Fully furnished        1348       1684              45                 56             0
+Unit 1, Cheras 3-room high Fully furnished        1389       1737              29                 41             0
+Unit 2, Cheras 2-room  low           Empty        1221       1526              66                 82          6314
+Unit 2, Cheras 2-room base Fully furnished        1273       1592              47                 59             0
+Unit 2, Cheras 2-room high Fully furnished        1313       1641              30                 43             0
+Unit 3, Kajang 3-room  low           Empty        1068       1335              75                 94          7191
+Unit 3, Kajang 3-room base Fully furnished        1114       1393              54                 67             0
+Unit 3, Kajang 3-room high Fully furnished        1149       1436              35                 49             0
+
+HEADLINE KPI: break-even furniture budget (full furnishing beats leaving it empty only if it costs less)
+  Unit 1, Cheras 3-room    low RM 11,143 | base RM 19,370 | high RM 28,651   (quoted full package RM 10,000-20,000)
+  Unit 2, Cheras 2-room    low RM 10,528 | base RM 18,302 | high RM 27,072   (quoted full package RM 10,000-20,000)
+  Unit 3, Kajang 3-room    low RM 9,214 | base RM 16,017 | high RM 23,692   (quoted full package RM 10,000-20,000)
+  Portfolio, base case: best option vs leaving all 3 empty = RM 3,476 over 24 months; low case RM 0
+
+PRICING ERROR in owner's units (Cheras+Kajang test listings)
+  building has listings : rule RM 222/month, multiple linear RM 280, boosting RM 246 -> rule error over a 24-month tenancy RM 5,328; the simple rule is better here
+  new building          : rule RM 297/month, multiple linear RM 267, boosting RM 262 -> rule error over a 24-month tenancy RM 7,128; best model saves RM 840
+
+BUSINESS CASE (assumptions labelled; low / high)
+  low: 1,090 checks/yr x RM 30 = revenue RM 32,702/yr; value to customer per check ~RM 840 -> 28x the price
+  high: 6,540 checks/yr x RM 60 = revenue RM 392,429/yr; value to customer per check ~RM 840 -> 14x the price
+  Note: checks on buildings that already have listings save little (rule ~ model), so the product must sell the furnishing answer and new-building pricing, not rent alone.
