@@ -258,7 +258,7 @@ function chart1(u,c){const s=$("c1"),W=s.clientWidth,H=s.clientHeight;if(!W)retu
  g+=`<line x1="${px}" x2="${px}" y1="${t}" y2="${H-b}" stroke="var(--ink2)" stroke-dasharray="3 4"/><circle cx="${px}" cy="${py}" r="7" fill="var(--ink)" stroke="var(--card)" stroke-width="2.5"/>`;
  $("c1t").textContent="Chance it pays, by furniture budget · at your "+k(c.cost.full)+": "+Math.round(me.p*100)+"%";
  s.innerHTML=g}
-function bars(o,c){const m=o.me,rows=[["Extra rent from furnishing",m.ei,"var(--green)",0],["Furniture used up",-m.eu,"var(--red)",0],["Net gain",m.eg,m.eg>=0?"var(--green)":"var(--red)",1]],M=Math.max(1,...rows.map(r=>Math.abs(r[1])));
+function bars(o,c){const m=o.me,rows=[["Extra rent from furnishing",m.ei,"var(--green)",0],["Furniture depreciation",-m.eu,"var(--red)",0],["Net gain",m.eg,m.eg>=0?"var(--green)":"var(--red)",1]],M=Math.max(1,...rows.map(r=>Math.abs(r[1])));
  $("c2t").textContent="If you furnish: expected over "+c.horizon+" months, furniture lasting "+c.life_years+" years";
  $("bars").innerHTML=rows.map(([l,v,col,net])=>`<div class="r${net?" net":""}"><div class="rl"><span>${l}</span><b>${(v>=0?"+":"−")+k(Math.abs(v))}</b></div><div class="tr"><i style="left:0;width:${Math.max(1,Math.abs(v)/M*100)}%;background:${col}"></i></div></div>`).join("")}
 function render(){const c=C(),u=U(sel.area),o=decide(u,c,2500),b=o[o.best],me=o.me;
