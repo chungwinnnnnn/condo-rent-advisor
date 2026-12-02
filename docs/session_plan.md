@@ -1,6 +1,6 @@
-# Plan v3: two 1-hour group sessions (decisions locked 2 Dec 2026)
+# Plan v3: two 1-hour group sessions (DRAFT: decisions below are proposals, pending Sean's review)
 
-## Locked decisions
+## Proposed decisions (not final)
 | Decision | Choice |
 |---|---|
 | Problem statement | For each unit: list empty, partly or fully furnished, and at what rent, to earn the most over 24 months after furnishing costs |
