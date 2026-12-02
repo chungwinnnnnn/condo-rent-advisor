@@ -65,10 +65,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 .ch{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column}
 .ch h2{font:700 15px Figtree;margin:0 0 8px}
 .fig{position:relative;height:190px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.bars{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:18px;padding:6px 0}
+.bars{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:4px 0}
 .bars .r{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.bars .rl{display:flex;justify-content:space-between;align-items:baseline;font:600 16px Figtree}.bars .rl b{font:800 22px Figtree;white-space:nowrap}.bars .rl b.base{font:600 15px Figtree;color:var(--ink2)}
-.bars .tr{position:relative;height:30px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:6px}.bars .tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+.bars .rl{display:flex;justify-content:space-between;align-items:baseline;font:600 16px Figtree}.bars .rl b{font:800 18px Figtree;white-space:nowrap}.bars .r.net{border-top:1px solid var(--line);padding-top:12px}.bars .r.net .rl{font-weight:800}.bars .r.net b{font-size:22px}.bars .r.net .tr{height:24px}.bars .rl b.base{font:600 15px Figtree;color:var(--ink2)}
+.bars .tr{position:relative;height:18px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:6px}.bars .tr i{position:absolute;top:0;bottom:0;border-radius:4px}
 .bars .mid{position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--ink2)}
 .bars .val{text-align:right;font-weight:700;white-space:nowrap}
 details{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
@@ -107,7 +107,7 @@ summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px}
 </div>
 <div class="charts">
  <div class="ch"><h2 id="c1t">Chance it pays, by furniture budget</h2><div class="fig"><svg id="c1" role="img" aria-label="Chance full furnishing pays at each budget"></svg></div></div>
- <div class="ch"><h2 id="c2t">Expected gain vs leaving it empty</h2><div class="bars" id="bars"></div></div>
+ <div class="ch"><h2 id="c2t">If you furnish</h2><div class="bars" id="bars"></div></div>
 </div>
 <details><summary>Fine-tune</summary><div class="adv">
  <h3>Unit</h3>
@@ -150,10 +150,10 @@ function evaluate(u,c){const base=emptyRent(u)*P.cpi_uplift*c.agreed_ratio,share
  for(const x of OPT){const pr=x==="empty"?0:P.premium.cheras_kajang[x].pct,rent=base*(1+pr),inc=rent*(c.horizon-c.empty_months[x]);o[x]={rent,inc,net:inc-c.cost[x]*share}}
  for(const x of OPT)o[x].be=Math.max(0,(o[x].inc-o.empty.inc)/share);return o}
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-function chance(u,c,quote,n){const r=rng(42),pr=P.premium.cheras_kajang.full,se=(pr.hi-pr.lo)/3.92,e=emptyRent(u)*P.cpi_uplift,hz=c.horizon,eE=c.empty_months.empty,d=eE-c.empty_months.full;let pos=0,gp=0,gn=0,np=0;
+function chance(u,c,quote,n){const r=rng(42),pr=P.premium.cheras_kajang.full,se=(pr.hi-pr.lo)/3.92,e=emptyRent(u)*P.cpi_uplift,hz=c.horizon,eE=c.empty_months.empty,d=eE-c.empty_months.full;let pos=0,gp=0,gn=0,np=0,si=0,su=0;
  for(let i=0;i<n;i++){const z=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r()),prem=pr.pct+se*z,life=Math.max(1,c.life_years-1+2*r()),ag=c.agreed_ratio-.03+.06*r(),eF=eE-Math.max(0,d-.5+r()),b=e*ag;
-  const g=b*(1+prem)*(hz-eF)-b*(hz-eE)-quote*Math.min(1,hz/(12*life));if(g>0){pos++;gp+=g}else{np++;gn-=g}}
- const p=pos/n,lw=np?gn/np:0,gr=pos?gp/pos:0;return{p,cut:lw+gr>0?lw/(lw+gr):.5,eg:(gp-gn)/n}}
+  const inc=b*(1+prem)*(hz-eF)-b*(hz-eE),used=quote*Math.min(1,hz/(12*life)),g=inc-used;si+=inc;su+=used;if(g>0){pos++;gp+=g}else{np++;gn-=g}}
+ const p=pos/n,lw=np?gn/np:0,gr=pos?gp/pos:0;return{p,cut:lw+gr>0?lw/(lw+gr):.5,eg:(gp-gn)/n,ei:si/n,eu:su/n}}
 function decide(u,c,n){const o=evaluate(u,c),me=chance(u,c,c.cost.full,n);o.me=me;o.best=me.p>me.cut?"full":"empty";return o}
 // ---- map: SVG districts, HTML pins positioned from the current view
 const svg=$("map"),mc=$("mc"),pinsEl=$("pins"),FULL=[23.8, 48.0, 73.9, 66.9];let vb=FULL.slice(),pending=null,PRICE={},anim=null,raf=0;
@@ -212,9 +212,9 @@ function chart1(u,c){const s=$("c1"),W=s.clientWidth,H=s.clientHeight;if(!W)retu
  g+=`<line x1="${px}" x2="${px}" y1="${t}" y2="${H-b}" stroke="var(--ink2)" stroke-dasharray="3 4"/><circle cx="${px}" cy="${py}" r="7" fill="var(--ink)" stroke="var(--card)" stroke-width="2.5"/>`;
  $("c1t").textContent="Chance it pays, by furniture budget · at your "+k(c.cost.full)+": "+Math.round(me.p*100)+"%";
  s.innerHTML=g}
-function bars(o,c){const gv={empty:0,full:o.me.eg},M=Math.max(1,...OPT.map(x=>Math.abs(gv[x])));
- $("c2t").textContent="Expected gain vs leaving it empty, "+c.horizon+" months";
- $("bars").innerHTML=OPT.map(x=>{const v=gv[x],w=Math.abs(v)/M*50;return `<div class="r"><div class="rl"><span>${LBL[x]}${x===o.best?" ★":""}</span><b${x==="empty"?" class=\"base\"":""}>${x==="empty"?"baseline":(v>=0?"+":"−")+k(Math.abs(v))}</b></div><div class="tr"><span class="mid"></span>${x==="empty"?"":`<i style="left:${v>=0?50:50-w}%;width:${Math.max(.8,w)}%;background:${COL[x]}"></i>`}</div></div>`}).join("")}
+function bars(o,c){const m=o.me,rows=[["Extra rent from furnishing",m.ei,"var(--green)",0],["Furniture used up",-m.eu,"var(--red)",0],["Net gain",m.eg,m.eg>=0?"var(--green)":"var(--red)",1]],M=Math.max(1,...rows.map(r=>Math.abs(r[1])));
+ $("c2t").textContent="If you furnish: expected over "+c.horizon+" months";
+ $("bars").innerHTML=rows.map(([l,v,col,net])=>`<div class="r${net?" net":""}"><div class="rl"><span>${l}</span><b>${(v>=0?"+":"−")+k(Math.abs(v))}</b></div><div class="tr"><i style="left:0;width:${Math.max(1,Math.abs(v)/M*100)}%;background:${col}"></i></div></div>`).join("")}
 function render(){const c=C(),u=U(sel.area),o=decide(u,c,2500),b=o[o.best],me=o.me;
  $("qv").textContent=rm(c.cost.full);
  $("best").textContent="List it "+LBL[o.best].toLowerCase();
