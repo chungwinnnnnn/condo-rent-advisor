@@ -1,29 +1,29 @@
 split,model,scope,MAE_RM,MedAE_RM,within_100,within_200
-A_building_seen,0a Rule: area x furnishing median,All KL+Selangor,415,265,0.264,0.444
-A_building_seen,0a Rule: area x furnishing median,Cheras+Kajang,373,250,0.213,0.435
-A_building_seen,0b Rule: building RM/sqft x size,All KL+Selangor,258,167,0.347,0.583
-A_building_seen,0b Rule: building RM/sqft x size,Cheras+Kajang,222,158,0.359,0.604
-A_building_seen,1 Simple linear (size only),All KL+Selangor,500,409,0.123,0.249
-A_building_seen,1 Simple linear (size only),Cheras+Kajang,500,434,0.103,0.198
-A_building_seen,2 Multiple linear (log rent),All KL+Selangor,300,204,0.271,0.493
-A_building_seen,2 Multiple linear (log rent),Cheras+Kajang,280,190,0.315,0.521
-A_building_seen,3 Random forest,All KL+Selangor,286,184,0.3,0.534
-A_building_seen,3 Random forest,Cheras+Kajang,281,193,0.274,0.518
-A_building_seen,4 Gradient boosting,All KL+Selangor,258,158,0.343,0.598
-A_building_seen,4 Gradient boosting,Cheras+Kajang,246,159,0.33,0.609
-A_building_seen,5 Neural network,All KL+Selangor,285,187,0.294,0.531
-A_building_seen,5 Neural network,Cheras+Kajang,271,178,0.33,0.553
-B_new_building,0a Rule: area x furnishing median,All KL+Selangor,443,300,0.242,0.413
-B_new_building,0a Rule: area x furnishing median,Cheras+Kajang,357,225,0.263,0.491
-B_new_building,0b Rule: building RM/sqft x size,All KL+Selangor,374,255,0.229,0.42
-B_new_building,0b Rule: building RM/sqft x size,Cheras+Kajang,297,186,0.294,0.52
-B_new_building,1 Simple linear (size only),All KL+Selangor,490,389,0.127,0.26
-B_new_building,1 Simple linear (size only),Cheras+Kajang,465,384,0.111,0.24
-B_new_building,2 Multiple linear (log rent),All KL+Selangor,305,192,0.293,0.521
-B_new_building,2 Multiple linear (log rent),Cheras+Kajang,267,182,0.317,0.543
-B_new_building,3 Random forest,All KL+Selangor,342,226,0.254,0.459
-B_new_building,3 Random forest,Cheras+Kajang,323,205,0.257,0.474
-B_new_building,4 Gradient boosting,All KL+Selangor,304,187,0.297,0.522
-B_new_building,4 Gradient boosting,Cheras+Kajang,262,166,0.334,0.571
-B_new_building,5 Neural network,All KL+Selangor,320,206,0.273,0.487
-B_new_building,5 Neural network,Cheras+Kajang,273,184,0.314,0.54
+A_building_seen,0a Rule: area x furnishing median,All KL+Selangor,390,250,0.27,0.454
+A_building_seen,0a Rule: area x furnishing median,Cheras+Kajang,361,200,0.266,0.5
+A_building_seen,0b Rule: building RM/sqft x size,All KL+Selangor,243,155,0.367,0.595
+A_building_seen,0b Rule: building RM/sqft x size,Cheras+Kajang,241,163,0.342,0.58
+A_building_seen,1 Simple linear (size only),All KL+Selangor,487,388,0.133,0.262
+A_building_seen,1 Simple linear (size only),Cheras+Kajang,494,415,0.11,0.242
+A_building_seen,2 Multiple linear (log rent),All KL+Selangor,272,185,0.3,0.535
+A_building_seen,2 Multiple linear (log rent),Cheras+Kajang,271,195,0.271,0.511
+A_building_seen,3 Random forest,All KL+Selangor,269,169,0.316,0.567
+A_building_seen,3 Random forest,Cheras+Kajang,266,189,0.299,0.515
+A_building_seen,4 Gradient boosting,All KL+Selangor,240,150,0.356,0.605
+A_building_seen,4 Gradient boosting,Cheras+Kajang,244,164,0.312,0.582
+A_building_seen,5 Neural network,All KL+Selangor,268,173,0.319,0.562
+A_building_seen,5 Neural network,Cheras+Kajang,275,176,0.29,0.558
+B_new_building,0a Rule: area x furnishing median,All KL+Selangor,422,300,0.241,0.413
+B_new_building,0a Rule: area x furnishing median,Cheras+Kajang,300,250,0.217,0.428
+B_new_building,0b Rule: building RM/sqft x size,All KL+Selangor,379,261,0.219,0.406
+B_new_building,0b Rule: building RM/sqft x size,Cheras+Kajang,293,208,0.257,0.471
+B_new_building,1 Simple linear (size only),All KL+Selangor,475,395,0.131,0.264
+B_new_building,1 Simple linear (size only),Cheras+Kajang,498,461,0.103,0.227
+B_new_building,2 Multiple linear (log rent),All KL+Selangor,281,191,0.283,0.523
+B_new_building,2 Multiple linear (log rent),Cheras+Kajang,210,154,0.37,0.605
+B_new_building,3 Random forest,All KL+Selangor,311,202,0.269,0.498
+B_new_building,3 Random forest,Cheras+Kajang,294,185,0.287,0.539
+B_new_building,4 Gradient boosting,All KL+Selangor,274,177,0.302,0.553
+B_new_building,4 Gradient boosting,Cheras+Kajang,218,161,0.307,0.592
+B_new_building,5 Neural network,All KL+Selangor,320,197,0.276,0.506
+B_new_building,5 Neural network,Cheras+Kajang,230,159,0.327,0.574

@@ -47,6 +47,12 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[tuple[str, int]]]:
     d["rooms"] = pd.to_numeric(d["rooms"].replace("More than 10", 11), errors="coerce")
     d["area"] = d["location"].str.split(" - ", n=1).str[1].str.strip()
     d["prop_name"] = d["prop_name"].str.strip()
+    # One building can be spelled several ways ("BSP 21" / "BSP21", "Canopy Hill" / "Canopy hill"). Treat them as one
+    # building, so a building cannot sit in both the learning and test data under two names (mistakes log #28).
+    key = d["prop_name"].fillna("").str.lower().str.replace("residensi", "residence").str.replace("@", "at") \
+        .str.replace(r"[^a-z0-9]", "", regex=True)
+    canon = d.groupby(key)["prop_name"].agg(lambda s: s.value_counts().index[0] if s.notna().any() else None)
+    d["prop_name"] = key.map(canon).where(d["prop_name"].notna())
 
     def drop(mask: pd.Series, why: str) -> None:
         nonlocal d

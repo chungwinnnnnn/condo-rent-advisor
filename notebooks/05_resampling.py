@@ -127,11 +127,8 @@ def rounds(design):
         if design == "A_random_kfold":
             yield from (("r%d" % r, a, b) for a, b in KFold(K, shuffle=True, random_state=SEED + r).split(d))
         else:
-            # GroupKFold has no shuffle in older sklearn: shuffle building ids per repeat, then group
-            rng = np.random.default_rng(SEED + r)
-            ids = {b: i for i, b in enumerate(rng.permutation(d.prop_name.unique()))}
-            g = d.prop_name.map(ids)
-            yield from (("r%d" % r, a, b) for a, b in GroupKFold(K).split(d, groups=g))
+            yield from (("r%d" % r, a, b) for a, b in
+                        GroupKFold(K, shuffle=True, random_state=SEED + r).split(d, groups=d.prop_name))
 
 
 rows, abs_err = [], {}
@@ -170,16 +167,23 @@ for scope in ["Cheras+Kajang", "All"]:
 
 # Bootstrap: 95% CI for (rule error - method error) per listing, grouped-by-building design, Cheras+Kajang
 out += ["## Bootstrap: is the gain over the simple rule real? (whole buildings held out, Cheras+Kajang)", "",
-        "Per-listing errors pooled over the 10 rounds; resampled with replacement 2,000 times.", "",
+        "Per-listing errors pooled over the 10 rounds; whole buildings resampled with replacement 2,000 times.", "",
         "| Method | Error saved vs rule, RM/month | 95% interval |", "|---|---|---|"]
 rng = np.random.default_rng(SEED)
 dz = "B_grouped_kfold_by_building"
-rule_e = pd.concat(abs_err[(dz, "Rule: building RM/sqft x size")]).values
+rule_s = pd.concat(abs_err[(dz, "Rule: building RM/sqft x size")])
+bld = d.loc[rule_s.index, "prop_name"].values
+codes, uniq = pd.factorize(bld)
 for name in METHODS:
     if "building RM/sqft" in name:
         continue
-    diff = rule_e - pd.concat(abs_err[(dz, name)]).values
-    boots = [diff[rng.integers(0, len(diff), len(diff))].mean() for _ in range(2000)]
+    diff = rule_s.values - pd.concat(abs_err[(dz, name)]).values
+    # resample whole buildings (listings in one building are not independent)
+    s_sum, s_n = np.bincount(codes, diff), np.bincount(codes)
+    boots = []
+    for _ in range(2000):
+        pick = rng.integers(0, len(uniq), len(uniq))
+        boots.append(s_sum[pick].sum() / s_n[pick].sum())
     lo, hi = np.percentile(boots, [2.5, 97.5])
     out.append(f"| {name} | {diff.mean():+.0f} | {lo:+.0f} to {hi:+.0f} |")
 out += ["", f"Runtime {time.time()-t0:.0f}s."]

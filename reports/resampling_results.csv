@@ -1,361 +1,361 @@
 design,round,method,scope,MAE,within200
-A_random_kfold,0,Rule: area x furnishing median,All,415.3501467351431,0.4442406456346295
-A_random_kfold,0,Rule: area x furnishing median,Cheras+Kajang,372.9951100244499,0.4352078239608802
-A_random_kfold,0,Rule: building RM/sqft x size,All,258.1723533039864,0.5825385179750551
-A_random_kfold,0,Rule: building RM/sqft x size,Cheras+Kajang,221.76523788410145,0.6039119804400978
-A_random_kfold,0,Simple linear (size only),All,500.35631997456,0.24944974321349964
-A_random_kfold,0,Simple linear (size only),Cheras+Kajang,499.8366674557244,0.1980440097799511
-A_random_kfold,0,Multiple linear (log rent),All,300.32098719057973,0.4926632428466618
-A_random_kfold,0,Multiple linear (log rent),Cheras+Kajang,279.553163019534,0.5207823960880196
-A_random_kfold,0,Random forest (bagging),All,293.86703574084606,0.5198092443140132
-A_random_kfold,0,Random forest (bagging),Cheras+Kajang,290.9236619994853,0.5207823960880196
-A_random_kfold,0,"Extra trees (bagging, more random)",All,324.39374274023186,0.47542186353631694
-A_random_kfold,0,"Extra trees (bagging, more random)",Cheras+Kajang,318.06049400673396,0.46454767726161367
-A_random_kfold,0,LightGBM (boosting),All,257.7390935103627,0.5975788701393984
-A_random_kfold,0,LightGBM (boosting),Cheras+Kajang,245.81541720581978,0.60880195599022
-A_random_kfold,0,XGBoost (boosting + row/column sampling),All,245.15392493222097,0.6052824651504035
-A_random_kfold,0,XGBoost (boosting + row/column sampling),Cheras+Kajang,251.05765553966418,0.5965770171149144
-A_random_kfold,0,Neural network,All,280.4582919842419,0.5550256786500367
-A_random_kfold,0,Neural network,Cheras+Kajang,271.1230889565767,0.5843520782396088
-A_random_kfold,1,Rule: area x furnishing median,All,398.8119266055046,0.45357798165137614
-A_random_kfold,1,Rule: area x furnishing median,Cheras+Kajang,332.48565121412804,0.4856512141280353
-A_random_kfold,1,Rule: building RM/sqft x size,All,257.85340358097073,0.5856880733944955
-A_random_kfold,1,Rule: building RM/sqft x size,Cheras+Kajang,198.15460536317724,0.6335540838852097
-A_random_kfold,1,Simple linear (size only),All,505.4936734337389,0.24807339449541285
-A_random_kfold,1,Simple linear (size only),Cheras+Kajang,476.30532577875823,0.23178807947019867
-A_random_kfold,1,Multiple linear (log rent),All,290.6567825399634,0.5313761467889908
-A_random_kfold,1,Multiple linear (log rent),Cheras+Kajang,252.4060608087465,0.5607064017660044
-A_random_kfold,1,Random forest (bagging),All,296.15393400322347,0.5225688073394495
-A_random_kfold,1,Random forest (bagging),Cheras+Kajang,261.40939183353635,0.5143487858719646
-A_random_kfold,1,"Extra trees (bagging, more random)",All,325.84536038375586,0.4704587155963303
-A_random_kfold,1,"Extra trees (bagging, more random)",Cheras+Kajang,289.5042557208824,0.4988962472406181
-A_random_kfold,1,LightGBM (boosting),All,256.1329082241871,0.5955963302752294
-A_random_kfold,1,LightGBM (boosting),Cheras+Kajang,233.64189543168652,0.6114790286975718
-A_random_kfold,1,XGBoost (boosting + row/column sampling),All,245.36529215121487,0.6011009174311926
-A_random_kfold,1,XGBoost (boosting + row/column sampling),Cheras+Kajang,226.7423317342931,0.6269315673289183
-A_random_kfold,1,Neural network,All,283.7225555386061,0.5511926605504587
-A_random_kfold,1,Neural network,Cheras+Kajang,252.93315558974857,0.5739514348785872
-A_random_kfold,2,Rule: area x furnishing median,All,410.25247706422016,0.46091743119266054
-A_random_kfold,2,Rule: area x furnishing median,Cheras+Kajang,366.8927738927739,0.47086247086247085
-A_random_kfold,2,Rule: building RM/sqft x size,All,253.69387778202415,0.5779816513761468
-A_random_kfold,2,Rule: building RM/sqft x size,Cheras+Kajang,231.24078049257196,0.6083916083916084
-A_random_kfold,2,Simple linear (size only),All,499.4223388267398,0.26972477064220185
-A_random_kfold,2,Simple linear (size only),Cheras+Kajang,484.1473209995604,0.2400932400932401
-A_random_kfold,2,Multiple linear (log rent),All,291.86174268852324,0.5218348623853211
-A_random_kfold,2,Multiple linear (log rent),Cheras+Kajang,269.441466919479,0.5501165501165501
-A_random_kfold,2,Random forest (bagging),All,297.5428182546128,0.5328440366972477
-A_random_kfold,2,Random forest (bagging),Cheras+Kajang,289.54937640871293,0.5384615384615384
-A_random_kfold,2,"Extra trees (bagging, more random)",All,324.5535998755861,0.483302752293578
-A_random_kfold,2,"Extra trees (bagging, more random)",Cheras+Kajang,313.6622569176999,0.48484848484848486
-A_random_kfold,2,LightGBM (boosting),All,256.61967133159476,0.6128440366972477
-A_random_kfold,2,LightGBM (boosting),Cheras+Kajang,254.75887944783946,0.6060606060606061
-A_random_kfold,2,XGBoost (boosting + row/column sampling),All,247.93630792180332,0.6143119266055046
-A_random_kfold,2,XGBoost (boosting + row/column sampling),Cheras+Kajang,257.32247533553686,0.6060606060606061
-A_random_kfold,2,Neural network,All,308.41476378187014,0.5478899082568808
-A_random_kfold,2,Neural network,Cheras+Kajang,279.77944788505965,0.5477855477855478
-A_random_kfold,3,Rule: area x furnishing median,All,396.617247706422,0.44403669724770645
-A_random_kfold,3,Rule: area x furnishing median,Cheras+Kajang,354.93899782135077,0.4444444444444444
-A_random_kfold,3,Rule: building RM/sqft x size,All,249.89331101840543,0.6018348623853211
-A_random_kfold,3,Rule: building RM/sqft x size,Cheras+Kajang,232.90574293803908,0.6209150326797386
-A_random_kfold,3,Simple linear (size only),All,495.40395091724446,0.24844036697247707
-A_random_kfold,3,Simple linear (size only),Cheras+Kajang,514.116369479162,0.21568627450980393
-A_random_kfold,3,Multiple linear (log rent),All,293.10476675337895,0.5225688073394495
-A_random_kfold,3,Multiple linear (log rent),Cheras+Kajang,269.3453099866342,0.5381263616557734
-A_random_kfold,3,Random forest (bagging),All,296.17508442492795,0.5288073394495413
-A_random_kfold,3,Random forest (bagging),Cheras+Kajang,294.8086100736559,0.5272331154684096
-A_random_kfold,3,"Extra trees (bagging, more random)",All,325.2788509818017,0.47009174311926605
-A_random_kfold,3,"Extra trees (bagging, more random)",Cheras+Kajang,313.1170203435693,0.4596949891067538
-A_random_kfold,3,LightGBM (boosting),All,253.58317337213168,0.6003669724770642
-A_random_kfold,3,LightGBM (boosting),Cheras+Kajang,234.20381379919627,0.6274509803921569
-A_random_kfold,3,XGBoost (boosting + row/column sampling),All,240.89358222611455,0.6080733944954129
-A_random_kfold,3,XGBoost (boosting + row/column sampling),Cheras+Kajang,231.63880837301284,0.6078431372549019
-A_random_kfold,3,Neural network,All,287.56363460073624,0.5357798165137615
-A_random_kfold,3,Neural network,Cheras+Kajang,264.55553980898554,0.5294117647058824
-A_random_kfold,4,Rule: area x furnishing median,All,382.9016513761468,0.4484403669724771
-A_random_kfold,4,Rule: area x furnishing median,Cheras+Kajang,336.85125,0.4475
-A_random_kfold,4,Rule: building RM/sqft x size,All,248.73034484111935,0.5783486238532111
-A_random_kfold,4,Rule: building RM/sqft x size,Cheras+Kajang,208.1897207054148,0.6275
-A_random_kfold,4,Simple linear (size only),All,499.43342736519276,0.23082568807339449
-A_random_kfold,4,Simple linear (size only),Cheras+Kajang,505.48578034242206,0.2075
-A_random_kfold,4,Multiple linear (log rent),All,269.1558226198634,0.5423853211009174
-A_random_kfold,4,Multiple linear (log rent),Cheras+Kajang,238.17230599004262,0.555
-A_random_kfold,4,Random forest (bagging),All,279.82199496439284,0.5339449541284403
-A_random_kfold,4,Random forest (bagging),Cheras+Kajang,248.4746209934487,0.55
-A_random_kfold,4,"Extra trees (bagging, more random)",All,309.8284905029734,0.49027522935779816
-A_random_kfold,4,"Extra trees (bagging, more random)",Cheras+Kajang,292.27082640771846,0.47
-A_random_kfold,4,LightGBM (boosting),All,231.7544542640458,0.6242201834862385
-A_random_kfold,4,LightGBM (boosting),Cheras+Kajang,203.7752294219361,0.63
-A_random_kfold,4,XGBoost (boosting + row/column sampling),All,226.06950381217746,0.6370642201834862
-A_random_kfold,4,XGBoost (boosting + row/column sampling),Cheras+Kajang,200.5604977416992,0.65
-A_random_kfold,4,Neural network,All,294.27528491976926,0.5475229357798165
-A_random_kfold,4,Neural network,Cheras+Kajang,233.43367472911407,0.5975
-A_random_kfold,5,Rule: area x furnishing median,All,396.0937270726339,0.4556126192223037
-A_random_kfold,5,Rule: area x furnishing median,Cheras+Kajang,348.2601431980907,0.441527446300716
-A_random_kfold,5,Rule: building RM/sqft x size,All,245.03480782604385,0.5961115187087307
-A_random_kfold,5,Rule: building RM/sqft x size,Cheras+Kajang,225.1552051894354,0.6276849642004774
-A_random_kfold,5,Simple linear (size only),All,487.43852007633495,0.25862068965517243
-A_random_kfold,5,Simple linear (size only),Cheras+Kajang,504.7468018159402,0.2315035799522673
-A_random_kfold,5,Multiple linear (log rent),All,286.53958825903936,0.5352164343360235
-A_random_kfold,5,Multiple linear (log rent),Cheras+Kajang,261.3243280230854,0.5513126491646778
-A_random_kfold,5,Random forest (bagging),All,288.32929886006485,0.5352164343360235
-A_random_kfold,5,Random forest (bagging),Cheras+Kajang,286.356026144759,0.5035799522673031
-A_random_kfold,5,"Extra trees (bagging, more random)",All,319.4449746035582,0.47358767424798237
-A_random_kfold,5,"Extra trees (bagging, more random)",Cheras+Kajang,305.11503982001545,0.47255369928400953
-A_random_kfold,5,LightGBM (boosting),All,246.05472982690142,0.607483492296405
-A_random_kfold,5,LightGBM (boosting),Cheras+Kajang,233.46352015914348,0.6252983293556086
-A_random_kfold,5,XGBoost (boosting + row/column sampling),All,237.46855119913707,0.6181217901687455
-A_random_kfold,5,XGBoost (boosting + row/column sampling),Cheras+Kajang,229.09428125349604,0.6229116945107399
-A_random_kfold,5,Neural network,All,282.6145557224275,0.528613352898019
-A_random_kfold,5,Neural network,Cheras+Kajang,271.49665668947557,0.5417661097852029
-A_random_kfold,6,Rule: area x furnishing median,All,411.5126605504587,0.4510091743119266
-A_random_kfold,6,Rule: area x furnishing median,Cheras+Kajang,371.88662131519277,0.4557823129251701
-A_random_kfold,6,Rule: building RM/sqft x size,All,255.4137984033071,0.5878899082568807
-A_random_kfold,6,Rule: building RM/sqft x size,Cheras+Kajang,230.90000151883163,0.6167800453514739
-A_random_kfold,6,Simple linear (size only),All,504.6801977365646,0.24587155963302754
-A_random_kfold,6,Simple linear (size only),Cheras+Kajang,502.99621673760504,0.23129251700680273
-A_random_kfold,6,Multiple linear (log rent),All,291.8688753190481,0.5159633027522936
-A_random_kfold,6,Multiple linear (log rent),Cheras+Kajang,287.42654763618236,0.5034013605442177
-A_random_kfold,6,Random forest (bagging),All,294.2773765776114,0.52
-A_random_kfold,6,Random forest (bagging),Cheras+Kajang,276.0527132143763,0.5238095238095238
-A_random_kfold,6,"Extra trees (bagging, more random)",All,324.2955667126797,0.47009174311926605
-A_random_kfold,6,"Extra trees (bagging, more random)",Cheras+Kajang,308.7752551182144,0.4671201814058957
-A_random_kfold,6,LightGBM (boosting),All,255.10230351799296,0.605137614678899
-A_random_kfold,6,LightGBM (boosting),Cheras+Kajang,253.52687836828687,0.6190476190476191
-A_random_kfold,6,XGBoost (boosting + row/column sampling),All,247.62877618352206,0.6135779816513761
-A_random_kfold,6,XGBoost (boosting + row/column sampling),Cheras+Kajang,251.94771515376985,0.6009070294784581
-A_random_kfold,6,Neural network,All,294.16427710036663,0.5185321100917432
-A_random_kfold,6,Neural network,Cheras+Kajang,290.01771382992024,0.5056689342403629
-A_random_kfold,7,Rule: area x furnishing median,All,400.4016513761468,0.4491743119266055
-A_random_kfold,7,Rule: area x furnishing median,Cheras+Kajang,360.6828703703704,0.4375
-A_random_kfold,7,Rule: building RM/sqft x size,All,254.38105944922106,0.5790825688073394
-A_random_kfold,7,Rule: building RM/sqft x size,Cheras+Kajang,219.73301538649642,0.6157407407407407
-A_random_kfold,7,Simple linear (size only),All,508.665579089013,0.2473394495412844
-A_random_kfold,7,Simple linear (size only),Cheras+Kajang,507.0505065310848,0.19907407407407407
-A_random_kfold,7,Multiple linear (log rent),All,289.67292575168597,0.5060550458715596
-A_random_kfold,7,Multiple linear (log rent),Cheras+Kajang,263.82051540988755,0.5277777777777778
-A_random_kfold,7,Random forest (bagging),All,293.09462512097696,0.5277064220183486
-A_random_kfold,7,Random forest (bagging),Cheras+Kajang,273.5924370780787,0.5231481481481481
-A_random_kfold,7,"Extra trees (bagging, more random)",All,323.53859063633786,0.4796330275229358
-A_random_kfold,7,"Extra trees (bagging, more random)",Cheras+Kajang,307.5275071312714,0.4652777777777778
-A_random_kfold,7,LightGBM (boosting),All,245.17706024937974,0.6220183486238532
-A_random_kfold,7,LightGBM (boosting),Cheras+Kajang,235.1193347994377,0.6180555555555556
-A_random_kfold,7,XGBoost (boosting + row/column sampling),All,236.98303186819095,0.6260550458715596
-A_random_kfold,7,XGBoost (boosting + row/column sampling),Cheras+Kajang,233.86378563774957,0.6226851851851852
-A_random_kfold,7,Neural network,All,287.6118136798018,0.5486238532110091
-A_random_kfold,7,Neural network,Cheras+Kajang,261.6769734926488,0.5532407407407407
-A_random_kfold,8,Rule: area x furnishing median,All,398.677247706422,0.46642201834862385
-A_random_kfold,8,Rule: area x furnishing median,Cheras+Kajang,348.7307692307692,0.49278846153846156
-A_random_kfold,8,Rule: building RM/sqft x size,All,260.00554890663136,0.5871559633027523
-A_random_kfold,8,Rule: building RM/sqft x size,Cheras+Kajang,218.10306906122668,0.6442307692307693
-A_random_kfold,8,Simple linear (size only),All,498.86378521126215,0.24990825688073395
-A_random_kfold,8,Simple linear (size only),Cheras+Kajang,476.14555500875707,0.24519230769230768
-A_random_kfold,8,Multiple linear (log rent),All,289.12264091686717,0.5266055045871559
-A_random_kfold,8,Multiple linear (log rent),Cheras+Kajang,256.11126908234075,0.5721153846153846
-A_random_kfold,8,Random forest (bagging),All,296.7478023039557,0.5339449541284403
-A_random_kfold,8,Random forest (bagging),Cheras+Kajang,274.6743510523715,0.5360576923076923
-A_random_kfold,8,"Extra trees (bagging, more random)",All,327.3654435001085,0.4711926605504587
-A_random_kfold,8,"Extra trees (bagging, more random)",Cheras+Kajang,309.32147792812253,0.4831730769230769
-A_random_kfold,8,LightGBM (boosting),All,255.62588404193517,0.615045871559633
-A_random_kfold,8,LightGBM (boosting),Cheras+Kajang,227.24659122917595,0.6298076923076923
-A_random_kfold,8,XGBoost (boosting + row/column sampling),All,243.83480991748496,0.6212844036697248
-A_random_kfold,8,XGBoost (boosting + row/column sampling),Cheras+Kajang,231.73850631713867,0.625
-A_random_kfold,8,Neural network,All,295.2698920274673,0.5471559633027523
-A_random_kfold,8,Neural network,Cheras+Kajang,266.1413342355738,0.5721153846153846
-A_random_kfold,9,Rule: area x furnishing median,All,395.5645871559633,0.44587155963302755
-A_random_kfold,9,Rule: area x furnishing median,Cheras+Kajang,328.35407239819006,0.45248868778280543
-A_random_kfold,9,Rule: building RM/sqft x size,All,249.88975033163555,0.5809174311926606
-A_random_kfold,9,Rule: building RM/sqft x size,Cheras+Kajang,205.65885671551018,0.6199095022624435
-A_random_kfold,9,Simple linear (size only),All,499.73789933554826,0.24844036697247707
-A_random_kfold,9,Simple linear (size only),Cheras+Kajang,489.2291177024534,0.19457013574660634
-A_random_kfold,9,Multiple linear (log rent),All,287.38263744072356,0.5188990825688073
-A_random_kfold,9,Multiple linear (log rent),Cheras+Kajang,239.6322466036369,0.5701357466063348
-A_random_kfold,9,Random forest (bagging),All,289.32284192788154,0.5354128440366972
-A_random_kfold,9,Random forest (bagging),Cheras+Kajang,270.78934070789865,0.5475113122171946
-A_random_kfold,9,"Extra trees (bagging, more random)",All,314.9405141341447,0.4781651376146789
-A_random_kfold,9,"Extra trees (bagging, more random)",Cheras+Kajang,285.6674548192675,0.497737556561086
-A_random_kfold,9,LightGBM (boosting),All,248.29766321606405,0.5955963302752294
-A_random_kfold,9,LightGBM (boosting),Cheras+Kajang,217.97791918032502,0.6108597285067874
-A_random_kfold,9,XGBoost (boosting + row/column sampling),All,235.5070580382741,0.606605504587156
-A_random_kfold,9,XGBoost (boosting + row/column sampling),Cheras+Kajang,216.58151866515837,0.6244343891402715
-A_random_kfold,9,Neural network,All,272.5661672824293,0.533211009174312
-A_random_kfold,9,Neural network,Cheras+Kajang,252.85559847424918,0.5452488687782805
-B_grouped_kfold_by_building,0,Rule: area x furnishing median,All,455.11665443873807,0.4060895084372707
-B_grouped_kfold_by_building,0,Rule: area x furnishing median,Cheras+Kajang,420.1343669250646,0.4599483204134367
-B_grouped_kfold_by_building,0,Rule: building RM/sqft x size,All,393.70336872341323,0.41636096845194426
-B_grouped_kfold_by_building,0,Rule: building RM/sqft x size,Cheras+Kajang,416.43600448068537,0.45478036175710596
-B_grouped_kfold_by_building,0,Simple linear (size only),All,525.7966615504833,0.24064563462949376
-B_grouped_kfold_by_building,0,Simple linear (size only),Cheras+Kajang,640.7428236169975,0.12403100775193798
-B_grouped_kfold_by_building,0,Multiple linear (log rent),All,323.060430412995,0.48092443140132063
-B_grouped_kfold_by_building,0,Multiple linear (log rent),Cheras+Kajang,305.5918494000681,0.5322997416020672
-B_grouped_kfold_by_building,0,Random forest (bagging),All,346.91247345996146,0.4699192956713133
-B_grouped_kfold_by_building,0,Random forest (bagging),Cheras+Kajang,398.17917177453955,0.4263565891472868
-B_grouped_kfold_by_building,0,"Extra trees (bagging, more random)",All,360.38915421174534,0.42920029347028615
-B_grouped_kfold_by_building,0,"Extra trees (bagging, more random)",Cheras+Kajang,413.61031401591487,0.37467700258397935
-B_grouped_kfold_by_building,0,LightGBM (boosting),All,305.2877684858762,0.5322817314746882
-B_grouped_kfold_by_building,0,LightGBM (boosting),Cheras+Kajang,293.3324193760364,0.5658914728682171
-B_grouped_kfold_by_building,0,XGBoost (boosting + row/column sampling),All,306.86505757231794,0.5260454878943507
-B_grouped_kfold_by_building,0,XGBoost (boosting + row/column sampling),Cheras+Kajang,298.97120623132673,0.5762273901808785
-B_grouped_kfold_by_building,0,Neural network,All,343.75633894295436,0.48202494497432136
-B_grouped_kfold_by_building,0,Neural network,Cheras+Kajang,309.807378837141,0.5219638242894057
-B_grouped_kfold_by_building,1,Rule: area x furnishing median,All,446.6462385321101,0.415045871559633
-B_grouped_kfold_by_building,1,Rule: area x furnishing median,Cheras+Kajang,303.44170403587447,0.452914798206278
-B_grouped_kfold_by_building,1,Rule: building RM/sqft x size,All,390.42753031272423,0.4058715596330275
-B_grouped_kfold_by_building,1,Rule: building RM/sqft x size,Cheras+Kajang,300.0147507898045,0.4349775784753363
-B_grouped_kfold_by_building,1,Simple linear (size only),All,497.39255203501347,0.2436697247706422
-B_grouped_kfold_by_building,1,Simple linear (size only),Cheras+Kajang,399.19512253000056,0.28475336322869954
-B_grouped_kfold_by_building,1,Multiple linear (log rent),All,301.52156571745775,0.49871559633027523
-B_grouped_kfold_by_building,1,Multiple linear (log rent),Cheras+Kajang,229.68681554242607,0.5605381165919282
-B_grouped_kfold_by_building,1,Random forest (bagging),All,336.80629380879566,0.45357798165137614
-B_grouped_kfold_by_building,1,Random forest (bagging),Cheras+Kajang,273.1396392206928,0.49327354260089684
-B_grouped_kfold_by_building,1,"Extra trees (bagging, more random)",All,350.4887178354032,0.4234862385321101
-B_grouped_kfold_by_building,1,"Extra trees (bagging, more random)",Cheras+Kajang,270.6062901808326,0.48654708520179374
-B_grouped_kfold_by_building,1,LightGBM (boosting),All,296.04842114947303,0.5060550458715596
-B_grouped_kfold_by_building,1,LightGBM (boosting),Cheras+Kajang,244.35589312152695,0.5246636771300448
-B_grouped_kfold_by_building,1,XGBoost (boosting + row/column sampling),All,305.73786605414995,0.5053211009174312
-B_grouped_kfold_by_building,1,XGBoost (boosting + row/column sampling),Cheras+Kajang,256.5247000792636,0.5067264573991032
-B_grouped_kfold_by_building,1,Neural network,All,337.6665586600713,0.44880733944954126
-B_grouped_kfold_by_building,1,Neural network,Cheras+Kajang,303.6178846667087,0.4551569506726457
-B_grouped_kfold_by_building,2,Rule: area x furnishing median,All,414.1822018348624,0.421651376146789
-B_grouped_kfold_by_building,2,Rule: area x furnishing median,Cheras+Kajang,404.04150197628456,0.40711462450592883
-B_grouped_kfold_by_building,2,Rule: building RM/sqft x size,All,381.6814161271642,0.3930275229357798
-B_grouped_kfold_by_building,2,Rule: building RM/sqft x size,Cheras+Kajang,421.93311015247076,0.3557312252964427
-B_grouped_kfold_by_building,2,Simple linear (size only),All,476.6518897293168,0.24293577981651376
-B_grouped_kfold_by_building,2,Simple linear (size only),Cheras+Kajang,530.8498922358449,0.20355731225296442
-B_grouped_kfold_by_building,2,Multiple linear (log rent),All,287.09098391148706,0.5222018348623854
-B_grouped_kfold_by_building,2,Multiple linear (log rent),Cheras+Kajang,293.7646899032947,0.5296442687747036
-B_grouped_kfold_by_building,2,Random forest (bagging),All,314.4638066635784,0.4730275229357798
-B_grouped_kfold_by_building,2,Random forest (bagging),Cheras+Kajang,321.61408536398494,0.4624505928853755
-B_grouped_kfold_by_building,2,"Extra trees (bagging, more random)",All,323.95291049995376,0.4557798165137615
-B_grouped_kfold_by_building,2,"Extra trees (bagging, more random)",Cheras+Kajang,330.53623851256566,0.44466403162055335
-B_grouped_kfold_by_building,2,LightGBM (boosting),All,276.05716606054915,0.5412844036697247
-B_grouped_kfold_by_building,2,LightGBM (boosting),Cheras+Kajang,281.65756570009904,0.567193675889328
-B_grouped_kfold_by_building,2,XGBoost (boosting + row/column sampling),All,274.2289453572964,0.5508256880733945
-B_grouped_kfold_by_building,2,XGBoost (boosting + row/column sampling),Cheras+Kajang,282.67620921983075,0.5513833992094862
-B_grouped_kfold_by_building,2,Neural network,All,323.7126266760039,0.4928440366972477
-B_grouped_kfold_by_building,2,Neural network,Cheras+Kajang,332.71061005670504,0.49407114624505927
-B_grouped_kfold_by_building,3,Rule: area x furnishing median,All,452.2926605504587,0.38458715596330273
-B_grouped_kfold_by_building,3,Rule: area x furnishing median,Cheras+Kajang,384.2681347150259,0.40932642487046633
-B_grouped_kfold_by_building,3,Rule: building RM/sqft x size,All,402.28887540610447,0.3853211009174312
-B_grouped_kfold_by_building,3,Rule: building RM/sqft x size,Cheras+Kajang,335.9657264440915,0.44559585492227977
-B_grouped_kfold_by_building,3,Simple linear (size only),All,490.85678420591836,0.26605504587155965
-B_grouped_kfold_by_building,3,Simple linear (size only),Cheras+Kajang,484.5231551067687,0.22797927461139897
-B_grouped_kfold_by_building,3,Multiple linear (log rent),All,309.0649060755527,0.4954128440366973
-B_grouped_kfold_by_building,3,Multiple linear (log rent),Cheras+Kajang,262.50490312602915,0.5259067357512953
-B_grouped_kfold_by_building,3,Random forest (bagging),All,336.26737480966744,0.4656880733944954
-B_grouped_kfold_by_building,3,Random forest (bagging),Cheras+Kajang,303.04807278671996,0.48186528497409326
-B_grouped_kfold_by_building,3,"Extra trees (bagging, more random)",All,350.04215081095066,0.4491743119266055
-B_grouped_kfold_by_building,3,"Extra trees (bagging, more random)",Cheras+Kajang,325.03182743075445,0.45595854922279794
-B_grouped_kfold_by_building,3,LightGBM (boosting),All,300.5075692347666,0.5423853211009174
-B_grouped_kfold_by_building,3,LightGBM (boosting),Cheras+Kajang,261.3993732815367,0.5803108808290155
-B_grouped_kfold_by_building,3,XGBoost (boosting + row/column sampling),All,298.3917401403025,0.5390825688073394
-B_grouped_kfold_by_building,3,XGBoost (boosting + row/column sampling),Cheras+Kajang,264.9899973498725,0.5932642487046632
-B_grouped_kfold_by_building,3,Neural network,All,316.7412873021494,0.5005504587155963
-B_grouped_kfold_by_building,3,Neural network,Cheras+Kajang,269.3027995845022,0.5595854922279793
-B_grouped_kfold_by_building,4,Rule: area x furnishing median,All,412.1730275229358,0.4260550458715596
-B_grouped_kfold_by_building,4,Rule: area x furnishing median,Cheras+Kajang,293.1035294117647,0.47294117647058825
-B_grouped_kfold_by_building,4,Rule: building RM/sqft x size,All,373.0913444658057,0.43229357798165136
-B_grouped_kfold_by_building,4,Rule: building RM/sqft x size,Cheras+Kajang,264.70455468668104,0.49176470588235294
-B_grouped_kfold_by_building,4,Simple linear (size only),All,509.21021739328137,0.2510091743119266
-B_grouped_kfold_by_building,4,Simple linear (size only),Cheras+Kajang,436.04709162110447,0.25176470588235295
-B_grouped_kfold_by_building,4,Multiple linear (log rent),All,301.8039755494817,0.5188990825688073
-B_grouped_kfold_by_building,4,Multiple linear (log rent),Cheras+Kajang,232.26130955316106,0.5623529411764706
-B_grouped_kfold_by_building,4,Random forest (bagging),All,336.07704539458996,0.4576146788990826
-B_grouped_kfold_by_building,4,Random forest (bagging),Cheras+Kajang,302.7326508417155,0.47294117647058825
-B_grouped_kfold_by_building,4,"Extra trees (bagging, more random)",All,350.05269849055463,0.44697247706422016
-B_grouped_kfold_by_building,4,"Extra trees (bagging, more random)",Cheras+Kajang,325.78369958787454,0.44
-B_grouped_kfold_by_building,4,LightGBM (boosting),All,291.042018128876,0.5570642201834862
-B_grouped_kfold_by_building,4,LightGBM (boosting),Cheras+Kajang,222.87253909696022,0.6047058823529412
-B_grouped_kfold_by_building,4,XGBoost (boosting + row/column sampling),All,289.83458189238104,0.5486238532110091
-B_grouped_kfold_by_building,4,XGBoost (boosting + row/column sampling),Cheras+Kajang,229.65919318704044,0.6023529411764705
-B_grouped_kfold_by_building,4,Neural network,All,315.91416972763784,0.4935779816513762
-B_grouped_kfold_by_building,4,Neural network,Cheras+Kajang,241.32763782267256,0.5317647058823529
-B_grouped_kfold_by_building,5,Rule: area x furnishing median,All,482.2002934702861,0.3789435069699193
-B_grouped_kfold_by_building,5,Rule: area x furnishing median,Cheras+Kajang,363.47425474254743,0.45257452574525747
-B_grouped_kfold_by_building,5,Rule: building RM/sqft x size,All,402.3176202172344,0.3958180484225972
-B_grouped_kfold_by_building,5,Rule: building RM/sqft x size,Cheras+Kajang,344.28173399845247,0.44715447154471544
-B_grouped_kfold_by_building,5,Simple linear (size only),All,504.6286392310514,0.25275128393250185
-B_grouped_kfold_by_building,5,Simple linear (size only),Cheras+Kajang,534.6463446213282,0.2032520325203252
-B_grouped_kfold_by_building,5,Multiple linear (log rent),All,323.79778900697914,0.4677182685253118
-B_grouped_kfold_by_building,5,Multiple linear (log rent),Cheras+Kajang,252.0914166932622,0.5474254742547425
-B_grouped_kfold_by_building,5,Random forest (bagging),All,341.69970713185626,0.44534115920763023
-B_grouped_kfold_by_building,5,Random forest (bagging),Cheras+Kajang,285.78988758586166,0.5094850948509485
-B_grouped_kfold_by_building,5,"Extra trees (bagging, more random)",All,352.9443749463639,0.41415994130594275
-B_grouped_kfold_by_building,5,"Extra trees (bagging, more random)",Cheras+Kajang,304.5734900369072,0.4363143631436314
-B_grouped_kfold_by_building,5,LightGBM (boosting),All,300.99498456518813,0.5128393250183418
-B_grouped_kfold_by_building,5,LightGBM (boosting),Cheras+Kajang,238.02167348156215,0.6070460704607046
-B_grouped_kfold_by_building,5,XGBoost (boosting + row/column sampling),All,300.1901032524081,0.5084372707263389
-B_grouped_kfold_by_building,5,XGBoost (boosting + row/column sampling),Cheras+Kajang,239.63744488641174,0.6043360433604336
-B_grouped_kfold_by_building,5,Neural network,All,351.54728367698084,0.46808510638297873
-B_grouped_kfold_by_building,5,Neural network,Cheras+Kajang,291.8371963333534,0.5230352303523035
-B_grouped_kfold_by_building,6,Rule: area x furnishing median,All,434.33522935779814,0.42018348623853213
-B_grouped_kfold_by_building,6,Rule: area x furnishing median,Cheras+Kajang,318.4498956158664,0.48643006263048016
-B_grouped_kfold_by_building,6,Rule: building RM/sqft x size,All,380.2696735339897,0.42018348623853213
-B_grouped_kfold_by_building,6,Rule: building RM/sqft x size,Cheras+Kajang,333.3632312877689,0.4175365344467641
-B_grouped_kfold_by_building,6,Simple linear (size only),All,498.7675491475071,0.2528440366972477
-B_grouped_kfold_by_building,6,Simple linear (size only),Cheras+Kajang,456.4407111810676,0.23382045929018788
-B_grouped_kfold_by_building,6,Multiple linear (log rent),All,301.0852542442626,0.52
-B_grouped_kfold_by_building,6,Multiple linear (log rent),Cheras+Kajang,252.33790095944556,0.5302713987473904
-B_grouped_kfold_by_building,6,Random forest (bagging),All,340.55113347356684,0.4891743119266055
-B_grouped_kfold_by_building,6,Random forest (bagging),Cheras+Kajang,336.9996440930476,0.4572025052192067
-B_grouped_kfold_by_building,6,"Extra trees (bagging, more random)",All,355.53049014129283,0.45504587155963305
-B_grouped_kfold_by_building,6,"Extra trees (bagging, more random)",Cheras+Kajang,340.54784073701916,0.4405010438413361
-B_grouped_kfold_by_building,6,LightGBM (boosting),All,288.54991822278043,0.5541284403669725
-B_grouped_kfold_by_building,6,LightGBM (boosting),Cheras+Kajang,255.76636135404183,0.5762004175365344
-B_grouped_kfold_by_building,6,XGBoost (boosting + row/column sampling),All,295.92704881020643,0.548256880733945
-B_grouped_kfold_by_building,6,XGBoost (boosting + row/column sampling),Cheras+Kajang,272.66239556489757,0.5490605427974948
-B_grouped_kfold_by_building,6,Neural network,All,336.702426190523,0.4781651376146789
-B_grouped_kfold_by_building,6,Neural network,Cheras+Kajang,265.80916127451485,0.5219206680584552
-B_grouped_kfold_by_building,7,Rule: area x furnishing median,All,436.734128440367,0.4058715596330275
-B_grouped_kfold_by_building,7,Rule: area x furnishing median,Cheras+Kajang,372.0162037037037,0.37037037037037035
-B_grouped_kfold_by_building,7,Rule: building RM/sqft x size,All,380.6339773833102,0.4095412844036697
-B_grouped_kfold_by_building,7,Rule: building RM/sqft x size,Cheras+Kajang,321.2329410431366,0.43287037037037035
-B_grouped_kfold_by_building,7,Simple linear (size only),All,475.9178226009948,0.258348623853211
-B_grouped_kfold_by_building,7,Simple linear (size only),Cheras+Kajang,416.7072864420999,0.27546296296296297
-B_grouped_kfold_by_building,7,Multiple linear (log rent),All,312.2468616372976,0.49504587155963303
-B_grouped_kfold_by_building,7,Multiple linear (log rent),Cheras+Kajang,265.96086737427385,0.5185185185185185
-B_grouped_kfold_by_building,7,Random forest (bagging),All,332.81594192117177,0.46825688073394495
-B_grouped_kfold_by_building,7,Random forest (bagging),Cheras+Kajang,282.0301292144406,0.4976851851851852
-B_grouped_kfold_by_building,7,"Extra trees (bagging, more random)",All,350.3651713561818,0.44
-B_grouped_kfold_by_building,7,"Extra trees (bagging, more random)",Cheras+Kajang,282.2042068183472,0.4930555555555556
-B_grouped_kfold_by_building,7,LightGBM (boosting),All,296.555451206613,0.5365137614678899
-B_grouped_kfold_by_building,7,LightGBM (boosting),Cheras+Kajang,263.8172204811962,0.5254629629629629
-B_grouped_kfold_by_building,7,XGBoost (boosting + row/column sampling),All,290.218101840238,0.5434862385321101
-B_grouped_kfold_by_building,7,XGBoost (boosting + row/column sampling),Cheras+Kajang,262.4698378951461,0.5416666666666666
-B_grouped_kfold_by_building,7,Neural network,All,330.89778233054966,0.4836697247706422
-B_grouped_kfold_by_building,7,Neural network,Cheras+Kajang,302.28771575895905,0.4791666666666667
-B_grouped_kfold_by_building,8,Rule: area x furnishing median,All,452.40770642201835,0.42458715596330276
-B_grouped_kfold_by_building,8,Rule: area x furnishing median,Cheras+Kajang,422.7995991983968,0.4188376753507014
-B_grouped_kfold_by_building,8,Rule: building RM/sqft x size,All,421.08701387976424,0.381651376146789
-B_grouped_kfold_by_building,8,Rule: building RM/sqft x size,Cheras+Kajang,426.8263581636954,0.3927855711422846
-B_grouped_kfold_by_building,8,Simple linear (size only),All,538.5614526652021,0.22715596330275228
-B_grouped_kfold_by_building,8,Simple linear (size only),Cheras+Kajang,614.2112630119964,0.1683366733466934
-B_grouped_kfold_by_building,8,Multiple linear (log rent),All,317.0039527525106,0.5159633027522936
-B_grouped_kfold_by_building,8,Multiple linear (log rent),Cheras+Kajang,317.71936122218403,0.5270541082164328
-B_grouped_kfold_by_building,8,Random forest (bagging),All,350.51883765696806,0.4546788990825688
-B_grouped_kfold_by_building,8,Random forest (bagging),Cheras+Kajang,371.1902067411337,0.4248496993987976
-B_grouped_kfold_by_building,8,"Extra trees (bagging, more random)",All,365.8839709472369,0.4429357798165138
-B_grouped_kfold_by_building,8,"Extra trees (bagging, more random)",Cheras+Kajang,385.2272592520334,0.4188376753507014
-B_grouped_kfold_by_building,8,LightGBM (boosting),All,305.19649231754227,0.5420183486238532
-B_grouped_kfold_by_building,8,LightGBM (boosting),Cheras+Kajang,322.3843288554656,0.561122244488978
-B_grouped_kfold_by_building,8,XGBoost (boosting + row/column sampling),All,305.9769876406608,0.5453211009174312
-B_grouped_kfold_by_building,8,XGBoost (boosting + row/column sampling),Cheras+Kajang,305.78792949668866,0.5691382765531062
-B_grouped_kfold_by_building,8,Neural network,All,340.0714626799384,0.4814678899082569
-B_grouped_kfold_by_building,8,Neural network,Cheras+Kajang,335.8734056276103,0.5090180360721442
-B_grouped_kfold_by_building,9,Rule: area x furnishing median,All,405.8240366972477,0.40807339449541286
-B_grouped_kfold_by_building,9,Rule: area x furnishing median,Cheras+Kajang,353.3921832884097,0.40700808625336926
-B_grouped_kfold_by_building,9,Rule: building RM/sqft x size,All,365.52675770879597,0.41284403669724773
-B_grouped_kfold_by_building,9,Rule: building RM/sqft x size,Cheras+Kajang,289.47303432368227,0.5067385444743935
-B_grouped_kfold_by_building,9,Simple linear (size only),All,482.5403891190335,0.2594495412844037
-B_grouped_kfold_by_building,9,Simple linear (size only),Cheras+Kajang,443.1390036216666,0.25067385444743934
-B_grouped_kfold_by_building,9,Multiple linear (log rent),All,281.8710247909191,0.5192660550458715
-B_grouped_kfold_by_building,9,Multiple linear (log rent),Cheras+Kajang,222.03111807132387,0.5929919137466307
-B_grouped_kfold_by_building,9,Random forest (bagging),All,314.0588458319654,0.46788990825688076
-B_grouped_kfold_by_building,9,Random forest (bagging),Cheras+Kajang,318.93738150376606,0.477088948787062
-B_grouped_kfold_by_building,9,"Extra trees (bagging, more random)",All,326.5290883117173,0.43669724770642204
-B_grouped_kfold_by_building,9,"Extra trees (bagging, more random)",Cheras+Kajang,356.243333359291,0.38274932614555257
-B_grouped_kfold_by_building,9,LightGBM (boosting),All,281.0357540186717,0.5335779816513762
-B_grouped_kfold_by_building,9,LightGBM (boosting),Cheras+Kajang,214.80091299326605,0.5983827493261455
-B_grouped_kfold_by_building,9,XGBoost (boosting + row/column sampling),All,280.92438113711296,0.5277064220183486
-B_grouped_kfold_by_building,9,XGBoost (boosting + row/column sampling),Cheras+Kajang,226.22888479721192,0.5822102425876011
-B_grouped_kfold_by_building,9,Neural network,All,296.5354984337489,0.5020183486238532
-B_grouped_kfold_by_building,9,Neural network,Cheras+Kajang,232.56473536971728,0.5714285714285714
+A_random_kfold,0,Rule: area x furnishing median,All,390.1417279411765,0.45441176470588235
+A_random_kfold,0,Rule: area x furnishing median,Cheras+Kajang,360.5952380952381,0.5
+A_random_kfold,0,Rule: building RM/sqft x size,All,242.67408145113737,0.5952205882352941
+A_random_kfold,0,Rule: building RM/sqft x size,Cheras+Kajang,240.7520530666624,0.5800865800865801
+A_random_kfold,0,Simple linear (size only),All,486.9447038905077,0.2625
+A_random_kfold,0,Simple linear (size only),Cheras+Kajang,493.6554441339178,0.24242424242424243
+A_random_kfold,0,Multiple linear (log rent),All,272.107599272603,0.5349264705882353
+A_random_kfold,0,Multiple linear (log rent),Cheras+Kajang,271.46601694243736,0.5108225108225108
+A_random_kfold,0,Random forest (bagging),All,278.49084801746733,0.5400735294117647
+A_random_kfold,0,Random forest (bagging),Cheras+Kajang,271.58344928049723,0.5173160173160173
+A_random_kfold,0,"Extra trees (bagging, more random)",All,308.39210543166587,0.48125
+A_random_kfold,0,"Extra trees (bagging, more random)",Cheras+Kajang,303.4922717908652,0.45670995670995673
+A_random_kfold,0,LightGBM (boosting),All,240.48787708077367,0.6047794117647058
+A_random_kfold,0,LightGBM (boosting),Cheras+Kajang,243.50816217673224,0.5822510822510822
+A_random_kfold,0,XGBoost (boosting + row/column sampling),All,230.2619727639591,0.6301470588235294
+A_random_kfold,0,XGBoost (boosting + row/column sampling),Cheras+Kajang,242.79976122307056,0.5909090909090909
+A_random_kfold,0,Neural network,All,273.9124153917443,0.5511029411764706
+A_random_kfold,0,Neural network,Cheras+Kajang,281.90445122769637,0.5497835497835498
+A_random_kfold,1,Rule: area x furnishing median,All,403.2645220588235,0.4522058823529412
+A_random_kfold,1,Rule: area x furnishing median,Cheras+Kajang,382.1513002364066,0.4491725768321513
+A_random_kfold,1,Rule: building RM/sqft x size,All,263.19239806835566,0.5698529411764706
+A_random_kfold,1,Rule: building RM/sqft x size,Cheras+Kajang,232.9767119181297,0.6146572104018913
+A_random_kfold,1,Simple linear (size only),All,497.15479661721275,0.24963235294117647
+A_random_kfold,1,Simple linear (size only),Cheras+Kajang,515.8877272687976,0.20567375886524822
+A_random_kfold,1,Multiple linear (log rent),All,298.118084164838,0.5158088235294118
+A_random_kfold,1,Multiple linear (log rent),Cheras+Kajang,289.94951641538995,0.541371158392435
+A_random_kfold,1,Random forest (bagging),All,304.5559296268845,0.5169117647058824
+A_random_kfold,1,Random forest (bagging),Cheras+Kajang,328.5577948008292,0.508274231678487
+A_random_kfold,1,"Extra trees (bagging, more random)",All,330.63457461897207,0.4702205882352941
+A_random_kfold,1,"Extra trees (bagging, more random)",Cheras+Kajang,331.48941961530613,0.48936170212765956
+A_random_kfold,1,LightGBM (boosting),All,260.99317737935183,0.586764705882353
+A_random_kfold,1,LightGBM (boosting),Cheras+Kajang,267.078115469653,0.6335697399527187
+A_random_kfold,1,XGBoost (boosting + row/column sampling),All,255.0119017096127,0.5852941176470589
+A_random_kfold,1,XGBoost (boosting + row/column sampling),Cheras+Kajang,265.3755231997082,0.6122931442080378
+A_random_kfold,1,Neural network,All,297.569856837045,0.5316176470588235
+A_random_kfold,1,Neural network,Cheras+Kajang,290.76327413937094,0.5437352245862884
+A_random_kfold,2,Rule: area x furnishing median,All,395.8134191176471,0.46397058823529413
+A_random_kfold,2,Rule: area x furnishing median,Cheras+Kajang,326.8679245283019,0.46462264150943394
+A_random_kfold,2,Rule: building RM/sqft x size,All,241.5738965235725,0.5919117647058824
+A_random_kfold,2,Rule: building RM/sqft x size,Cheras+Kajang,213.56852631186914,0.6273584905660378
+A_random_kfold,2,Simple linear (size only),All,504.569766660517,0.2525735294117647
+A_random_kfold,2,Simple linear (size only),Cheras+Kajang,482.6765385069144,0.2240566037735849
+A_random_kfold,2,Multiple linear (log rent),All,291.8469590604284,0.5139705882352941
+A_random_kfold,2,Multiple linear (log rent),Cheras+Kajang,241.7663926050067,0.5566037735849056
+A_random_kfold,2,Random forest (bagging),All,293.6376714676092,0.5246323529411765
+A_random_kfold,2,Random forest (bagging),Cheras+Kajang,260.62053316081654,0.5471698113207547
+A_random_kfold,2,"Extra trees (bagging, more random)",All,325.30335712930787,0.48051470588235295
+A_random_kfold,2,"Extra trees (bagging, more random)",Cheras+Kajang,298.47064726352625,0.47641509433962265
+A_random_kfold,2,LightGBM (boosting),All,246.73371986088125,0.611764705882353
+A_random_kfold,2,LightGBM (boosting),Cheras+Kajang,211.8670903812303,0.6391509433962265
+A_random_kfold,2,XGBoost (boosting + row/column sampling),All,239.19420749439914,0.6147058823529412
+A_random_kfold,2,XGBoost (boosting + row/column sampling),Cheras+Kajang,212.86195474300743,0.6320754716981132
+A_random_kfold,2,Neural network,All,288.42389065125263,0.5496323529411765
+A_random_kfold,2,Neural network,Cheras+Kajang,231.26737229054157,0.5731132075471698
+A_random_kfold,3,Rule: area x furnishing median,All,400.34056638470025,0.4663479220301581
+A_random_kfold,3,Rule: area x furnishing median,Cheras+Kajang,348.64410480349346,0.44541484716157204
+A_random_kfold,3,Rule: building RM/sqft x size,All,251.12087645082676,0.5902905479955867
+A_random_kfold,3,Rule: building RM/sqft x size,Cheras+Kajang,205.33231816614924,0.6593886462882096
+A_random_kfold,3,Simple linear (size only),All,505.62163557684096,0.2530342037513792
+A_random_kfold,3,Simple linear (size only),Cheras+Kajang,499.3240613360059,0.2096069868995633
+A_random_kfold,3,Multiple linear (log rent),All,290.1593364806042,0.5193085693269585
+A_random_kfold,3,Multiple linear (log rent),Cheras+Kajang,264.09620885815747,0.517467248908297
+A_random_kfold,3,Random forest (bagging),All,294.9053167170138,0.5251930856932696
+A_random_kfold,3,Random forest (bagging),Cheras+Kajang,269.3547262739101,0.5131004366812227
+A_random_kfold,3,"Extra trees (bagging, more random)",All,325.8173249165944,0.4714968738506804
+A_random_kfold,3,"Extra trees (bagging, more random)",Cheras+Kajang,303.6559478379459,0.4410480349344978
+A_random_kfold,3,LightGBM (boosting),All,249.37185301046452,0.6164030893710923
+A_random_kfold,3,LightGBM (boosting),Cheras+Kajang,227.67059453990836,0.6135371179039302
+A_random_kfold,3,XGBoost (boosting + row/column sampling),All,236.31282506439783,0.6311143802868702
+A_random_kfold,3,XGBoost (boosting + row/column sampling),Cheras+Kajang,225.22677319122715,0.6048034934497817
+A_random_kfold,3,Neural network,All,281.4196757909206,0.5513056270687753
+A_random_kfold,3,Neural network,Cheras+Kajang,257.3538526343046,0.5720524017467249
+A_random_kfold,4,Rule: area x furnishing median,All,415.01526296432513,0.4372931224714969
+A_random_kfold,4,Rule: area x furnishing median,Cheras+Kajang,338.6421052631579,0.4605263157894737
+A_random_kfold,4,Rule: building RM/sqft x size,All,264.92553577061585,0.574108127988231
+A_random_kfold,4,Rule: building RM/sqft x size,Cheras+Kajang,221.74428127700583,0.6342105263157894
+A_random_kfold,4,Simple linear (size only),All,499.49824551133895,0.237219566016918
+A_random_kfold,4,Simple linear (size only),Cheras+Kajang,484.4267651605751,0.22631578947368422
+A_random_kfold,4,Multiple linear (log rent),All,290.03955793453474,0.5207796984185362
+A_random_kfold,4,Multiple linear (log rent),Cheras+Kajang,239.91638673057696,0.6210526315789474
+A_random_kfold,4,Random forest (bagging),All,292.6799417776287,0.5288709084222141
+A_random_kfold,4,Random forest (bagging),Cheras+Kajang,259.64879477658184,0.5447368421052632
+A_random_kfold,4,"Extra trees (bagging, more random)",All,317.8344609969719,0.47002574475910264
+A_random_kfold,4,"Extra trees (bagging, more random)",Cheras+Kajang,286.764126080118,0.5052631578947369
+A_random_kfold,4,LightGBM (boosting),All,254.57049477193362,0.6064729680029423
+A_random_kfold,4,LightGBM (boosting),Cheras+Kajang,221.63036780347028,0.631578947368421
+A_random_kfold,4,XGBoost (boosting + row/column sampling),All,245.34452595908925,0.6138286134608312
+A_random_kfold,4,XGBoost (boosting + row/column sampling),Cheras+Kajang,217.24120419150904,0.65
+A_random_kfold,4,Neural network,All,288.98588269454166,0.5465244575211475
+A_random_kfold,4,Neural network,Cheras+Kajang,246.3768278267306,0.5921052631578947
+A_random_kfold,5,Rule: area x furnishing median,All,419.5211397058824,0.44338235294117645
+A_random_kfold,5,Rule: area x furnishing median,Cheras+Kajang,358.5195652173913,0.4673913043478261
+A_random_kfold,5,Rule: building RM/sqft x size,All,249.0960929533851,0.586764705882353
+A_random_kfold,5,Rule: building RM/sqft x size,Cheras+Kajang,230.2561334895268,0.6413043478260869
+A_random_kfold,5,Simple linear (size only),All,509.20111158725985,0.24779411764705883
+A_random_kfold,5,Simple linear (size only),Cheras+Kajang,513.5221703104775,0.2217391304347826
+A_random_kfold,5,Multiple linear (log rent),All,298.83521221237083,0.5154411764705882
+A_random_kfold,5,Multiple linear (log rent),Cheras+Kajang,270.7347964078215,0.5543478260869565
+A_random_kfold,5,Random forest (bagging),All,299.273030291663,0.5216911764705883
+A_random_kfold,5,Random forest (bagging),Cheras+Kajang,290.9112054531435,0.5456521739130434
+A_random_kfold,5,"Extra trees (bagging, more random)",All,330.48893443420343,0.4702205882352941
+A_random_kfold,5,"Extra trees (bagging, more random)",Cheras+Kajang,317.8485699717862,0.48695652173913045
+A_random_kfold,5,LightGBM (boosting),All,257.72132942164467,0.5959558823529412
+A_random_kfold,5,LightGBM (boosting),Cheras+Kajang,246.00267423993247,0.6152173913043478
+A_random_kfold,5,XGBoost (boosting + row/column sampling),All,245.08663581399355,0.61875
+A_random_kfold,5,XGBoost (boosting + row/column sampling),Cheras+Kajang,242.8297791854195,0.6239130434782608
+A_random_kfold,5,Neural network,All,292.5886785161655,0.5386029411764706
+A_random_kfold,5,Neural network,Cheras+Kajang,271.61748404025116,0.5673913043478261
+A_random_kfold,6,Rule: area x furnishing median,All,393.81286764705885,0.44926470588235295
+A_random_kfold,6,Rule: area x furnishing median,Cheras+Kajang,371.75181598062954,0.4043583535108959
+A_random_kfold,6,Rule: building RM/sqft x size,All,245.80675851472026,0.5970588235294118
+A_random_kfold,6,Rule: building RM/sqft x size,Cheras+Kajang,221.55552340540117,0.6295399515738499
+A_random_kfold,6,Simple linear (size only),All,492.7436682224722,0.25588235294117645
+A_random_kfold,6,Simple linear (size only),Cheras+Kajang,511.76158728301215,0.2324455205811138
+A_random_kfold,6,Multiple linear (log rent),All,281.31138204848094,0.5264705882352941
+A_random_kfold,6,Multiple linear (log rent),Cheras+Kajang,270.5105354403371,0.5230024213075061
+A_random_kfold,6,Random forest (bagging),All,286.28106922082526,0.5283088235294118
+A_random_kfold,6,Random forest (bagging),Cheras+Kajang,285.183885755656,0.46973365617433416
+A_random_kfold,6,"Extra trees (bagging, more random)",All,312.60321781962875,0.4786764705882353
+A_random_kfold,6,"Extra trees (bagging, more random)",Cheras+Kajang,309.9711809018844,0.4358353510895884
+A_random_kfold,6,LightGBM (boosting),All,242.38834659583202,0.6073529411764705
+A_random_kfold,6,LightGBM (boosting),Cheras+Kajang,237.5058975088312,0.6029055690072639
+A_random_kfold,6,XGBoost (boosting + row/column sampling),All,237.50225925445557,0.6080882352941176
+A_random_kfold,6,XGBoost (boosting + row/column sampling),Cheras+Kajang,236.40130164490486,0.6004842615012107
+A_random_kfold,6,Neural network,All,277.0915507535022,0.5470588235294118
+A_random_kfold,6,Neural network,Cheras+Kajang,258.38973134323885,0.5326876513317191
+A_random_kfold,7,Rule: area x furnishing median,All,394.2448529411765,0.4602941176470588
+A_random_kfold,7,Rule: area x furnishing median,Cheras+Kajang,335.58294930875576,0.5069124423963134
+A_random_kfold,7,Rule: building RM/sqft x size,All,245.7922200884159,0.5966911764705882
+A_random_kfold,7,Rule: building RM/sqft x size,Cheras+Kajang,210.71742695636428,0.6543778801843319
+A_random_kfold,7,Simple linear (size only),All,491.04218805322,0.24779411764705883
+A_random_kfold,7,Simple linear (size only),Cheras+Kajang,478.7618448559312,0.20046082949308755
+A_random_kfold,7,Multiple linear (log rent),All,288.83385023941764,0.518014705882353
+A_random_kfold,7,Multiple linear (log rent),Cheras+Kajang,245.72784803203987,0.6013824884792627
+A_random_kfold,7,Random forest (bagging),All,283.564770957992,0.5352941176470588
+A_random_kfold,7,Random forest (bagging),Cheras+Kajang,261.54951789964133,0.543778801843318
+A_random_kfold,7,"Extra trees (bagging, more random)",All,314.5098678185643,0.4764705882352941
+A_random_kfold,7,"Extra trees (bagging, more random)",Cheras+Kajang,283.76062931232104,0.5299539170506913
+A_random_kfold,7,LightGBM (boosting),All,247.83499371854333,0.6154411764705883
+A_random_kfold,7,LightGBM (boosting),Cheras+Kajang,219.43758282803748,0.6866359447004609
+A_random_kfold,7,XGBoost (boosting + row/column sampling),All,235.34306679893942,0.6297794117647059
+A_random_kfold,7,XGBoost (boosting + row/column sampling),Cheras+Kajang,217.4259051485545,0.6728110599078341
+A_random_kfold,7,Neural network,All,279.5806496889315,0.5419117647058823
+A_random_kfold,7,Neural network,Cheras+Kajang,235.8664450255263,0.5967741935483871
+A_random_kfold,8,Rule: area x furnishing median,All,389.75910261125415,0.46340566384700255
+A_random_kfold,8,Rule: area x furnishing median,Cheras+Kajang,340.1520737327189,0.4769585253456221
+A_random_kfold,8,Rule: building RM/sqft x size,All,259.83186808804794,0.5869805075395366
+A_random_kfold,8,Rule: building RM/sqft x size,Cheras+Kajang,217.56087879380112,0.6059907834101382
+A_random_kfold,8,Simple linear (size only),All,501.94992340420043,0.26002206693637364
+A_random_kfold,8,Simple linear (size only),Cheras+Kajang,509.43928936115424,0.20276497695852536
+A_random_kfold,8,Multiple linear (log rent),All,287.1959587177148,0.5259286502390584
+A_random_kfold,8,Multiple linear (log rent),Cheras+Kajang,266.38509940191847,0.5184331797235023
+A_random_kfold,8,Random forest (bagging),All,297.14932185832396,0.5285031261493196
+A_random_kfold,8,Random forest (bagging),Cheras+Kajang,280.3384051759955,0.5
+A_random_kfold,8,"Extra trees (bagging, more random)",All,325.6935314124494,0.47774917248988596
+A_random_kfold,8,"Extra trees (bagging, more random)",Cheras+Kajang,311.7785586915247,0.44930875576036866
+A_random_kfold,8,LightGBM (boosting),All,253.85874383247275,0.5987495402721589
+A_random_kfold,8,LightGBM (boosting),Cheras+Kajang,242.45529022855567,0.5898617511520737
+A_random_kfold,8,XGBoost (boosting + row/column sampling),All,239.83460903693842,0.6222876057374035
+A_random_kfold,8,XGBoost (boosting + row/column sampling),Cheras+Kajang,240.83355600383425,0.5898617511520737
+A_random_kfold,8,Neural network,All,286.0630193837667,0.5443177638837808
+A_random_kfold,8,Neural network,Cheras+Kajang,272.2076833489946,0.5207373271889401
+A_random_kfold,9,Rule: area x furnishing median,All,400.81408606105185,0.44575211474806914
+A_random_kfold,9,Rule: area x furnishing median,Cheras+Kajang,354.51724137931035,0.4408866995073892
+A_random_kfold,9,Rule: building RM/sqft x size,All,256.5416818703997,0.5722692166237587
+A_random_kfold,9,Rule: building RM/sqft x size,Cheras+Kajang,227.6768347049178,0.583743842364532
+A_random_kfold,9,Simple linear (size only),All,499.60906643038277,0.24089738874586245
+A_random_kfold,9,Simple linear (size only),Cheras+Kajang,461.1179156900016,0.2413793103448276
+A_random_kfold,9,Multiple linear (log rent),All,284.53990080482413,0.5152629643251195
+A_random_kfold,9,Multiple linear (log rent),Cheras+Kajang,253.47775397738755,0.5197044334975369
+A_random_kfold,9,Random forest (bagging),All,291.73735776143883,0.5251930856932696
+A_random_kfold,9,Random forest (bagging),Cheras+Kajang,256.2018354052552,0.5591133004926109
+A_random_kfold,9,"Extra trees (bagging, more random)",All,324.44796429889124,0.48289812431040824
+A_random_kfold,9,"Extra trees (bagging, more random)",Cheras+Kajang,283.5607569010356,0.5123152709359606
+A_random_kfold,9,LightGBM (boosting),All,248.4215323106214,0.5943361529974255
+A_random_kfold,9,LightGBM (boosting),Cheras+Kajang,224.65550724823962,0.5911330049261084
+A_random_kfold,9,XGBoost (boosting + row/column sampling),All,237.39797993835697,0.6068407502758367
+A_random_kfold,9,XGBoost (boosting + row/column sampling),Cheras+Kajang,221.2900098227515,0.6083743842364532
+A_random_kfold,9,Neural network,All,273.12266845789435,0.5479955866127253
+A_random_kfold,9,Neural network,Cheras+Kajang,261.1605800734539,0.5394088669950738
+B_grouped_kfold_by_building,0,Rule: area x furnishing median,All,422.1541059367224,0.4134376110913615
+B_grouped_kfold_by_building,0,Rule: area x furnishing median,Cheras+Kajang,300.2670025188917,0.4282115869017632
+B_grouped_kfold_by_building,0,Rule: building RM/sqft x size,All,379.141752595072,0.40597227159616067
+B_grouped_kfold_by_building,0,Rule: building RM/sqft x size,Cheras+Kajang,293.1899131651548,0.47103274559193953
+B_grouped_kfold_by_building,0,Simple linear (size only),All,475.2742946067406,0.26377532883043014
+B_grouped_kfold_by_building,0,Simple linear (size only),Cheras+Kajang,498.20750205564246,0.22670025188916876
+B_grouped_kfold_by_building,0,Multiple linear (log rent),All,281.05655210132284,0.5232847493778884
+B_grouped_kfold_by_building,0,Multiple linear (log rent),Cheras+Kajang,209.89094459821047,0.6045340050377834
+B_grouped_kfold_by_building,0,Random forest (bagging),All,312.2150853320234,0.49164592961251335
+B_grouped_kfold_by_building,0,Random forest (bagging),Cheras+Kajang,302.34643159934984,0.5214105793450882
+B_grouped_kfold_by_building,0,"Extra trees (bagging, more random)",All,324.1739724227231,0.4571631709918237
+B_grouped_kfold_by_building,0,"Extra trees (bagging, more random)",Cheras+Kajang,321.94557215474794,0.4433249370277078
+B_grouped_kfold_by_building,0,LightGBM (boosting),All,273.9253958122128,0.5527906150017775
+B_grouped_kfold_by_building,0,LightGBM (boosting),Cheras+Kajang,218.1326793586931,0.5919395465994962
+B_grouped_kfold_by_building,0,XGBoost (boosting + row/column sampling),All,274.5976613272224,0.5474582296480626
+B_grouped_kfold_by_building,0,XGBoost (boosting + row/column sampling),Cheras+Kajang,218.23455702928212,0.5944584382871536
+B_grouped_kfold_by_building,0,Neural network,All,319.863165794695,0.5062211162460007
+B_grouped_kfold_by_building,0,Neural network,Cheras+Kajang,229.88919160176644,0.5743073047858942
+B_grouped_kfold_by_building,1,Rule: area x furnishing median,All,409.2860007291287,0.4265402843601896
+B_grouped_kfold_by_building,1,Rule: area x furnishing median,Cheras+Kajang,378.50997506234415,0.43640897755610975
+B_grouped_kfold_by_building,1,Rule: building RM/sqft x size,All,382.50199193934236,0.41888443310244255
+B_grouped_kfold_by_building,1,Rule: building RM/sqft x size,Cheras+Kajang,390.8446817776649,0.43640897755610975
+B_grouped_kfold_by_building,1,Simple linear (size only),All,495.4145268855021,0.24024790375501276
+B_grouped_kfold_by_building,1,Simple linear (size only),Cheras+Kajang,611.8931280097688,0.16957605985037408
+B_grouped_kfold_by_building,1,Multiple linear (log rent),All,309.59584031176735,0.5103900838497994
+B_grouped_kfold_by_building,1,Multiple linear (log rent),Cheras+Kajang,309.1412188226458,0.5037406483790524
+B_grouped_kfold_by_building,1,Random forest (bagging),All,335.42613773424165,0.46153846153846156
+B_grouped_kfold_by_building,1,Random forest (bagging),Cheras+Kajang,357.8493780507532,0.4389027431421446
+B_grouped_kfold_by_building,1,"Extra trees (bagging, more random)",All,345.5202260097848,0.44258111556689755
+B_grouped_kfold_by_building,1,"Extra trees (bagging, more random)",Cheras+Kajang,375.6497544477618,0.38403990024937656
+B_grouped_kfold_by_building,1,LightGBM (boosting),All,297.3162906921475,0.5399197958439664
+B_grouped_kfold_by_building,1,LightGBM (boosting),Cheras+Kajang,297.34042224208275,0.5486284289276808
+B_grouped_kfold_by_building,1,XGBoost (boosting + row/column sampling),All,294.3350294490735,0.5329930732774335
+B_grouped_kfold_by_building,1,XGBoost (boosting + row/column sampling),Cheras+Kajang,287.0091893678889,0.5411471321695761
+B_grouped_kfold_by_building,1,Neural network,All,330.47476724576615,0.4943492526430915
+B_grouped_kfold_by_building,1,Neural network,Cheras+Kajang,341.0943482186282,0.5037406483790524
+B_grouped_kfold_by_building,2,Rule: area x furnishing median,All,433.11062116564415,0.4371165644171779
+B_grouped_kfold_by_building,2,Rule: area x furnishing median,Cheras+Kajang,286.58288770053474,0.4679144385026738
+B_grouped_kfold_by_building,2,Rule: building RM/sqft x size,All,393.0237310148432,0.4229294478527607
+B_grouped_kfold_by_building,2,Rule: building RM/sqft x size,Cheras+Kajang,265.6992043719426,0.4946524064171123
+B_grouped_kfold_by_building,2,Simple linear (size only),All,532.64681373063,0.2223926380368098
+B_grouped_kfold_by_building,2,Simple linear (size only),Cheras+Kajang,410.29280081203717,0.232620320855615
+B_grouped_kfold_by_building,2,Multiple linear (log rent),All,311.391428812696,0.49348159509202455
+B_grouped_kfold_by_building,2,Multiple linear (log rent),Cheras+Kajang,205.28761663706717,0.606951871657754
+B_grouped_kfold_by_building,2,Random forest (bagging),All,348.79926699484884,0.4566717791411043
+B_grouped_kfold_by_building,2,Random forest (bagging),Cheras+Kajang,227.2904190217799,0.553475935828877
+B_grouped_kfold_by_building,2,"Extra trees (bagging, more random)",All,361.9748347938639,0.4363496932515337
+B_grouped_kfold_by_building,2,"Extra trees (bagging, more random)",Cheras+Kajang,252.3879805410474,0.5187165775401069
+B_grouped_kfold_by_building,2,LightGBM (boosting),All,308.00272040575055,0.5195552147239264
+B_grouped_kfold_by_building,2,LightGBM (boosting),Cheras+Kajang,187.37988738789926,0.6310160427807486
+B_grouped_kfold_by_building,2,XGBoost (boosting + row/column sampling),All,305.967173944953,0.5318251533742331
+B_grouped_kfold_by_building,2,XGBoost (boosting + row/column sampling),Cheras+Kajang,189.36324338861965,0.6363636363636364
+B_grouped_kfold_by_building,2,Neural network,All,341.0005002224345,0.4758435582822086
+B_grouped_kfold_by_building,2,Neural network,Cheras+Kajang,212.05384589976515,0.5909090909090909
+B_grouped_kfold_by_building,3,Rule: area x furnishing median,All,462.73892689953186,0.41303564998199493
+B_grouped_kfold_by_building,3,Rule: area x furnishing median,Cheras+Kajang,436.75981873111783,0.4244712990936556
+B_grouped_kfold_by_building,3,Rule: building RM/sqft x size,All,398.44706997040964,0.40547353258912494
+B_grouped_kfold_by_building,3,Rule: building RM/sqft x size,Cheras+Kajang,428.1989759262294,0.35196374622356497
+B_grouped_kfold_by_building,3,Simple linear (size only),All,506.06395251335294,0.2643140079222182
+B_grouped_kfold_by_building,3,Simple linear (size only),Cheras+Kajang,457.25955460486887,0.2598187311178248
+B_grouped_kfold_by_building,3,Multiple linear (log rent),All,320.9379213741442,0.5124234785740007
+B_grouped_kfold_by_building,3,Multiple linear (log rent),Cheras+Kajang,311.82645597661303,0.5105740181268882
+B_grouped_kfold_by_building,3,Random forest (bagging),All,360.0911082085888,0.44436442203817067
+B_grouped_kfold_by_building,3,Random forest (bagging),Cheras+Kajang,354.47409551660695,0.4108761329305136
+B_grouped_kfold_by_building,3,"Extra trees (bagging, more random)",All,377.9249300971241,0.420597767374865
+B_grouped_kfold_by_building,3,"Extra trees (bagging, more random)",Cheras+Kajang,365.93609205006055,0.40181268882175225
+B_grouped_kfold_by_building,3,LightGBM (boosting),All,309.57193339158925,0.5426719481454807
+B_grouped_kfold_by_building,3,LightGBM (boosting),Cheras+Kajang,297.71555076121194,0.5604229607250756
+B_grouped_kfold_by_building,3,XGBoost (boosting + row/column sampling),All,310.0496557590813,0.5408714440043212
+B_grouped_kfold_by_building,3,XGBoost (boosting + row/column sampling),Cheras+Kajang,301.819306249705,0.5392749244712991
+B_grouped_kfold_by_building,3,Neural network,All,345.6396442589577,0.48505581562837596
+B_grouped_kfold_by_building,3,Neural network,Cheras+Kajang,341.0774895684541,0.46827794561933533
+B_grouped_kfold_by_building,4,Rule: area x furnishing median,All,435.70116672939406,0.39405344373353407
+B_grouped_kfold_by_building,4,Rule: area x furnishing median,Cheras+Kajang,347.49840255591056,0.43450479233226835
+B_grouped_kfold_by_building,4,Rule: building RM/sqft x size,All,380.6168167068216,0.3970643582988333
+B_grouped_kfold_by_building,4,Rule: building RM/sqft x size,Cheras+Kajang,295.89171325932415,0.5015974440894568
+B_grouped_kfold_by_building,4,Simple linear (size only),All,494.66444028485233,0.2510350018818216
+B_grouped_kfold_by_building,4,Simple linear (size only),Cheras+Kajang,532.9603402252209,0.20447284345047922
+B_grouped_kfold_by_building,4,Multiple linear (log rent),All,299.00380382940557,0.48362815205118553
+B_grouped_kfold_by_building,4,Multiple linear (log rent),Cheras+Kajang,242.56995271072626,0.5271565495207667
+B_grouped_kfold_by_building,4,Random forest (bagging),All,309.4904886085527,0.47911178020323675
+B_grouped_kfold_by_building,4,Random forest (bagging),Cheras+Kajang,289.5446498334793,0.48881789137380194
+B_grouped_kfold_by_building,4,"Extra trees (bagging, more random)",All,330.15993939258493,0.44862627022958224
+B_grouped_kfold_by_building,4,"Extra trees (bagging, more random)",Cheras+Kajang,321.5292445640599,0.4536741214057508
+B_grouped_kfold_by_building,4,LightGBM (boosting),All,281.91072465642367,0.5355664283025969
+B_grouped_kfold_by_building,4,LightGBM (boosting),Cheras+Kajang,225.5510713197038,0.6198083067092651
+B_grouped_kfold_by_building,4,XGBoost (boosting + row/column sampling),All,285.75125443670686,0.5201354911554384
+B_grouped_kfold_by_building,4,XGBoost (boosting + row/column sampling),Cheras+Kajang,229.1528314462485,0.6038338658146964
+B_grouped_kfold_by_building,4,Neural network,All,334.66113191169495,0.4881445238991344
+B_grouped_kfold_by_building,4,Neural network,Cheras+Kajang,245.63272191121425,0.5846645367412141
+B_grouped_kfold_by_building,5,Rule: area x furnishing median,All,441.31194539249145,0.4143344709897611
+B_grouped_kfold_by_building,5,Rule: area x furnishing median,Cheras+Kajang,380.4288164665523,0.48713550600343053
+B_grouped_kfold_by_building,5,Rule: building RM/sqft x size,All,389.2487922164192,0.4044368600682594
+B_grouped_kfold_by_building,5,Rule: building RM/sqft x size,Cheras+Kajang,355.0907135741955,0.42710120068610635
+B_grouped_kfold_by_building,5,Simple linear (size only),All,501.38739074012295,0.23754266211604094
+B_grouped_kfold_by_building,5,Simple linear (size only),Cheras+Kajang,484.7937899935221,0.20411663807890223
+B_grouped_kfold_by_building,5,Multiple linear (log rent),All,303.2458371311415,0.5075085324232081
+B_grouped_kfold_by_building,5,Multiple linear (log rent),Cheras+Kajang,269.55175932700917,0.5317324185248714
+B_grouped_kfold_by_building,5,Random forest (bagging),All,334.11183761330767,0.4494880546075085
+B_grouped_kfold_by_building,5,Random forest (bagging),Cheras+Kajang,328.9451521059936,0.43739279588336194
+B_grouped_kfold_by_building,5,"Extra trees (bagging, more random)",All,342.3081163526429,0.437542662116041
+B_grouped_kfold_by_building,5,"Extra trees (bagging, more random)",Cheras+Kajang,360.8204983000266,0.3979416809605489
+B_grouped_kfold_by_building,5,LightGBM (boosting),All,299.8647112783628,0.5283276450511946
+B_grouped_kfold_by_building,5,LightGBM (boosting),Cheras+Kajang,259.8955833102571,0.5660377358490566
+B_grouped_kfold_by_building,5,XGBoost (boosting + row/column sampling),All,293.30597464395464,0.5303754266211604
+B_grouped_kfold_by_building,5,XGBoost (boosting + row/column sampling),Cheras+Kajang,252.51390832079827,0.5934819897084048
+B_grouped_kfold_by_building,5,Neural network,All,324.032389086889,0.47030716723549487
+B_grouped_kfold_by_building,5,Neural network,Cheras+Kajang,292.6105424963728,0.49056603773584906
+B_grouped_kfold_by_building,6,Rule: area x furnishing median,All,440.6266233766234,0.40669856459330145
+B_grouped_kfold_by_building,6,Rule: area x furnishing median,Cheras+Kajang,309.06101694915253,0.4542372881355932
+B_grouped_kfold_by_building,6,Rule: building RM/sqft x size,All,374.1543565750658,0.4159261790840738
+B_grouped_kfold_by_building,6,Rule: building RM/sqft x size,Cheras+Kajang,313.6766343047371,0.423728813559322
+B_grouped_kfold_by_building,6,Simple linear (size only),All,499.38642670165996,0.25803144224196856
+B_grouped_kfold_by_building,6,Simple linear (size only),Cheras+Kajang,485.41354846183617,0.17966101694915254
+B_grouped_kfold_by_building,6,Multiple linear (log rent),All,309.6501242286115,0.49316473000683525
+B_grouped_kfold_by_building,6,Multiple linear (log rent),Cheras+Kajang,236.06288325891492,0.5288135593220339
+B_grouped_kfold_by_building,6,Random forest (bagging),All,340.1113492760201,0.45420369104579633
+B_grouped_kfold_by_building,6,Random forest (bagging),Cheras+Kajang,269.93193767472866,0.4915254237288136
+B_grouped_kfold_by_building,6,"Extra trees (bagging, more random)",All,356.18289264637724,0.42276144907723856
+B_grouped_kfold_by_building,6,"Extra trees (bagging, more random)",Cheras+Kajang,284.84126681503926,0.4406779661016949
+B_grouped_kfold_by_building,6,LightGBM (boosting),All,285.2501134947699,0.5358851674641149
+B_grouped_kfold_by_building,6,LightGBM (boosting),Cheras+Kajang,203.26416786429806,0.5898305084745763
+B_grouped_kfold_by_building,6,XGBoost (boosting + row/column sampling),All,292.4905530052159,0.530416951469583
+B_grouped_kfold_by_building,6,XGBoost (boosting + row/column sampling),Cheras+Kajang,203.43521190578656,0.6067796610169491
+B_grouped_kfold_by_building,6,Neural network,All,376.90151025275924,0.4894053315105947
+B_grouped_kfold_by_building,6,Neural network,Cheras+Kajang,226.86428138697732,0.5932203389830508
+B_grouped_kfold_by_building,7,Rule: area x furnishing median,All,418.8879911861917,0.4366507528461256
+B_grouped_kfold_by_building,7,Rule: area x furnishing median,Cheras+Kajang,382.3364583333333,0.43125
+B_grouped_kfold_by_building,7,Rule: building RM/sqft x size,All,401.78578310578877,0.38633859713551233
+B_grouped_kfold_by_building,7,Rule: building RM/sqft x size,Cheras+Kajang,405.85151695028384,0.3958333333333333
+B_grouped_kfold_by_building,7,Simple linear (size only),All,514.9456179317858,0.24127800220345208
+B_grouped_kfold_by_building,7,Simple linear (size only),Cheras+Kajang,562.0917157153784,0.23333333333333334
+B_grouped_kfold_by_building,7,Multiple linear (log rent),All,304.1083199047232,0.5141388174807198
+B_grouped_kfold_by_building,7,Multiple linear (log rent),Cheras+Kajang,292.94951210423176,0.51875
+B_grouped_kfold_by_building,7,Random forest (bagging),All,336.9115373890746,0.4755784061696658
+B_grouped_kfold_by_building,7,Random forest (bagging),Cheras+Kajang,347.131814589998,0.4479166666666667
+B_grouped_kfold_by_building,7,"Extra trees (bagging, more random)",All,353.52677408335865,0.44105765699596033
+B_grouped_kfold_by_building,7,"Extra trees (bagging, more random)",Cheras+Kajang,362.4015398910652,0.4166666666666667
+B_grouped_kfold_by_building,7,LightGBM (boosting),All,306.882618005658,0.5244215938303342
+B_grouped_kfold_by_building,7,LightGBM (boosting),Cheras+Kajang,296.4727797425011,0.5541666666666667
+B_grouped_kfold_by_building,7,XGBoost (boosting + row/column sampling),All,305.9931007186324,0.5376423062798384
+B_grouped_kfold_by_building,7,XGBoost (boosting + row/column sampling),Cheras+Kajang,296.1382469177246,0.55
+B_grouped_kfold_by_building,7,Neural network,All,340.1615481246256,0.48108703635695926
+B_grouped_kfold_by_building,7,Neural network,Cheras+Kajang,314.24466420122855,0.5104166666666666
+B_grouped_kfold_by_building,8,Rule: area x furnishing median,All,435.5169129082426,0.41485225505443235
+B_grouped_kfold_by_building,8,Rule: area x furnishing median,Cheras+Kajang,396.1893333333333,0.4
+B_grouped_kfold_by_building,8,Rule: building RM/sqft x size,All,383.0310170854307,0.41329704510108867
+B_grouped_kfold_by_building,8,Rule: building RM/sqft x size,Cheras+Kajang,333.6259609570212,0.488
+B_grouped_kfold_by_building,8,Simple linear (size only),All,479.9527486035126,0.2581648522550544
+B_grouped_kfold_by_building,8,Simple linear (size only),Cheras+Kajang,490.90739643431596,0.22666666666666666
+B_grouped_kfold_by_building,8,Multiple linear (log rent),All,308.46286392610455,0.4891135303265941
+B_grouped_kfold_by_building,8,Multiple linear (log rent),Cheras+Kajang,290.2338127453939,0.536
+B_grouped_kfold_by_building,8,Random forest (bagging),All,336.2212959555163,0.4758942457231726
+B_grouped_kfold_by_building,8,Random forest (bagging),Cheras+Kajang,310.7757750778284,0.47733333333333333
+B_grouped_kfold_by_building,8,"Extra trees (bagging, more random)",All,348.4632220862582,0.4498444790046656
+B_grouped_kfold_by_building,8,"Extra trees (bagging, more random)",Cheras+Kajang,330.1205877794682,0.42133333333333334
+B_grouped_kfold_by_building,8,LightGBM (boosting),All,295.42983290960865,0.5396578538102644
+B_grouped_kfold_by_building,8,LightGBM (boosting),Cheras+Kajang,274.8264801103292,0.5866666666666667
+B_grouped_kfold_by_building,8,XGBoost (boosting + row/column sampling),All,293.8883483791796,0.536158631415241
+B_grouped_kfold_by_building,8,XGBoost (boosting + row/column sampling),Cheras+Kajang,279.3456091308594,0.5706666666666667
+B_grouped_kfold_by_building,8,Neural network,All,321.3318052987147,0.4941679626749611
+B_grouped_kfold_by_building,8,Neural network,Cheras+Kajang,299.26792280705314,0.5493333333333333
+B_grouped_kfold_by_building,9,Rule: area x furnishing median,All,432.4944830404577,0.39640375970576214
+B_grouped_kfold_by_building,9,Rule: area x furnishing median,Cheras+Kajang,305.10869565217394,0.43478260869565216
+B_grouped_kfold_by_building,9,Rule: building RM/sqft x size,All,377.1328302901969,0.42255823457294645
+B_grouped_kfold_by_building,9,Rule: building RM/sqft x size,Cheras+Kajang,282.17990054872905,0.4830917874396135
+B_grouped_kfold_by_building,9,Simple linear (size only),All,498.5601720377161,0.2521454842664487
+B_grouped_kfold_by_building,9,Simple linear (size only),Cheras+Kajang,444.0465945378955,0.2463768115942029
+B_grouped_kfold_by_building,9,Multiple linear (log rent),All,288.9917726926647,0.5406620351450756
+B_grouped_kfold_by_building,9,Multiple linear (log rent),Cheras+Kajang,212.20105997798873,0.6111111111111112
+B_grouped_kfold_by_building,9,Random forest (bagging),All,328.84678528578775,0.4785451573355129
+B_grouped_kfold_by_building,9,Random forest (bagging),Cheras+Kajang,308.59876311154346,0.5024154589371981
+B_grouped_kfold_by_building,9,"Extra trees (bagging, more random)",All,344.3066454047786,0.443400081732734
+B_grouped_kfold_by_building,9,"Extra trees (bagging, more random)",Cheras+Kajang,305.29244246073966,0.48792270531400966
+B_grouped_kfold_by_building,9,LightGBM (boosting),All,292.2721792766153,0.536575398447078
+B_grouped_kfold_by_building,9,LightGBM (boosting),Cheras+Kajang,228.62560172572884,0.5579710144927537
+B_grouped_kfold_by_building,9,XGBoost (boosting + row/column sampling),All,287.36860106124846,0.5451573355128729
+B_grouped_kfold_by_building,9,XGBoost (boosting + row/column sampling),Cheras+Kajang,228.85179514124775,0.5893719806763285
+B_grouped_kfold_by_building,9,Neural network,All,313.74617216056737,0.48590110339190845
+B_grouped_kfold_by_building,9,Neural network,Cheras+Kajang,230.03989759262691,0.5458937198067633

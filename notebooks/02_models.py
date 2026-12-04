@@ -97,7 +97,7 @@ def fit_predict(tr, te):
     Xtr, Xte = tr[NUM + CAT], te[NUM + CAT]
     rf = make_pipeline(ColumnTransformer([("c", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1), CAT)],
                                          remainder="passthrough"),
-                       RandomForestRegressor(n_estimators=300, min_samples_leaf=3, n_jobs=-1, random_state=SEED))
+                       RandomForestRegressor(n_estimators=300, min_samples_leaf=3, max_features=0.5, n_jobs=-1, random_state=SEED))
     out["3 Random forest"] = rf.fit(Xtr, tr.rent).predict(Xte)
     cats = {c: pd.CategoricalDtype(sorted(d[c].unique())) for c in CAT}
     cast = lambda X: X.assign(**{c: X[c].astype(cats[c]) for c in CAT})

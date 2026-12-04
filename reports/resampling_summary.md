@@ -6,43 +6,43 @@ Average error in RM/month: mean across rounds ± standard deviation across round
 
 | Method | A: random k-fold | beats rule | B: whole buildings held out | beats rule |
 |---|---|---|---|---|
-| Rule: area x furnishing median | RM 352 ± 16 | 0% | RM 364 ± 47 | 30% |
-| Rule: building RM/sqft x size | RM 219 ± 12 | – | RM 345 ± 58 | – |
-| Simple linear (size only) | RM 496 ± 14 | 0% | RM 496 ± 83 | 0% |
-| Multiple linear (log rent) | RM 262 ± 16 | 0% | RM 263 ± 33 | 100% |
-| Random forest (bagging) | RM 277 ± 14 | 0% | RM 319 ± 40 | 70% |
-| Extra trees (bagging, more random) | RM 304 ± 11 | 0% | RM 333 ± 44 | 70% |
-| LightGBM (boosting) | RM 234 ± 16 | 10% | RM 260 ± 33 | 100% |
-| XGBoost (boosting + row/column sampling) | RM 233 ± 17 | 20% | RM 264 ± 27 | 100% |
-| Neural network | RM 264 ± 16 | 0% | RM 289 ± 35 | 90% |
+| Rule: area x furnishing median | RM 352 ± 17 | 0% | RM 352 ± 50 | 30% |
+| Rule: building RM/sqft x size | RM 222 ± 11 | – | RM 336 ± 56 | – |
+| Simple linear (size only) | RM 495 ± 18 | 0% | RM 498 ± 59 | 0% |
+| Multiple linear (log rent) | RM 261 ± 16 | 0% | RM 258 ± 42 | 100% |
+| Random forest (bagging) | RM 276 ± 22 | 0% | RM 310 ± 41 | 80% |
+| Extra trees (bagging, more random) | RM 303 ± 16 | 0% | RM 328 ± 40 | 60% |
+| LightGBM (boosting) | RM 234 ± 16 | 30% | RM 249 ± 42 | 100% |
+| XGBoost (boosting + row/column sampling) | RM 232 ± 16 | 30% | RM 249 ± 41 | 100% |
+| Neural network | RM 261 ± 19 | 0% | RM 273 ± 50 | 100% |
 
 ## All
 
 | Method | A: random k-fold | beats rule | B: whole buildings held out | beats rule |
 |---|---|---|---|---|
-| Rule: area x furnishing median | RM 401 ± 9 | 0% | RM 439 ± 24 | 0% |
-| Rule: building RM/sqft x size | RM 253 ± 5 | – | RM 389 ± 16 | – |
-| Simple linear (size only) | RM 500 ± 6 | 0% | RM 500 ± 20 | 0% |
-| Multiple linear (log rent) | RM 289 ± 8 | 0% | RM 306 ± 14 | 100% |
-| Random forest (bagging) | RM 293 ± 5 | 0% | RM 335 ± 12 | 100% |
-| Extra trees (bagging, more random) | RM 322 ± 6 | 0% | RM 349 ± 13 | 100% |
-| LightGBM (boosting) | RM 251 ± 8 | 70% | RM 294 ± 10 | 100% |
-| XGBoost (boosting + row/column sampling) | RM 241 ± 7 | 100% | RM 295 ± 11 | 100% |
-| Neural network | RM 289 ± 10 | 0% | RM 329 ± 16 | 100% |
+| Rule: area x furnishing median | RM 400 ± 10 | 0% | RM 433 ± 15 | 0% |
+| Rule: building RM/sqft x size | RM 252 ± 9 | – | RM 386 ± 9 | – |
+| Simple linear (size only) | RM 499 ± 7 | 0% | RM 500 ± 16 | 0% |
+| Multiple linear (log rent) | RM 288 ± 8 | 0% | RM 304 ± 12 | 100% |
+| Random forest (bagging) | RM 292 ± 8 | 0% | RM 334 ± 15 | 100% |
+| Extra trees (bagging, more random) | RM 322 ± 8 | 0% | RM 348 ± 15 | 100% |
+| LightGBM (boosting) | RM 250 ± 7 | 70% | RM 295 ± 12 | 100% |
+| XGBoost (boosting + row/column sampling) | RM 240 ± 7 | 100% | RM 294 ± 11 | 100% |
+| Neural network | RM 284 ± 8 | 0% | RM 335 ± 18 | 90% |
 
 ## Bootstrap: is the gain over the simple rule real? (whole buildings held out, Cheras+Kajang)
 
-Per-listing errors pooled over the 10 rounds; resampled with replacement 2,000 times.
+Per-listing errors pooled over the 10 rounds; whole buildings resampled with replacement 2,000 times.
 
 | Method | Error saved vs rule, RM/month | 95% interval |
 |---|---|---|
-| Rule: area x furnishing median | -16 | -25 to -7 |
-| Simple linear (size only) | -148 | -158 to -138 |
-| Multiple linear (log rent) | +83 | +77 to +90 |
-| Random forest (bagging) | +28 | +19 to +37 |
-| Extra trees (bagging, more random) | +15 | +5 to +24 |
-| LightGBM (boosting) | +86 | +79 to +94 |
-| XGBoost (boosting + row/column sampling) | +82 | +75 to +90 |
-| Neural network | +57 | +48 to +66 |
+| Rule: area x furnishing median | -15 | -42 to +11 |
+| Simple linear (size only) | -150 | -195 to -108 |
+| Multiple linear (log rent) | +83 | +61 to +104 |
+| Random forest (bagging) | +30 | -0 to +61 |
+| Extra trees (bagging, more random) | +12 | -23 to +47 |
+| LightGBM (boosting) | +91 | +68 to +114 |
+| XGBoost (boosting + row/column sampling) | +91 | +68 to +113 |
+| Neural network | +65 | +40 to +91 |
 
-Runtime 144s.
+Runtime 860s.

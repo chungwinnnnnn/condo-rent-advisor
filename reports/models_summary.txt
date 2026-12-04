@@ -6,25 +6,25 @@ STEPS 1-5  Model comparison, average error (MAE, RM/month)
 split                             A_building_seen                B_new_building              
 scope                             All KL+Selangor Cheras+Kajang All KL+Selangor Cheras+Kajang
 model                                                                                        
-0a Rule: area x furnishing median           415.0         373.0           443.0         357.0
-0b Rule: building RM/sqft x size            258.0         222.0           374.0         297.0
-1 Simple linear (size only)                 500.0         500.0           490.0         465.0
-2 Multiple linear (log rent)                300.0         280.0           305.0         267.0
-3 Random forest                             286.0         281.0           342.0         323.0
-4 Gradient boosting                         258.0         246.0           304.0         262.0
-5 Neural network                            285.0         271.0           320.0         273.0
+0a Rule: area x furnishing median           390.0         361.0           422.0         300.0
+0b Rule: building RM/sqft x size            243.0         241.0           379.0         293.0
+1 Simple linear (size only)                 487.0         494.0           475.0         498.0
+2 Multiple linear (log rent)                272.0         271.0           281.0         210.0
+3 Random forest                             269.0         266.0           311.0         294.0
+4 Gradient boosting                         240.0         244.0           274.0         218.0
+5 Neural network                            268.0         275.0           320.0         230.0
 
 LOGISTIC REGRESSION  P(competing listing is fully furnished)
-  AUC logistic 0.76 vs simple rule (area share) 0.68
+  AUC logistic 0.77 vs simple rule (area share) 0.69
 
 FURNISHING PREMIUM within the same building (log-rent fixed effects)
-  all            partial_basic   +6.3% (95% CI 5.2% to 7.4%), n=10931
-  all            partial_aircon  +8.7% (95% CI 7.6% to 9.9%), n=10931
-  all            full            +24.7% (95% CI 23.4% to 26.0%), n=10931
-    full premium, small <=800 sqft: +23.0%
-    full premium, large >800 sqft: +24.3%
-  cheras_kajang  partial_basic   +7.2% (95% CI 4.5% to 10.0%), n=1829
-  cheras_kajang  partial_aircon  +8.0% (95% CI 5.2% to 10.9%), n=1829
-  cheras_kajang  full            +25.0% (95% CI 21.7% to 28.3%), n=1829
+  all            partial_basic   +6.5% (95% CI 5.4% to 7.5%), n=10975
+  all            partial_aircon  +9.0% (95% CI 7.8% to 10.2%), n=10975
+  all            full            +24.9% (95% CI 23.6% to 26.2%), n=10975
+    full premium, small <=800 sqft: +23.7%
+    full premium, large >800 sqft: +24.4%
+  cheras_kajang  partial_basic   +7.3% (95% CI 4.6% to 10.1%), n=1834
+  cheras_kajang  partial_aircon  +8.1% (95% CI 5.3% to 11.0%), n=1834
+  cheras_kajang  full            +25.2% (95% CI 21.9% to 28.5%), n=1834
 
-CALIBRATED RANGE  log-residual 10th/90th pct -0.270/0.290; covers 80% (target 80%)
+CALIBRATED RANGE  log-residual 10th/90th pct -0.276/0.293; covers 80% (target 80%)

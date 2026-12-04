@@ -1,28 +1,28 @@
 OWNER: best listing per unit over 24 months (RM, 2026 rents)
                  unit case            best  rent_empty  rent_full  payback_full_m  payback_partial_m  gain_vs_full
-Unit 1, Cheras 3-room  low           Empty        1292       1615              62                 78          5905
-Unit 1, Cheras 3-room base Fully furnished        1348       1684              45                 56             0
-Unit 1, Cheras 3-room high Fully furnished        1389       1737              29                 41             0
-Unit 2, Cheras 2-room  low           Empty        1221       1526              66                 82          6314
-Unit 2, Cheras 2-room base Fully furnished        1273       1592              47                 59             0
-Unit 2, Cheras 2-room high Fully furnished        1313       1641              30                 43             0
-Unit 3, Kajang 3-room  low           Empty        1068       1335              75                 94          7191
-Unit 3, Kajang 3-room base Fully furnished        1114       1393              54                 67             0
-Unit 3, Kajang 3-room high Fully furnished        1149       1436              35                 49             0
+Unit 1, Cheras 3-room  low           Empty        1292       1618              61                 76          5846
+Unit 1, Cheras 3-room base Fully furnished        1348       1687              44                 55             0
+Unit 1, Cheras 3-room high Fully furnished        1390       1740              29                 40             0
+Unit 2, Cheras 2-room  low           Empty        1221       1529              65                 81          6259
+Unit 2, Cheras 2-room base Fully furnished        1274       1594              47                 58             0
+Unit 2, Cheras 2-room high Fully furnished        1313       1644              30                 42             0
+Unit 3, Kajang 3-room  low           Empty        1070       1339              74                 92          7136
+Unit 3, Kajang 3-room base Fully furnished        1116       1397              53                 66             0
+Unit 3, Kajang 3-room high Fully furnished        1150       1440              35                 48             0
 
 HEADLINE KPI: break-even furniture budget (full furnishing beats leaving it empty only if it costs less)
-  Unit 1, Cheras 3-room    low RM 11,143 | base RM 19,370 | high RM 28,651   (quoted full package RM 10,000-20,000)
-  Unit 2, Cheras 2-room    low RM 10,528 | base RM 18,302 | high RM 27,072   (quoted full package RM 10,000-20,000)
-  Unit 3, Kajang 3-room    low RM 9,214 | base RM 16,017 | high RM 23,692   (quoted full package RM 10,000-20,000)
-  Portfolio, base case: best option vs leaving all 3 empty = RM 3,476 over 24 months; low case RM 0
+  Unit 1, Cheras 3-room    low RM 11,230 | base RM 19,522 | high RM 28,845   (quoted full package RM 10,000-20,000)
+  Unit 2, Cheras 2-room    low RM 10,612 | base RM 18,447 | high RM 27,256   (quoted full package RM 10,000-20,000)
+  Unit 3, Kajang 3-room    low RM 9,296 | base RM 16,160 | high RM 23,877   (quoted full package RM 10,000-20,000)
+  Portfolio, base case: best option vs leaving all 3 empty = RM 3,652 over 24 months; low case RM 0
 
 PRICING ERROR in owner's units (Cheras+Kajang test listings)
-  building has listings : rule RM 222/month, multiple linear RM 280, boosting RM 246 -> rule error over a 24-month tenancy RM 5,328; the simple rule is better here
-  new building          : rule RM 297/month, multiple linear RM 267, boosting RM 262 -> rule error over a 24-month tenancy RM 7,128; best model saves RM 840
+  building has listings : rule RM 241/month, multiple linear RM 271, boosting RM 244 -> rule error over a 24-month tenancy RM 5,784; the simple rule is better here
+  new building          : rule RM 293/month, multiple linear RM 210, boosting RM 218 -> rule error over a 24-month tenancy RM 7,032; best model saves RM 1,992
 
 BUSINESS CASE (assumptions labelled; low / high)
-  low: 1,090 checks/yr x RM 30 = revenue RM 32,702/yr; value to customer per check ~RM 1,969 -> 66x the price
-  high: 6,540 checks/yr x RM 60 = revenue RM 392,429/yr; value to customer per check ~RM 1,969 -> 33x the price
+  low: 1,090 checks/yr x RM 30 = revenue RM 32,702/yr; value to customer per check ~RM 1,883 -> 63x the price
+  high: 6,540 checks/yr x RM 60 = revenue RM 392,429/yr; value to customer per check ~RM 1,883 -> 31x the price
   Note: checks on buildings that already have listings save little (rule ~ model), so the product must sell the furnishing answer and new-building pricing, not rent alone.
 
 P&L (RM; assumptions labelled)
