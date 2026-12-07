@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rent & Furnish Check: pitch</title>
+<title>SewaTepat: pitch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  investor pitch for a big room: one claim per slide, numbers huge, proof under them
-   IDEA   a Klang Valley condo district by day: the decision lives in those lit windows
-   PICTURE a still skyline of condo towers along the bottom of every slide; charts and the tool demo move, nothing else does
+   IDEA   a Klang Valley condo district by day: every lit window is a vacancy an agency has to price
+   PICTURE a still skyline of condo towers along the bottom of every slide; bars and the tool demo move, nothing else does
    COLOUR light grey-white ground, near-black ink; green = pays, amber = partly/Kajang, red = doesn't pay, blue = data
    TYPE   Figtree 800 claims and numbers, Figtree 600 proof; LAYOUT fixed 1920×1080 stage scaled to the screen */
 :root{--bg:#f6f7f9;--ink:#141a24;--ink2:#5a6476;--line:#dde2ea;--card:#ffffff;--blue:#2563eb;--amber:#c27c00;--green:#0a9a5c;--red:#d63a3a}
@@ -69,116 +69,79 @@ ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:v
 <div class="top" id="top"></div>
 
 <section class="s" data-sec="Problem">
- <div class="kick">DMD Final Project 3 · Rent &amp; Furnish Check</div>
- <h1>Before you spend RM 15,000 on furniture, spend RM 50 on a check.</h1>
- <p class="sub">What rent to ask for a condo in Cheras or Kajang, and whether furnishing it pays.</p>
+ <div class="kick">DMD Final Project 3 · SewaTepat, "the right rent"</div>
+ <h1>The owner wants RM 2,000. The building says RM 1,700.</h1>
+ <p class="sub">Every vacancy, an agency must tell the owner what rent to ask and whether to furnish. SewaTepat gives the agency a neutral one-page answer.</p>
  <p class="sub" style="margin-top:60px;color:var(--ink)">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
 </section>
 
 <section class="s" data-sec="Problem">
- <div class="kick">The belief</div>
- <h2>Agents say furnishing adds RM 800 a month. In the same building, it adds a third of that.</h2>
- <div class="grid" style="grid-template-columns:1fr 1fr">
-  <div class="card fade d1"><div class="t" style="margin:0 0 10px">All listings, furnished vs empty</div><div class="n xl" style="color:var(--ink2)"><span class="cnt" data-to="800" data-pre="RM "></span></div></div>
-  <div class="card fade d3"><div class="t" style="margin:0 0 10px">Same building, same size and rooms</div><div class="n xl" style="color:var(--green)"><span class="cnt" data-to="300" data-pre="≈ RM "></span></div></div>
+ <div class="kick">Who feels it: the agency's rental desk</div>
+ <h2>Owners over-ask, and every empty week costs real money.</h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card fade d1"><div class="n">__OVER__%</div><div class="t">of Cheras + Kajang listings ask <b>RM 200+ more</b> than similar units in the same building</div></div>
+  <div class="card fade d2"><div class="n">RM __WEEK__</div><div class="t">rent lost for <b>one empty week</b>, 900 sq ft Cheras unit</div></div>
+  <div class="card fade d3"><div class="n">__WKS__ weeks</div><div class="t">empty that <b>cancel 24 months</b> of a RM 200 over-ask</div></div>
  </div>
+ <p class="sub fade d4" style="margin-top:34px">The agent who says "lower your price" looks like they work for the tenant. Neutral numbers fix that.</p>
 </section>
 
 <section class="s" data-sec="Problem">
- <div class="kick">One owner, one decision</div>
- <h2>For each of 3 units: list it empty, partly or fully furnished, and at what rent?</h2>
- <div class="grid" style="grid-template-columns:repeat(3,1fr)">
-  <div class="card fade d1"><div class="n"><span class="cnt" data-to="4800" data-pre="RM "></span></div><div class="t">lost over 2 years by asking <b>RM 200 too little</b></div></div>
-  <div class="card fade d2"><div class="n">RM 1.1–1.4k</div><div class="t">lost for <b>each extra empty month</b></div></div>
-  <div class="card fade d3"><div class="n">RM 10–20k</div><div class="t">for <b>furniture</b> that may never pay back</div></div>
+ <div class="kick">The second question: furnish or not?</div>
+ <h2>Across all listings furnished units ask 80% more. In the same building, it is about 26%.</h2>
+ <div class="bars" data-max="85">
+  <div class="br" style="grid-template-columns:520px minmax(0,1fr) 170px"><div>Furnished vs empty, all listings</div><div class="tr"><i style="background:var(--ink2)" data-w="80"></i></div><div class="v">+80%</div></div>
+  <div class="br" style="grid-template-columns:520px minmax(0,1fr) 170px"><div><b>Same building, Cheras + Kajang</b></div><div class="tr"><i style="background:var(--green)" data-w="25.8"></i></div><div class="v">+26%</div></div>
  </div>
- <p class="sub fade d4" style="margin-top:34px">Units assumed: Cheras 900 sq ft · Cheras 750 sq ft · Kajang 1,000 sq ft</p>
+ <p class="sub fade d3" style="margin-top:30px">Likely range +21% to +31% (1,000 resamples of whole buildings). Most of the raw gap is <b style="color:var(--ink)">which buildings</b> are furnished, not the furniture.</p>
 </section>
 
 <section class="s" data-sec="Data">
  <div class="kick">The data</div>
- <h2>13,626 clean listings, matching the brief's numbers exactly.</h2>
+ <h2>13,592 clean listings that reproduce the brief's medians.</h2>
  <div class="grid" style="grid-template-columns:1.45fr 1fr;align-items:center">
   <div class="bars" data-max="19991">
    <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>Raw listings</div><div class="tr"><i style="background:var(--ink2)" data-w="19991"></i></div><div class="v">19,991</div></div>
-   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>After cleaning</div><div class="tr"><i style="background:var(--blue)" data-w="13626"></i></div><div class="v">13,626</div></div>
-   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>Cheras + Kajang</div><div class="tr"><i style="background:var(--green)" data-w="2150"></i></div><div class="v">2,150</div></div>
-   <p class="sub" style="font-size:28px;margin-top:6px">Removed 5,225 re-posts of the same unit, so tests stay honest.</p>
+   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>After cleaning</div><div class="tr"><i style="background:var(--blue)" data-w="13592"></i></div><div class="v">13,592</div></div>
+   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>Cheras + Kajang</div><div class="tr"><i style="background:var(--green)" data-w="2156"></i></div><div class="v">2,156</div></div>
+   <p class="sub" style="font-size:28px;margin-top:6px">Re-posts removed before any test. 2,742 buildings; 398 in Cheras + Kajang.</p>
   </div>
   <div class="grid" style="gap:28px">
-   <div class="card fade d2"><div class="n" style="font-size:80px">RM 1,800 / 1,000</div><div class="t">furnished / empty medians: <b>our first check</b></div></div>
-   <div class="card fade d3"><div class="n" style="font-size:80px"><span class="cnt" data-to="6.2" data-dec="1" data-pre="+" data-suf="%"></span></div><div class="t">DOSM rent index 2023→2026: <b>our second source</b></div></div>
+   <div class="card fade d2"><div class="n" style="font-size:80px">RM 1,800 / 1,000</div><div class="t">furnished / empty medians: <b>match the brief</b></div></div>
+   <div class="card fade d3"><div class="n" style="font-size:80px">+6.2%</div><div class="t">DOSM rent index, Mar 2023 → Oct 2026</div></div>
   </div>
  </div>
 </section>
 
 <section class="s" data-sec="Analysis">
- <div class="kick">Straight line → boosting · each tested over 10 rounds · building hidden from the model</div>
- <h2>For an unlisted building, linear and boosting models beat the owner's rule every round.</h2>
- <div class="bars" data-max="520">
-  <div class="br"><div>Owner's rule: building RM/sq ft</div><div class="tr"><i style="background:var(--red)" data-w="345"></i></div><div class="v">RM 345</div></div>
-  <div class="br"><div>Simple linear (size only)</div><div class="tr"><i style="background:var(--ink2)" data-w="496"></i></div><div class="v">RM 496</div></div>
-  <div class="br"><div>Random forest</div><div class="tr"><i style="background:var(--amber)" data-w="319"></i></div><div class="v">RM 319</div></div>
-  <div class="br"><div>Neural network</div><div class="tr"><i style="background:var(--amber)" data-w="289"></i></div><div class="v">RM 289</div></div>
-  <div class="br"><div>XGBoost</div><div class="tr"><i style="background:var(--blue)" data-w="264"></i></div><div class="v">RM 264</div></div>
-  <div class="br"><div><b>Multiple linear · our choice</b></div><div class="tr"><i style="background:var(--green)" data-w="263"></i></div><div class="v">RM 263</div></div>
+ <div class="kick">Sealed test · 549 buildings the model never saw · opened once</div>
+ <h2>On a new building, the model misses by RM 223 a month. The usual rule misses by RM 283.</h2>
+ <div class="bars" data-max="380">
+  <div class="br"><div>Area median, same furnishing</div><div class="tr"><i style="background:var(--red)" data-w="350"></i></div><div class="v">RM 350</div></div>
+  <div class="br"><div>Building RM/sq ft × size</div><div class="tr"><i style="background:var(--amber)" data-w="283"></i></div><div class="v">RM 283</div></div>
+  <div class="br"><div>XGBoost</div><div class="tr"><i style="background:var(--blue)" data-w="227"></i></div><div class="v">RM 227</div></div>
+  <div class="br"><div><b>LightGBM · our choice</b></div><div class="tr"><i style="background:var(--green)" data-w="223"></i></div><div class="v">RM 223</div></div>
  </div>
- <p class="sub fade d5" style="margin-top:26px">Average error per month, Cheras + Kajang. If the building already has listings, the owner's rule wins: RM 219.</p>
+ <p class="sub fade d5" style="margin-top:26px">Average error per month, Cheras + Kajang. Where the building has listings, we blend its own rents (75%) with the model (25%): <b style="color:var(--ink)">RM __SEEN__</b> vs RM __SEENRULE__ for the rule.</p>
 </section>
 
 <section class="s" data-sec="Analysis">
- <div class="kick">Overfitting check · sealed test</div>
- <h2>The simplest model overfits least, so we use it.</h2>
- <div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:center">
-  <div>
-   <div class="bars pair" data-max="420">
-    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 170px"><div>Building rule</div><div><div class="tr"><i style="background:var(--ink2)" data-w="177"></i></div><div class="tr"><i style="background:var(--red)" data-w="399"></i></div></div><div class="v">+126%</div></div>
-    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 170px"><div>XGBoost</div><div><div class="tr"><i style="background:var(--ink2)" data-w="164"></i></div><div class="tr"><i style="background:var(--red)" data-w="299"></i></div></div><div class="v">+82%</div></div>
-    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 170px"><div>Random forest</div><div><div class="tr"><i style="background:var(--ink2)" data-w="205"></i></div><div class="tr"><i style="background:var(--red)" data-w="338"></i></div></div><div class="v">+65%</div></div>
-    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 170px"><div><b>Multiple linear</b></div><div><div class="tr"><i style="background:var(--ink2)" data-w="277"></i></div><div class="tr"><i style="background:var(--green)" data-w="308"></i></div></div><div class="v">+11%</div></div>
-   </div>
-   <div class="legend"><span style="--c:var(--ink2)">Data it learned from</span><span style="--c:var(--red)">Hidden buildings</span></div>
-  </div>
-  <div class="card fade d3"><div class="t" style="margin:0 0 12px">Sealed 20% of buildings, opened once</div><div class="n">RM 267</div><div class="t">multiple linear vs <b>RM 263</b> XGBoost: a tie, so the simpler model wins</div></div>
+ <div class="kick">A range, not just a number</div>
+ <h2>We promise 8 in 10 rents inside the range. The held-out test delivered.</h2>
+ <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+  <div class="card fade d1"><div class="t" style="margin:0 0 10px">New building, Cheras + Kajang</div><div class="n xl" style="color:var(--green)">__COVN__%</div><div class="t">inside the range; typical width RM __WIDN__</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 10px">Building with listings, Cheras + Kajang</div><div class="n xl" style="color:var(--green)">__COVK__%</div><div class="t">inside the range; typical width RM __WIDK__</div></div>
  </div>
-</section>
-
-<section class="s" data-sec="Analysis">
- <div class="kick">What furniture really adds</div>
- <h2>About 70% of the RM 800 gap is the building, not the furniture.</h2>
- <div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:center">
-  <div class="bars" data-max="85">
-   <div class="br" style="grid-template-columns:420px minmax(0,1fr) 150px"><div>Full, all listings</div><div class="tr"><i style="background:var(--ink2)" data-w="80"></i></div><div class="v">+80%</div></div>
-   <div class="br" style="grid-template-columns:420px minmax(0,1fr) 150px"><div><b>Full, same building</b></div><div class="tr"><i style="background:var(--green)" data-w="25"></i></div><div class="v">+25%</div></div>
-   <div class="br" style="grid-template-columns:420px minmax(0,1fr) 150px"><div>Partly + aircon</div><div class="tr"><i style="background:var(--amber)" data-w="8"></i></div><div class="v">+8%</div></div>
-   <div class="br" style="grid-template-columns:420px minmax(0,1fr) 150px"><div>Adding a washer</div><div class="tr"><i style="background:var(--blue)" data-w="0.6"></i></div><div class="v">≈ 0</div></div>
-  </div>
-  <div class="card fade d3"><div class="n"><span class="cnt" data-to="1284"></span></div><div class="t">buildings with both furnished and empty units, compared <b>like for like</b></div></div>
- </div>
+ <p class="sub fade d3" style="margin-top:30px">Range set on learning data only, then checked once on listings held back. Target: 75–85%.</p>
 </section>
 
 <section class="s" data-sec="Decision">
- <div class="kick">A probability, then a cutoff</div>
- <h2>Furnish only if the chance it pays beats the cost of being wrong.</h2>
- <div class="grid" style="grid-template-columns:1.7fr 1fr;align-items:center">
-  <div class="fig"><svg id="curve" role="img" aria-label="Chance full furnishing pays by furniture budget, Cheras and Kajang"></svg></div>
-  <div class="grid" style="gap:20px">
-   <div class="card fade d2"><div class="n" style="color:var(--green)"><span class="cnt" data-to="98" data-suf="%"></span></div><div class="t">Cheras unit at a <b>RM 15k</b> quote</div></div>
-   <div class="card fade d3"><div class="n" style="color:var(--amber)"><span class="cnt" data-to="70" data-suf="%"></span></div><div class="t">Kajang unit: <b>needs 38%</b>, so still yes</div></div>
-   <div class="formula fade d4" style="font-size:34px;padding:24px 30px">Furnish if chance &gt; loss if wrong ÷ (loss + gain)</div>
-  </div>
- </div>
-</section>
-
-<section class="s" data-sec="Decision">
- <div class="kick">The three units · RM 15,000 quote · base case</div>
- <h2>Furnish all three, but Kajang only just.</h2>
+ <div class="kick">The owner's three units · RM 15,000 furniture quote · 2026 rents</div>
+ <h2>List the Cheras units furnished. Kajang barely pays: list it empty.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
-  <div class="card fade d1"><div class="t" style="margin:0 0 12px">Cheras · 900 sq ft · 3 rooms</div><div class="n"><span class="cnt" data-to="1684" data-pre="RM "></span></div><div class="t">furnish if under <b>RM 19.4k</b><br>chance it pays <b style="color:var(--green)">98%</b></div></div>
-  <div class="card fade d2"><div class="t" style="margin:0 0 12px">Cheras · 750 sq ft · 2 rooms</div><div class="n"><span class="cnt" data-to="1592" data-pre="RM "></span></div><div class="t">furnish if under <b>RM 18.3k</b><br>chance it pays <b style="color:var(--green)">93%</b></div></div>
-  <div class="card fade d3"><div class="t" style="margin:0 0 12px">Kajang · 1,000 sq ft · 3 rooms</div><div class="n"><span class="cnt" data-to="1393" data-pre="RM "></span></div><div class="t">furnish if under <b>RM 16.0k</b><br>chance it pays <b style="color:var(--amber)">70%</b></div></div>
+__UNITS__
  </div>
- <p class="sub fade d4" style="margin-top:34px">If furniture lasts 3 years, not 5, the limit falls to RM 9–11k: leave all three empty.</p>
+ <p class="sub fade d4" style="margin-top:30px">Net over 24 months = extra rent − furniture used up. If furniture lasts 3 years, not 5, all three lose money.</p>
 </section>
 
 <section class="s" data-sec="Decision" id="demo">
@@ -186,52 +149,49 @@ ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:v
   <video id="vid" muted playsinline preload="auto" poster="__POSTER__" src="__VIDEO__"></video>
   <div>
    <div class="kick">The product, live</div>
-   <h2 style="font-size:56px;margin-bottom:28px">Pick the area. Move the quote. Get the answer.</h2>
+   <h2 style="font-size:56px;margin-bottom:28px">Type the building. Read the brief. Print it.</h2>
    <ol class="steps" id="steps">
-    <li data-t="0"><b>1</b>Tap Kajang on the map</li>
-    <li data-t="4.4"><b>2</b>Confirm the area</li>
-    <li data-t="7.0"><b>3</b>Quote RM 21k: leave it empty</li>
-    <li data-t="10.8"><b>4</b>Quote RM 12k: furnish, 97%</li>
-    <li data-t="13.9"><b>5</b>Charts update live</li>
+__STEPS__
    </ol>
   </div>
  </div>
 </section>
 
 <section class="s" data-sec="Money">
- <div class="kick">The money</div>
- <h2>RM 50 a check against RM 2,000 of avoided pricing error.</h2>
+ <div class="kick">The money · agencies pay per vacancy</div>
+ <h2>RM 79 a brief. One empty week saved is worth 3–4 briefs.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
-  <div class="card fade d1"><div class="n"><span class="cnt" data-to="7200" data-pre="RM "></span></div><div class="t">per unit at stake for the owner, 2 years, cautious case</div></div>
-  <div class="card fade d2"><div class="n">33–66×</div><div class="t">value to a property manager vs a <b>RM 30–60</b> check</div></div>
-  <div class="card fade d3"><div class="n">RM 33–392k</div><div class="t">revenue a year if <b>2–8%</b> of listings are checked</div></div>
+  <div class="card fade d1"><div class="n">RM 79</div><div class="t">per vacancy brief; <b>RM 49</b> if the agency reports the agreed rent and days empty</div></div>
+  <div class="card fade d2"><div class="n">RM __REVLO__k</div><div class="t">revenue a year, <b>low case</b>: 2% of vacancies briefed</div></div>
+  <div class="card fade d3"><div class="n">RM __REVHI__k</div><div class="t">revenue a year, <b>high case</b>: 20% of vacancies briefed</div></div>
  </div>
- <div class="bars" data-max="240" style="margin-top:40px">
-  <div class="br" style="grid-template-columns:420px minmax(0,1fr) 200px"><div>Year-1 profit, low case</div><div class="tr"><i style="background:var(--red)" data-w="57"></i></div><div class="v">−RM 57k</div></div>
-  <div class="br" style="grid-template-columns:420px minmax(0,1fr) 200px"><div>Year-1 profit, high case</div><div class="tr"><i style="background:var(--green)" data-w="212"></i></div><div class="v">+RM 212k</div></div>
+ <div class="bars" data-max="520" style="margin-top:40px">
+  <div class="br" style="grid-template-columns:460px minmax(0,1fr) 220px"><div>Yearly profit, low case</div><div class="tr"><i style="background:var(--red)" data-w="__PLO__"></i></div><div class="v">−RM __PLO__k</div></div>
+  <div class="br" style="grid-template-columns:460px minmax(0,1fr) 220px"><div>Yearly profit, high case (full run)</div><div class="tr"><i style="background:var(--green)" data-w="__PHI__"></i></div><div class="v">+RM __PHI__k</div></div>
  </div>
+ <p class="sub fade d4" style="margin-top:24px">Vacancies: 13,592 listings × 4–6 turns a year (mudah alone, so a floor). Shares briefed are targets the pilot tests.</p>
 </section>
 
 <section class="s" data-sec="Trust">
  <div class="kick">Why trust our numbers</div>
- <h2>We caught 22 real mistakes, and planted 7 more to test our checks.</h2>
+ <h2>We logged 32 mistakes and fixed each one before it reached you.</h2>
  <ul class="big">
   <li class="fade d1"><b>The size parser removed every row.</b> The cleaning log printed zero.</li>
-  <li class="fade d2"><b>The "empty" rent was really the furnished rent:</b> RM 1,792 vs an actual RM 1,204.</li>
-  <li class="fade d3"><b>One test split understated the model's value by half.</b> Ten rounds fixed it.</li>
-  <li class="fade d4"><b>Planted mistakes:</b> 5 of 7 caught; rent typos 47 of 50 after a new building check.</li>
+  <li class="fade d2"><b>56 buildings had two spellings,</b> so "unseen" test buildings were partly seen. Merged; all tests rerun.</li>
+  <li class="fade d3"><b>77 listings had a number for an area.</b> Each listing now takes its building's area.</li>
+  <li class="fade d4"><b>The tool's building rule mixed furnished and empty rents.</b> Now it compares like with like.</li>
  </ul>
 </section>
 
 <section class="s" data-sec="Ask">
  <div class="kick">Risks and the ask</div>
- <h2>RM 60,000 now. The next RM 60,000 only after 5 paying agencies.</h2>
+ <h2>RM 60,000 now. The next RM 190,000 only if agencies pay and come back.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr">
-  <div class="card fade d1"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the data cannot show</b></div><div class="t">Agreed rents (low case: −7%) · how fast units let · condition, floor, view · 2023 levels</div></div>
-  <div class="card fade d2"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the pilot captures</b></div><div class="t">Agreed rents and empty days from partner agencies: data no portal publishes</div></div>
+  <div class="card fade d1"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the data cannot show</b></div><div class="t">Agreed rents · how fast units let · condition, floor, view · 2023 levels · a portal could copy the sums</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the pilot measures</b></div><div class="t">10+ paying agencies · 60%+ back within 3 months · agreed rents and days empty: data no portal has</div></div>
  </div>
- <p class="sub fade d3" style="margin:34px 0">High case: your RM 120k back in about 7 months. Low case: we stop after the pilot; you risk RM 60k.</p>
- <div class="fade d4"><span class="pill">Before you spend RM 15,000 on furniture, spend RM 50 on a check.</span></div>
+ <p class="sub fade d3" style="margin:34px 0">High case: investors paid back in about month __PAYBACK__. Low case: we stop after the pilot; you risk RM 60k. Next: a free "is this rent fair?" link for renters.</p>
+ <div class="fade d4"><span class="pill">The right rent, before you list.</span></div>
 </section>
 
 <div class="nav"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>
@@ -239,7 +199,7 @@ ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:v
 </div>
 <script>{
 const stage=document.getElementById("stage"),S=[...document.querySelectorAll(".s")],secs=[...new Set(S.map(s=>s.dataset.sec))];
-const CURVE={cheras:__CHERAS__,kajang:__KAJANG__};let cur=0;
+let cur=0;
 // fit the 1920x1080 stage to the window
 function fitStage(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${k})`;stage.style.left=(innerWidth-1920*k)/2+"px";stage.style.top=(innerHeight-1080*k)/2+"px"}
 addEventListener("resize",fitStage);fitStage();
@@ -253,16 +213,7 @@ addEventListener("resize",fitStage);fitStage();
 document.getElementById("top").innerHTML=secs.map(n=>`<div class="sec"><i><b></b></i>${n}</div>`).join("");
 function bars(s,on){s.querySelectorAll(".bars").forEach(g=>{const m=+g.dataset.max;g.querySelectorAll("i[data-w]").forEach((i,k)=>{i.style.transitionDelay=on?(.2+k*.15)+"s":"0s";i.style.width=on?Math.max(.6,+i.dataset.w/m*100)+"%":"0"})})}
 function counts(s){s.querySelectorAll(".cnt").forEach(e=>{const to=+e.dataset.to,dec=+(e.dataset.dec||0);e.textContent=(e.dataset.pre||"")+(dec?to.toFixed(dec):Math.round(to).toLocaleString("en-MY"))+(e.dataset.suf||"")})}  // static values, no count-up
-function curve(){const s=document.getElementById("curve"),W=1060,H=620,l=90,r=20,t=20,b=60,xs=i=>l+i/(CURVE.cheras.length-1)*(W-l-r),ys=p=>t+(1-p)*(H-t-b);s.setAttribute("viewBox",`0 0 ${W} ${H}`);
- let g=[0,.5,1].map(v=>`<line x1="${l}" x2="${W-r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)" stroke-width="2"/><text x="${l-14}" y="${ys(v)+10}" fill="var(--ink2)" font-size="28" font-weight="700" text-anchor="end">${v*100}%</text>`).join("");
- [0,8,16,20].forEach(i=>g+=`<text x="${xs(i)}" y="${H-12}" fill="var(--ink2)" font-size="28" font-weight="700" text-anchor="${i===0?"start":i===20?"end":"middle"}">RM ${5+i*1.25}k</text>`);
- const line=(a,c)=>`<polyline class="draw" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" points="${a.map((p,i)=>xs(i)+","+ys(p)).join(" ")}"/>`;
- g+=line(CURVE.cheras,"var(--green)")+line(CURVE.kajang,"var(--amber)");
- g+=`<line x1="${xs(8)}" x2="${xs(8)}" y1="${t}" y2="${H-b}" stroke="var(--ink2)" stroke-width="2" stroke-dasharray="8 10"/>`;
- g+=`<circle class="fade d3" cx="${xs(8)}" cy="${ys(.98)}" r="14" fill="var(--green)" stroke="var(--bg)" stroke-width="5"/><circle class="fade d3" cx="${xs(8)}" cy="${ys(.69)}" r="14" fill="var(--amber)" stroke="var(--bg)" stroke-width="5"/>`;
- g+=`<text x="${xs(13)+22}" y="${ys(.42)}" fill="var(--green)" font-size="32" font-weight="800">Cheras</text><text x="${xs(5.2)}" y="${ys(.6)}" fill="var(--amber)" font-size="32" font-weight="800" text-anchor="end">Kajang</text>`;
- g+=`<text x="${xs(8)+16}" y="${H-b-16}" fill="var(--ink2)" font-size="26" font-weight="700">your quote</text>`;s.innerHTML=g}
-curve();
+
 const vid=document.getElementById("vid"),steps=[...document.querySelectorAll("#steps li")];
 vid.addEventListener("timeupdate",()=>{let k=0;steps.forEach((li,i)=>{if(vid.currentTime>=+li.dataset.t)k=i});steps.forEach((li,i)=>li.classList.toggle("on",i===k))});
 vid.addEventListener("ended",()=>{setTimeout(()=>{if(S[cur].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}},1500)});

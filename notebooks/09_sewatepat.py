@@ -83,14 +83,14 @@ say("# SewaTepat analysis", "", f"{len(d):,} listings, {d.prop_name.nunique():,}
     "## N0. The estimate in the brief", "")
 W = [0, 0.25, 0.5, 0.75, 1.0]
 oof = {w: np.full(len(d), np.nan) for w in W}
-oof_plain = np.full(len(d), np.nan)          # same blend at weight 0.5, but the building rule mixes furnishing levels
+b1_plain, g_r = np.full(len(d), np.nan), np.full(len(d), np.nan)  # plain building rule (mixes furnishing levels), LightGBM
 known_r = np.zeros(len(d), bool)
 for a, b in KFold(5, shuffle=True, random_state=SEED).split(d):
     tr, te = d.iloc[a], d.iloc[b]
     _, g, b1, known = estimate(tr, te, 0)
     for w in W:
         oof[w][b] = np.where(known, w * b1 + (1 - w) * g, g)
-    oof_plain[b] = np.where(known, 0.5 * rule_building(tr, te) + 0.5 * g, g)
+    b1_plain[b], g_r[b] = rule_building(tr, te), g
     known_r[b] = known
 y = d.rent.values
 say("Random folds (building seen). Listings whose building has 3+ other listings in the learning data "
@@ -106,14 +106,15 @@ W_BEST = min(res_w, key=res_w.get)
 say("", f"Best weight: **{W_BEST}**. In buildings with 3+ listings the brief uses {W_BEST:.0%} building rule + "
     f"{1 - W_BEST:.0%} LightGBM; otherwise LightGBM alone.")
 empty = (d.fur == "Not Furnished").values & known_r
+oof_plain = np.where(known_r, W_BEST * b1_plain + (1 - W_BEST) * g_r, g_r)
 say("", "Building rule on an empty-equivalent basis (each listing's RM/sq ft divided by its same-building furnishing "
-    "multiplier, fitted on learning data only) vs the plain building median that mixes furnishing levels, both at weight 0.5:", "",
+    f"multiplier, fitted on learning data only) vs the plain building median that mixes furnishing levels, both at weight {W_BEST}:", "",
     "| Building rule inside the blend | All | Cheras+Kajang | Empty listings, C+K |", "|---|---|---|---|")
-for lab, o in [("Plain (mixes furnished and empty)", oof_plain), ("Empty-equivalent (used)", oof[0.5])]:
+for lab, o in [("Plain (mixes furnished and empty)", oof_plain), ("Empty-equivalent (used)", oof[W_BEST])]:
     e = np.abs(y - o)
     say(f"| {lab} | {mae(e[known_r])} | {mae(e[known_r & ck_all])} | {mae(e[empty & ck_all])} |")
 bias = lambda o: np.median((o - y)[empty & ck_all])
-say("", f"Median miss on empty Cheras+Kajang listings: plain RM {bias(oof_plain):+,.0f}, empty-equivalent RM {bias(oof[0.5]):+,.0f} "
+say("", f"Median miss on empty Cheras+Kajang listings: plain RM {bias(oof_plain):+,.0f}, empty-equivalent RM {bias(oof[W_BEST]):+,.0f} "
     "(positive = estimate too high). The tool prices the empty unit first, so this is the case that matters.")
 est_r = oof[W_BEST]
 
@@ -378,7 +379,7 @@ params = {
     "cpi_uplift": UPLIFT, "cpi_month": CPI_MONTH,
     "buildings": btab.values.tolist(), "building_cols": list(btab.columns),
     "areas": areas.values.tolist(), "types": sorted(d.property_type.value_counts()[lambda s: s >= 30].index),
-    "test": {r[0]: dict(inside=round(r[1], 3), inside_ck=round(r[2], 3), err_ck=round(r[5]), rule_ck=round(r[6])) for r in rows},
+    "test": {r[0]: dict(inside=round(r[1], 3), inside_ck=round(r[2], 3), err_ck=round(r[5]), rule_ck=round(r[6]), width_ck=round(r[4])) for r in rows},
     "over_ask_share_ck": round(float(OVER["Cheras+Kajang"]), 3),
 }
 (ROOT / "tool" / "sewatepat_params.json").write_text(json.dumps(params, separators=(",", ":"), default=float))

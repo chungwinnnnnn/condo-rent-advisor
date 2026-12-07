@@ -6,29 +6,29 @@ Average error in RM/month: mean across rounds ± standard deviation across round
 
 | Method | A: random k-fold | beats rule | B: whole buildings held out | beats rule |
 |---|---|---|---|---|
-| Rule: area x furnishing median | RM 352 ± 17 | 0% | RM 352 ± 50 | 30% |
-| Rule: building RM/sqft x size | RM 222 ± 11 | – | RM 336 ± 56 | – |
-| Simple linear (size only) | RM 495 ± 18 | 0% | RM 498 ± 59 | 0% |
-| Multiple linear (log rent) | RM 261 ± 16 | 0% | RM 258 ± 42 | 100% |
-| Random forest (bagging) | RM 276 ± 22 | 0% | RM 310 ± 41 | 80% |
-| Extra trees (bagging, more random) | RM 303 ± 16 | 0% | RM 328 ± 40 | 60% |
-| LightGBM (boosting) | RM 234 ± 16 | 30% | RM 249 ± 42 | 100% |
-| XGBoost (boosting + row/column sampling) | RM 232 ± 16 | 30% | RM 249 ± 41 | 100% |
-| Neural network | RM 261 ± 19 | 0% | RM 273 ± 50 | 100% |
+| Rule: area x furnishing median | RM 352 ± 25 | 0% | RM 360 ± 51 | 40% |
+| Rule: building RM/sqft x size | RM 224 ± 13 | – | RM 340 ± 63 | – |
+| Simple linear (size only) | RM 495 ± 17 | 0% | RM 494 ± 50 | 0% |
+| Multiple linear (log rent) | RM 261 ± 18 | 0% | RM 264 ± 39 | 100% |
+| Random forest (bagging) | RM 274 ± 21 | 0% | RM 325 ± 44 | 60% |
+| Extra trees (bagging, more random) | RM 302 ± 21 | 0% | RM 343 ± 36 | 40% |
+| LightGBM (boosting) | RM 232 ± 19 | 20% | RM 259 ± 40 | 100% |
+| XGBoost (boosting + row/column sampling) | RM 231 ± 18 | 40% | RM 261 ± 36 | 100% |
+| Neural network | RM 263 ± 20 | 0% | RM 286 ± 48 | 100% |
 
 ## All
 
 | Method | A: random k-fold | beats rule | B: whole buildings held out | beats rule |
 |---|---|---|---|---|
-| Rule: area x furnishing median | RM 400 ± 10 | 0% | RM 433 ± 15 | 0% |
-| Rule: building RM/sqft x size | RM 252 ± 9 | – | RM 386 ± 9 | – |
-| Simple linear (size only) | RM 499 ± 7 | 0% | RM 500 ± 16 | 0% |
-| Multiple linear (log rent) | RM 288 ± 8 | 0% | RM 304 ± 12 | 100% |
-| Random forest (bagging) | RM 292 ± 8 | 0% | RM 334 ± 15 | 100% |
-| Extra trees (bagging, more random) | RM 322 ± 8 | 0% | RM 348 ± 15 | 100% |
-| LightGBM (boosting) | RM 250 ± 7 | 70% | RM 295 ± 12 | 100% |
-| XGBoost (boosting + row/column sampling) | RM 240 ± 7 | 100% | RM 294 ± 11 | 100% |
-| Neural network | RM 284 ± 8 | 0% | RM 335 ± 18 | 90% |
+| Rule: area x furnishing median | RM 400 ± 12 | 0% | RM 439 ± 21 | 0% |
+| Rule: building RM/sqft x size | RM 252 ± 7 | – | RM 389 ± 19 | – |
+| Simple linear (size only) | RM 499 ± 7 | 0% | RM 500 ± 19 | 0% |
+| Multiple linear (log rent) | RM 288 ± 6 | 0% | RM 308 ± 15 | 100% |
+| Random forest (bagging) | RM 291 ± 6 | 0% | RM 337 ± 17 | 100% |
+| Extra trees (bagging, more random) | RM 321 ± 7 | 0% | RM 351 ± 17 | 100% |
+| LightGBM (boosting) | RM 249 ± 3 | 60% | RM 297 ± 15 | 100% |
+| XGBoost (boosting + row/column sampling) | RM 239 ± 5 | 90% | RM 295 ± 15 | 100% |
+| Neural network | RM 280 ± 6 | 0% | RM 337 ± 25 | 100% |
 
 ## Bootstrap: is the gain over the simple rule real? (whole buildings held out, Cheras+Kajang)
 
@@ -36,13 +36,13 @@ Per-listing errors pooled over the 10 rounds; whole buildings resampled with rep
 
 | Method | Error saved vs rule, RM/month | 95% interval |
 |---|---|---|
-| Rule: area x furnishing median | -15 | -42 to +11 |
-| Simple linear (size only) | -150 | -195 to -108 |
-| Multiple linear (log rent) | +83 | +61 to +104 |
-| Random forest (bagging) | +30 | -0 to +61 |
-| Extra trees (bagging, more random) | +12 | -23 to +47 |
-| LightGBM (boosting) | +91 | +68 to +114 |
-| XGBoost (boosting + row/column sampling) | +91 | +68 to +113 |
-| Neural network | +65 | +40 to +91 |
+| Rule: area x furnishing median | -18 | -45 to +9 |
+| Simple linear (size only) | -152 | -194 to -112 |
+| Multiple linear (log rent) | +79 | +58 to +101 |
+| Random forest (bagging) | +16 | -16 to +48 |
+| Extra trees (bagging, more random) | -0 | -40 to +35 |
+| LightGBM (boosting) | +84 | +62 to +107 |
+| XGBoost (boosting + row/column sampling) | +82 | +61 to +102 |
+| Neural network | +56 | +33 to +79 |
 
-Runtime 860s.
+Runtime 279s.

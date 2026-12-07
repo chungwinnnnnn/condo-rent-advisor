@@ -1,31 +1,14 @@
-OWNER: best listing per unit over 24 months (RM, 2026 rents)
-                 unit case            best  rent_empty  rent_full  payback_full_m  payback_partial_m  gain_vs_full
-Unit 1, Cheras 3-room  low           Empty        1292       1618              61                 76          5846
-Unit 1, Cheras 3-room base Fully furnished        1348       1687              44                 55             0
-Unit 1, Cheras 3-room high Fully furnished        1390       1740              29                 40             0
-Unit 2, Cheras 2-room  low           Empty        1221       1529              65                 81          6259
-Unit 2, Cheras 2-room base Fully furnished        1274       1594              47                 58             0
-Unit 2, Cheras 2-room high Fully furnished        1313       1644              30                 42             0
-Unit 3, Kajang 3-room  low           Empty        1070       1339              74                 92          7136
-Unit 3, Kajang 3-room base Fully furnished        1116       1397              53                 66             0
-Unit 3, Kajang 3-room high Fully furnished        1150       1440              35                 48             0
+VALUE OF ONE BRIEF TO AN OWNER (the owner's three units; 09_sewatepat.py, rents raised to Oct 2026)
+  Unit 1, Cheras 3-room    one empty week = RM 310  -> 3.9x the RM 79 price; furnishing when it does not pay (low case) loses RM 5,028 over 24 months
+  Unit 2, Cheras 2-room    one empty week = RM 314  -> 4.0x the RM 79 price; furnishing when it does not pay (low case) loses RM 4,901 over 24 months
+  Unit 3, Kajang 3-room    one empty week = RM 235  -> 3.0x the RM 79 price; furnishing when it does not pay (low case) loses RM 7,024 over 24 months
+  In Cheras+Kajang 18% of listings ask RM 200+ more than similar units in the same building (asking rents, 2023).
+  The brief pays for itself if it saves one empty week every 3-4 briefs. Our data has no days-on-market, so whether a price inside the range lets faster is the pilot's first test.
 
-HEADLINE KPI: break-even furniture budget (full furnishing beats leaving it empty only if it costs less)
-  Unit 1, Cheras 3-room    low RM 11,230 | base RM 19,522 | high RM 28,845   (quoted full package RM 10,000-20,000)
-  Unit 2, Cheras 2-room    low RM 10,612 | base RM 18,447 | high RM 27,256   (quoted full package RM 10,000-20,000)
-  Unit 3, Kajang 3-room    low RM 9,296 | base RM 16,160 | high RM 23,877   (quoted full package RM 10,000-20,000)
-  Portfolio, base case: best option vs leaving all 3 empty = RM 3,652 over 24 months; low case RM 0
-
-PRICING ERROR in owner's units (Cheras+Kajang test listings)
-  building has listings : rule RM 241/month, multiple linear RM 271, boosting RM 244 -> rule error over a 24-month tenancy RM 5,784; the simple rule is better here
-  new building          : rule RM 293/month, multiple linear RM 210, boosting RM 218 -> rule error over a 24-month tenancy RM 7,032; best model saves RM 1,992
-
-BUSINESS CASE (assumptions labelled; low / high)
-  low: 1,090 checks/yr x RM 30 = revenue RM 32,702/yr; value to customer per check ~RM 1,883 -> 63x the price
-  high: 6,540 checks/yr x RM 60 = revenue RM 392,429/yr; value to customer per check ~RM 1,883 -> 31x the price
-  Note: checks on buildings that already have listings save little (rule ~ model), so the product must sell the furnishing answer and new-building pricing, not rent alone.
-
-P&L (RM; assumptions labelled)
-  Pilot, 6 months: RM 60,000 = product build (part-time developer, 6 months) 25,000; data refresh and hosting 5,000; sales to 5 agencies 20,000; contingency 10,000
-  Year 1 after pilot, low: revenue RM 32,702 - running cost RM 90,000 = RM -57,298; no payback: stop after the pilot (RM 60k at risk)
-  Year 1 after pilot, high: revenue RM 392,429 - running cost RM 180,000 = RM 212,429; investors' RM 120k back in about 7 months
+BUSINESS CASE (RM per year at steady state; assumptions labelled in notebooks/03_money.py)
+  Pilot, 6 months, 5 agencies: RM 60,000 = build (part-time developer, 6 months) 25,000; data and hosting 5,000; sales to 5 agencies 20,000; contingency 10,000
+  Seed RM 250,000: RM 60,000 pilot, then RM 190,000 only if 10+ agencies pay and 60%+ come back within 3 months.
+  low : 54,368 vacancies/yr x 2% briefed = 1,087 briefs x RM 70 average = revenue RM 76,115; running cost RM 150,000; profit RM -73,885
+  high: 81,552 vacancies/yr x 20% briefed = 16,310 briefs x RM 58 average = revenue RM 946,003; running cost RM 450,000; profit RM 496,003
+  Low case: the stop rule fails after the pilot; investors lose at most RM 60,000.
+  High case: deepest cash need RM 194,666 (inside the RM 250,000 seed); investors are paid back in month 31 from the start of the pilot.
