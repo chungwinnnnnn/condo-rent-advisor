@@ -53,6 +53,12 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[tuple[str, int]]]:
         .str.replace(r"[^a-z0-9]", "", regex=True)
     canon = d.groupby(key)["prop_name"].agg(lambda s: s.value_counts().index[0] if s.notna().any() else None)
     d["prop_name"] = key.map(canon).where(d["prop_name"].notna())
+    # Area: 77 listings carry a number instead of an area ("Selangor - 389"), and a building's listings can name
+    # different areas. A building stands in one place, so give every listing its building's most common real area
+    # (mistakes log #31). Listings whose building has no real area are dropped below as "missing area".
+    d.loc[d["area"].str.fullmatch(r"\d+", na=False), "area"] = np.nan
+    mode_area = d.dropna(subset=["prop_name", "area"]).groupby("prop_name")["area"].agg(lambda s: s.value_counts().index[0])
+    d["area"] = d["prop_name"].map(mode_area).fillna(d["area"])
 
     def drop(mask: pd.Series, why: str) -> None:
         nonlocal d
