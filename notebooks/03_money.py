@@ -47,11 +47,11 @@ ASSUME = {
 say("VALUE OF ONE BRIEF TO AN OWNER (the owner's three units; 09_sewatepat.py, rents raised to Oct 2026)")
 for _, u in units.iterrows():
     say(f"  {u['unit']:<24} one empty week = RM {u['week']:,.0f}  -> {u['week'] / ASSUME['price_full']:.1f}x the RM 79 price;"
-        f" wrong furnishing call (low case) = RM {-u['net_low']:,.0f} lost over 24 months")
+        f" furnishing when it does not pay (low case) loses RM {-u['net_low']:,.0f} over 24 months")
 ck = P.get("over_ask_share_ck", None)
 if ck is not None:
     say(f"  In Cheras+Kajang {ck:.0%} of listings ask RM 200+ more than similar units in the same building (asking rents, 2023).")
-say("  The brief pays for itself if it saves one empty week in four vacancies. Our data has no days-on-market,"
+say("  The brief pays for itself if it saves one empty week every 3-4 briefs. Our data has no days-on-market,"
     " so whether a price inside the range lets faster is the pilot's first test.")
 
 say("\nBUSINESS CASE (RM per year at steady state; assumptions labelled in notebooks/03_money.py)")

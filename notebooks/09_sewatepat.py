@@ -33,7 +33,7 @@ out = []
 
 
 def say(*a):
-    s = " ".join(str(x) for x in a); print(s, flush=True); out.append(s)
+    s = "\n".join(str(x) for x in a); print(s, flush=True); out.append(s)
 
 
 def fit_lgbm(tr):
@@ -41,10 +41,31 @@ def fit_lgbm(tr):
                              verbose=-1).fit(castX(tr), tr.rent)
 
 
-def estimate(tr, te, w):
+def furnish_k(tr, te):
+    """Within-building furnishing multipliers (exp of fixed-effects coefficients), fitted on tr only."""
+    v = tr[tr.groupby("prop_name").fur.transform("nunique") > 1]
+    X = pd.DataFrame({"full": (v.fur == "Fully Furnished").astype(float), "part": (v.fur == "Partially Furnished").astype(float),
+                      "lsize": np.log(v.size_sqft), "rooms": v.rooms, "bathroom": v.bathroom, "lrent": np.log(v.rent)})
+    X = X - X.groupby(v.prop_name.values).transform("mean")
+    bf, bp = np.linalg.lstsq(X.drop(columns="lrent").values, X.lrent.values, rcond=None)[0][:2]
+    k = lambda df: np.exp(bf * (df.fur == "Fully Furnished") + bp * (df.fur == "Partially Furnished")).values
+    return k(tr), k(te), (bf, bp)
+
+
+def rule_building_empty_eq(tr, te):
+    """Building rule on an empty-equivalent basis: each listing's RM/sq ft is divided by its furnishing multiplier,
+    the building median is taken, and the target unit's multiplier is applied back. Without this, the building's
+    furnished listings pull up the estimate for an empty unit (and the reverse)."""
+    k_tr, k_te, _ = furnish_k(tr, te)
+    b = (tr.rent_psf / k_tr).groupby(tr.prop_name).median()
+    out = te.prop_name.map(b).values * te.size_sqft.values * k_te
+    return np.where(np.isnan(out), rule_building(tr, te), out)
+
+
+def estimate(tr, te, w, rule=None):
     """Brief's estimate: LightGBM; where the building has >= MIN_N listings in tr, blend with the building rule (weight w)."""
     g = fit_lgbm(tr).predict(castX(te))
-    b1 = rule_building(tr, te)
+    b1 = (rule or rule_building_empty_eq)(tr, te)
     n = te.prop_name.map(tr.prop_name.value_counts()).fillna(0).values
     known = n >= MIN_N
     return np.where(known, w * b1 + (1 - w) * g, g), g, b1, known
@@ -62,12 +83,14 @@ say("# SewaTepat analysis", "", f"{len(d):,} listings, {d.prop_name.nunique():,}
     "## N0. The estimate in the brief", "")
 W = [0, 0.25, 0.5, 0.75, 1.0]
 oof = {w: np.full(len(d), np.nan) for w in W}
+oof_plain = np.full(len(d), np.nan)          # same blend at weight 0.5, but the building rule mixes furnishing levels
 known_r = np.zeros(len(d), bool)
 for a, b in KFold(5, shuffle=True, random_state=SEED).split(d):
     tr, te = d.iloc[a], d.iloc[b]
     _, g, b1, known = estimate(tr, te, 0)
     for w in W:
         oof[w][b] = np.where(known, w * b1 + (1 - w) * g, g)
+    oof_plain[b] = np.where(known, 0.5 * rule_building(tr, te) + 0.5 * g, g)
     known_r[b] = known
 y = d.rent.values
 say("Random folds (building seen). Listings whose building has 3+ other listings in the learning data "
@@ -82,6 +105,16 @@ for w in W:
 W_BEST = min(res_w, key=res_w.get)
 say("", f"Best weight: **{W_BEST}**. In buildings with 3+ listings the brief uses {W_BEST:.0%} building rule + "
     f"{1 - W_BEST:.0%} LightGBM; otherwise LightGBM alone.")
+empty = (d.fur == "Not Furnished").values & known_r
+say("", "Building rule on an empty-equivalent basis (each listing's RM/sq ft divided by its same-building furnishing "
+    "multiplier, fitted on learning data only) vs the plain building median that mixes furnishing levels, both at weight 0.5:", "",
+    "| Building rule inside the blend | All | Cheras+Kajang | Empty listings, C+K |", "|---|---|---|---|")
+for lab, o in [("Plain (mixes furnished and empty)", oof_plain), ("Empty-equivalent (used)", oof[0.5])]:
+    e = np.abs(y - o)
+    say(f"| {lab} | {mae(e[known_r])} | {mae(e[known_r & ck_all])} | {mae(e[empty & ck_all])} |")
+bias = lambda o: np.median((o - y)[empty & ck_all])
+say("", f"Median miss on empty Cheras+Kajang listings: plain RM {bias(oof_plain):+,.0f}, empty-equivalent RM {bias(oof[0.5]):+,.0f} "
+    "(positive = estimate too high). The tool prices the empty unit first, so this is the case that matters.")
 est_r = oof[W_BEST]
 
 est_g = np.full(len(d), np.nan)
@@ -127,7 +160,8 @@ for a, b in KFold(5, shuffle=True, random_state=SEED).split(dev2):
     r = np.log(dev2.rent.values[b] / e)
     rk.append(r[kn]); rn.append(r[~kn])
 qk, qn2 = quants(np.concatenate(rk)), quants(np.concatenate(rn))
-e, _, b1h, kn = estimate(dev2, hold, W_BEST)
+e, _, _, kn = estimate(dev2, hold, W_BEST)
+b1h = rule_building(dev2, hold)  # the plain rule (B1) is the baseline the owner can use today
 q = np.where(kn[:, None], qk, qn2)
 lo, hi = e * np.exp(q[:, 0]), e * np.exp(q[:, 1])
 inside = (hold.rent.values >= lo) & (hold.rent.values <= hi)
@@ -268,6 +302,11 @@ pd.DataFrame(owner).to_csv(ROOT / "reports" / "sewatepat_owner_units.csv", index
 say("", "Furniture cost and life: low RM 20k over 3 years, base RM 15k over 5 years, high RM 10k over 6 years "
     "(straight-line depreciation, decisions log). Net = extra rent − depreciation over 24 months; a negative net means "
     "furnishing pays only if it saves that many weeks of vacancy.")
+ch = d[(d.area == "Cheras") & (d.furnished == "Not Furnished") & d.rooms.isin([2, 3])].groupby("rooms")
+say("", "Why Unit 2 (smaller) is estimated slightly above Unit 1: in Cheras, empty 3-room listings ask a median "
+    f"RM {ch.rent.median()[3]:,.0f} ({ch.size()[3]} listings) vs RM {ch.rent.median()[2]:,.0f} for 2-room "
+    f"({ch.size()[2]}). Most 3-room units there are in older, cheaper blocks, so with no building named the number of "
+    "rooms stands in for building type. Naming the building puts half the weight on that building's own RM per sq ft.")
 
 # ------------------------------------------------------------------ Export for the tool
 bd = d.groupby("prop_name")
@@ -278,7 +317,8 @@ btab = pd.DataFrame({
     **{f: bd[f].agg(lambda s: int(s.mean() >= 0.5)) for f in FAC},
 })
 psf = d.groupby(["prop_name", "fur"]).rent_psf.median().unstack()
-bpsf = bd.rent_psf.median()  # what the building rule uses (all furnishing levels)
+k_all, _, (BF, BP) = furnish_k(d, d.iloc[:1])
+bpsf = (d.rent_psf / k_all).groupby(d.prop_name).median()  # empty-equivalent building RM/sq ft (what the blend uses)
 btab["psf"] = bpsf.round(3)
 btab["nf"] = d[d.fur == "Not Furnished"].groupby("prop_name").size().reindex(btab.index).fillna(0).astype(int)
 btab["ff"] = d[d.fur == "Fully Furnished"].groupby("prop_name").size().reindex(btab.index).fillna(0).astype(int)

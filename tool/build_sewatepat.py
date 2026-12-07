@@ -32,7 +32,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;letter-spacin
 .agency{margin-left:auto;font:700 15px Figtree;color:var(--ink2);border:1px dashed var(--line);border-radius:10px;padding:6px 10px;background:none;outline:none;max-width:220px}
 .inputs{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(2,minmax(0,.8fr)) minmax(0,1fr) auto;gap:14px;align-items:end;margin:22px 0 8px}
 @media(max-width:820px){.inputs{grid-template-columns:1fr 1fr}.inputs .b{grid-column:1/-1}}
-label.l{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+label.l,span.l{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
 .f{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:700 17px Figtree;background:var(--card);color:var(--ink)}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);height:46px}
 .seg button{border:0;background:none;color:var(--ink);font:700 15px Figtree;padding:0 14px;cursor:pointer;white-space:nowrap}
