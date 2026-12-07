@@ -307,7 +307,7 @@ ch = d[(d.area == "Cheras") & (d.furnished == "Not Furnished") & d.rooms.isin([2
 say("", "Why Unit 2 (smaller) is estimated slightly above Unit 1: in Cheras, empty 3-room listings ask a median "
     f"RM {ch.rent.median()[3]:,.0f} ({ch.size()[3]} listings) vs RM {ch.rent.median()[2]:,.0f} for 2-room "
     f"({ch.size()[2]}). Most 3-room units there are in older, cheaper blocks, so with no building named the number of "
-    "rooms stands in for building type. Naming the building puts half the weight on that building's own RM per sq ft.")
+    f"rooms stands in for building type. Naming the building puts {W_BEST:.0%} of the weight on that building's own RM per sq ft.")
 
 # ------------------------------------------------------------------ Export for the tool
 bd = d.groupby("prop_name")

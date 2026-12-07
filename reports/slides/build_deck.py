@@ -25,8 +25,8 @@ def card(i, u):
     col = "var(--green)" if pays else "var(--amber)"
     head = u.unit.split(", ")[1]
     return f'''  <div class="card fade d{i + 1}"><div class="t" style="margin:0 0 12px">{head}</div>
-   <div class="n" style="font-size:64px">{money(u.empty)} <span style="color:var(--ink2);font-size:40px">empty</span></div>
-   <div class="n" style="font-size:64px;color:{col}">{money(u.empty + u.prem)} <span style="color:var(--ink2);font-size:40px">furnished</span></div>
+   <div class="n" style="font-size:64px">{money(u["empty"])} <span style="color:var(--ink2);font-size:40px">empty</span></div>
+   <div class="n" style="font-size:64px;color:{col}">{money(u["empty"] + u.prem)} <span style="color:var(--ink2);font-size:40px">furnished</span></div>
    <div class="t">pays back in <b>{u.payback:.0f} months</b><br>net, 24 months: <b>{signed(u.net_low)}</b> / <b>{signed(u.net_base)}</b> / <b>{signed(u.net_high)}</b><br><span style="font-size:24px">low / base / high case</span></div></div>'''
 
 
