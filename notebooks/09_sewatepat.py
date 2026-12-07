@@ -292,7 +292,7 @@ def flat(node, nodes):
     if "leaf_value" in node:
         nodes[i] = [round(node["leaf_value"], 3)]
         return i
-    f = feat.index(node["split_feature"])
+    f = node["split_feature"] if isinstance(node["split_feature"], int) else feat.index(node["split_feature"])
     if node["decision_type"] == "==":
         thr = [int(x) for x in str(node["threshold"]).split("||")]
     else:

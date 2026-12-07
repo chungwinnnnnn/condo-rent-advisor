@@ -1,28 +1,28 @@
-Cleaning log: [('raw rows', 19991), ('missing rent/size/furnishing/building/area', -949), ('rent outside RM 300-15000', -82), ('size outside 200-5000 sq ft', -61), ('rent per sq ft outside RM 0.5-10.0', -34), ('rooms missing or > 8', -3), ('duplicate ad id', -11), ('same unit re-posted (identical building/rent/size/rooms/baths/furnishing)', -5225), ('clean rows', 13626)]
+Cleaning log: [('raw rows', 19991), ('missing rent/size/furnishing/building/area', -956), ('rent outside RM 300-15000', -82), ('size outside 200-5000 sq ft', -61), ('rent per sq ft outside RM 0.5-10.0', -34), ('rooms missing or > 8', -3), ('duplicate ad id', -11), ('same unit re-posted (identical building/rent/size/rooms/baths/furnishing)', -5252), ('clean rows', 13592)]
 
-A. Random split (buildings seen): train 10900, test 2726; B1 used same-building rate for 91% of test units
-  B1 building RM/sqft x size : {'MAE': 258, 'MedAE': 167, 'within100': '35%', 'within200': '58%'}
-  B2 area x furnishing median: {'MAE': 415, 'MedAE': 265, 'within100': '26%', 'within200': '44%'}
-  Linear (log rent)          : {'MAE': 306, 'MedAE': 204, 'within100': '27%', 'within200': '49%'} (n=2726)
-  Gradient boosting          : {'MAE': 235, 'MedAE': 145, 'within100': '36%', 'within200': '63%'}
-  10-90% range: covers 72% of actual rents, median width RM 514
-  Cheras+Kajang only (n=409): B1 {'MAE': 222, 'MedAE': 158, 'within100': '36%', 'within200': '60%'}  GB {'MAE': 226, 'MedAE': 143, 'within100': '34%', 'within200': '65%'}
+A. Random split (buildings seen): train 10873, test 2719; B1 used same-building rate for 92% of test units
+  B1 building RM/sqft x size : {'MAE': 250, 'MedAE': 155, 'within100': '36%', 'within200': '60%'}
+  B2 area x furnishing median: {'MAE': 406, 'MedAE': 250, 'within100': '27%', 'within200': '45%'}
+  Linear (log rent)          : {'MAE': 292, 'MedAE': 194, 'within100': '28%', 'within200': '51%'} (n=2716)
+  Gradient boosting          : {'MAE': 230, 'MedAE': 138, 'within100': '39%', 'within200': '64%'}
+  10-90% range: covers 74% of actual rents, median width RM 517
+  Cheras+Kajang only (n=450): B1 {'MAE': 224, 'MedAE': 154, 'within100': '35%', 'within200': '60%'}  GB {'MAE': 215, 'MedAE': 137, 'within100': '39%', 'within200': '67%'}
 
-B. Split by building (unseen buildings): train 11000, test 2626; B1 used same-building rate for 0% of test units
-  B1 building RM/sqft x size : {'MAE': 375, 'MedAE': 254, 'within100': '23%', 'within200': '42%'}
-  B2 area x furnishing median: {'MAE': 443, 'MedAE': 300, 'within100': '24%', 'within200': '41%'}
-  Linear (log rent)          : {'MAE': 307, 'MedAE': 189, 'within100': '28%', 'within200': '52%'} (n=2623)
-  Gradient boosting          : {'MAE': 296, 'MedAE': 181, 'within100': '30%', 'within200': '54%'}
-  10-90% range: covers 66% of actual rents, median width RM 516
-  Cheras+Kajang only (n=350): B1 {'MAE': 297, 'MedAE': 186, 'within100': '29%', 'within200': '52%'}  GB {'MAE': 258, 'MedAE': 156, 'within100': '32%', 'within200': '61%'}
+B. Split by building (unseen buildings): train 10822, test 2770; B1 used same-building rate for 0% of test units
+  B1 building RM/sqft x size : {'MAE': 375, 'MedAE': 267, 'within100': '22%', 'within200': '40%'}
+  B2 area x furnishing median: {'MAE': 423, 'MedAE': 300, 'within100': '24%', 'within200': '40%'}
+  Linear (log rent)          : {'MAE': 281, 'MedAE': 190, 'within100': '28%', 'within200': '53%'} (n=2755)
+  Gradient boosting          : {'MAE': 267, 'MedAE': 174, 'within100': '32%', 'within200': '56%'}
+  10-90% range: covers 66% of actual rents, median width RM 507
+  Cheras+Kajang only (n=414): B1 {'MAE': 283, 'MedAE': 199, 'within100': '25%', 'within200': '50%'}  GB {'MAE': 225, 'MedAE': 149, 'within100': '35%', 'within200': '64%'}
 
 Furnishing premium
   Raw median rent by furnishing: {'Not Furnished': 1000.0, 'Partially Furnished': 1300.0, 'Fully Furnished': 1800.0}
-  Within-building sample: 10931 units in 1284 buildings with >1 furnishing level
-  Partially Furnished vs empty, same building: +7.4% (95% CI 6.4% to 8.4%) = about RM 74/month on a RM 1,000 empty unit
-  Fully Furnished vs empty, same building: +24.2% (95% CI 23.0% to 25.6%) = about RM 242/month on a RM 1,000 empty unit
-  Tier counts: {'0 Empty': 1933, '1 Partial, no aircon': 2259, '2 Partial + aircon': 2449, '3 Full, no washer': 1444, '4 Full + washer': 2846}
-  1 Partial, no aircon   vs empty: +6.3% (95% CI 5.2% to 7.4%)
-  2 Partial + aircon     vs empty: +8.7% (95% CI 7.5% to 9.9%)
-  3 Full, no washer      vs empty: +25.6% (95% CI 24.0% to 27.2%)
-  4 Full + washer        vs empty: +24.1% (95% CI 22.7% to 25.5%)
+  Within-building sample: 10973 units in 1285 buildings with >1 furnishing level
+  Partially Furnished vs empty, same building: +7.6% (95% CI 6.6% to 8.6%) = about RM 76/month on a RM 1,000 empty unit
+  Fully Furnished vs empty, same building: +24.5% (95% CI 23.2% to 25.8%) = about RM 245/month on a RM 1,000 empty unit
+  Tier counts: {'0 Empty': 1953, '1 Partial, no aircon': 2264, '2 Partial + aircon': 2456, '3 Full, no washer': 1450, '4 Full + washer': 2850}
+  1 Partial, no aircon   vs empty: +6.5% (95% CI 5.4% to 7.5%)
+  2 Partial + aircon     vs empty: +9.0% (95% CI 7.8% to 10.2%)
+  3 Full, no washer      vs empty: +25.8% (95% CI 24.3% to 27.4%)
+  4 Full + washer        vs empty: +24.4% (95% CI 23.0% to 25.8%)
