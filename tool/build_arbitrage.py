@@ -188,7 +188,7 @@ function decide(u){
   Lsum+=0.7*fi+2*li;if(cash>=fi){wins++;Gsum+=cash-fi}}
  const p=wins/N,loss=Lsum/N,gain=wins?Gsum/wins:0,cut=gain>0?loss/(loss+gain):1;
  const furn=u.furn||15000,bp=monthProfit(gm,lease,a.adr,BASE,furn);
- let v=p>cut&&bp>=0?"YES":p>cut-A.close_band?"CLOSE CALL":"NO";if(v==="YES"&&!a.own_page)v="CLOSE CALL";
+ let v=bp<0?"NO":p>cut?"YES":p>cut-A.close_band?"CLOSE CALL":"NO";  // checkpoint 4: a loss at the base case is always NOif(v==="YES"&&!a.own_page)v="CLOSE CALL";
  return{p,cut,gain,loss,bp,v,gm,bf,lease}}
 // the highest lease that still gives YES (verdict falls as the lease rises)
 function maxYesLease(u){if(!u.a.own_page)return null;const t=x=>decide({...u,lease:x,disc:0}).v==="YES";

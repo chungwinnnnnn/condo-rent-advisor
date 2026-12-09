@@ -12,8 +12,8 @@ saying NO and setting the maximum lease we would sign.
       costs triangular over low/base/high, lease negotiation. p = chance that 12 months of operating cash repays the
       furnishing. Loss if wrong L = 70% of furnishing (resale 30%) + 2 months' lease (exit); gain if right G = mean
       12-month profit of the draws that pay back. Cutoff = L / (L + G)  (Lecture 4).
-  D3  Verdict: YES if p > cutoff AND base-case profit (median demand, base costs) >= 0; CLOSE CALL if not YES and
-      p > cutoff - 0.10; NO otherwise. Areas without their own market page are capped at CLOSE CALL.
+  D3  Verdict: YES if p > cutoff AND base-case profit (median demand, base costs) >= 0; CLOSE CALL if not YES,
+      base profit >= 0 and p > cutoff - 0.10 (checkpoint 4); NO otherwise. Areas without their own market page are capped at CLOSE CALL.
   D4  Checks: hand check (Cheras KL, 900 sq ft, lease RM 1,341) within RM 150; 4,000 vs 10,000 draws (<1% flips);
       rule of thumb "market gross >= 1.5 x lease" as a confusion table.
   D5  Sensitivities: top-quarter host (p75 as base), low-case gate, lease at the 90th percentile of its range, ramp-up
@@ -164,7 +164,9 @@ def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_cit
 
 
 def verdict(p, cut, base_profit, own_page):
-    v = np.where((p > cut) & (base_profit >= 0), "YES", np.where(p > cut - 0.10, "CLOSE CALL", "NO"))
+    # Checkpoint 4 (unanimous): a unit that loses money at the base case is always NO
+    v = np.where((p > cut) & (base_profit >= 0), "YES",
+                 np.where((p > cut - 0.10) & (base_profit >= 0), "CLOSE CALL", "NO"))
     return np.where((v == "YES") & ~own_page, "CLOSE CALL", v)
 
 
