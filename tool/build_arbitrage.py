@@ -1,8 +1,8 @@
 """Build tool/arbitrage.html: the in-house deal screen. One self-contained page that works offline.
 
 Design: checkpoint 3 (D3 + 10 improvements), docs/ideation/arbitrage/checkpoint_3.md.
-- The verdict reuses the 10,000 seed-42 draws exported by notebooks/14_arbitrage_screen.py, so a listing gets the
-  same chance, cutoff and verdict as in the deal screen (tests/test_arbitrage_tool.py checks 200 rows).
+- The verdict reuses the seed-42 draws (4,000; 10,000 only if the stability check fails) exported by notebooks/14_arbitrage_screen.py, so a listing gets the
+  same chance, cutoff and verdict as in the deal screen (tests/test_arbitrage_tool.cjs checks 200 rows).
 - The fair-rent check walks the LightGBM trees exported by notebooks/09_sewatepat.py (tool/sewatepat_params.json).
 Run from repo root after notebooks 09 and 14:  python tool/build_arbitrage.py
 """
