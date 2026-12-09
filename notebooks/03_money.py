@@ -53,7 +53,7 @@ out = []
 
 
 def say(*a):
-    s = " ".join(str(x) for x in a); print(s, flush=True); out.append(s)
+    s = "\n".join(str(x) for x in a); print(s, flush=True); out.append(s)
 
 
 # ------------------------------------------------------------------ the pool: YES units from the deal screen
@@ -75,8 +75,8 @@ def pick(rng):
             return u
 
 
-def unit_months(u, start, case, rng):
-    """Cash a month for one unit over the horizon, its setup cash, and what it returns at exit or the end."""
+def draw_unit(u, case, rng):
+    """One unit's draws: which listing it turns out to be, the agreed lease and its costs."""
     a = AREA[(u.area, u.region)]
     bf = a["bed"][min(max(int(u.rooms), 1), 4) - 1]
     med = a["p50"] * (a["p75"] / a["p50"] if case["demand"] == "p75" else 1.0) * bf
@@ -87,47 +87,57 @@ def unit_months(u, start, case, rng):
     else:
         j = 2 if case["costs"] == "high" else 0
         clean, util, net, furn = (C[c][j] for c in ["cleaning", "utilities", "internet", "furnishing"])
-    forecast = a["p50"] * bf * np.array(a["season"])          # the tool's forecast: the median unit
-    gross = med * np.exp(a["sigma"] * k) * np.array(a["season"])
+    season = np.array(a["season"])
     be = (lease + C["utilities"][1] + C["internet"][1] + C["furnishing"][1] / 36) / (
-        1 - FEE - MAINT - C["cleaning"][1] / a["adr"] / STAY)  # the tool's break-even gross (base costs)
+        1 - FEE - MAINT - C["cleaning"][1] / a["adr"] / STAY)  # the tool's break-even gross (base costs), a month
+    return dict(a=a, season=season, gross=med * np.exp(a["sigma"] * k) * season, forecast=a["p50"] * bf * season,
+                lo=a["p25"] * bf * season, hi=a["p75"] * bf * season, lease=lease, clean=clean, util=util, net=net,
+                furn=furn, be=be, ramp=case["ramp"])
+
+
+def run_unit(x, start, stop_at=None):
+    """Cash a month for one unit from `start`. Stop rule: 3 months in a row below break-even after the first 3
+    months, on season-adjusted revenue (a slow April is not a failure). `stop_at`: forced exit (the gate failed)."""
     cash = np.zeros(H)
-    setup = furn + ASSUME["deposit_months"] * lease + ASSUME["setup_per_unit"]
-    cash[start] -= setup
-    below, exit_m, g_log, f_log = 0, None, [], []
+    cash[start] -= x["furn"] + ASSUME["deposit_months"] * x["lease"] + ASSUME["setup_per_unit"]
+    below, exit_m, adj, raw, fc, lo, hi = 0, None, [], [], [], [], []
     for t in range(H - start):
         m = (start + t) % 12                                   # pilot starts in January (season index 0)
-        g = gross[m] * (ASSUME["ramp"][0] if case["ramp"] and t < ASSUME["ramp"][1] else 1.0)
-        cash[start + t] += g * (1 - FEE - MAINT) - clean * g / a["adr"] / STAY - util - net - lease
-        g_log.append(g); f_log.append(forecast[m])
+        g = x["gross"][m] * (ASSUME["ramp"][0] if x["ramp"] and t < ASSUME["ramp"][1] else 1.0)
+        cash[start + t] += g * (1 - FEE - MAINT) - x["clean"] * g / x["a"]["adr"] / STAY - x["util"] - x["net"] - x["lease"]
+        adj.append(g / x["season"][m]); raw.append(g); fc.append(x["forecast"][m]); lo.append(x["lo"][m]); hi.append(x["hi"][m])
         if t >= 3:
-            below = below + 1 if g < be else 0
-            if below == 3:                                     # stop rule: exit this month
-                exit_m = start + t
-                cash[exit_m] += ASSUME["deposit_months"] * lease + ASSUME["furniture_resale"] * furn \
-                    - ASSUME["exit_lease_months"] * lease
-                break
-    tied = 0.0 if exit_m is not None else ASSUME["deposit_months"] * lease + ASSUME["furniture_resale"] * furn
-    return cash, tied, exit_m, np.array(g_log), np.array(f_log), be
+            below = below + 1 if adj[-1] < x["be"] else 0
+        if below == 3 or (stop_at is not None and start + t == stop_at):
+            exit_m = start + t
+            cash[exit_m] += (ASSUME["deposit_months"] - ASSUME["exit_lease_months"]) * x["lease"] \
+                + ASSUME["furniture_resale"] * x["furn"]
+            break
+    tied = 0.0 if exit_m is not None else ASSUME["deposit_months"] * x["lease"] + ASSUME["furniture_resale"] * x["furn"]
+    return dict(cash=cash, tied=tied, exit=exit_m, adj=np.array(adj), raw=np.array(raw), fc=np.array(fc),
+                lo=np.array(lo), hi=np.array(hi))
 
 
 def pilot(case, rng, staff=ASSUME["staff_per_month"]):
     u = pick(rng)
-    cash = np.zeros(H); tied = 0.0; exits = 0; gate = []
-    for i in range(2):                                         # tranche 1, from month 0
-        c, t, e, g, f, be = unit_months(u.iloc[i], 0, case, rng)
-        cash += c; tied += t; exits += e is not None
-        gate.append((g[3:6].mean() >= be) and abs(g[3:6].sum() / f[3:6].sum() - 1) <= ASSUME["gate_band"]
-                    if len(g) >= 6 else False)
-    go = all(gate)
-    if go:                                                     # tranche 2, from month 6
-        for i in range(2, 5):
-            c, t, e, *_ = unit_months(u.iloc[i], 6, case, rng)
-            cash += c; tied += t; exits += e is not None
+    xs = [draw_unit(u.iloc[i], case, rng) for i in range(5)]
+    t1 = [run_unit(x, 0) for x in xs[:2]]
+    # Gate (months 4-6 of tranche 1): both units at or above break-even on season-adjusted revenue
+    go = all(r["exit"] is None or r["exit"] >= 6 for r in t1) and all(r["adj"][3:6].mean() >= x["be"] for r, x in zip(t1, xs))
+    acc = [abs(r["raw"][3:6].sum() / r["fc"][3:6].sum() - 1) <= ASSUME["gate_band"] for r in t1]
+    inrange = [(r["lo"][3:6].sum() <= r["raw"][3:6].sum() <= r["hi"][3:6].sum()) for r in t1]
+    if go:
+        runs = t1 + [run_unit(x, 6) for x in xs[2:]]
+        months = H
+    else:                                                      # gate failed: wind down at month 7
+        runs = [run_unit(x, 0, stop_at=6) if (r["exit"] is None or r["exit"] > 6) else r for x, r in zip(xs[:2], t1)]
+        months = 7
+    cash = sum(r["cash"] for r in runs)
     over = staff + ASSUME["software_insurance_per_month"] + (ASSUME["founders_time_low"] if case["founders"] else 0)
-    cash -= over
+    cash[:months] -= over
     cum = np.cumsum(cash)
-    return dict(cum=cum, end=cum[-1] + tied, need=-cum.min(), go=go, exits=exits, units=5 if go else 2)
+    return dict(cum=cum, end=cum[-1] + sum(r["tied"] for r in runs), need=-cum.min(), go=go,
+                exits=sum(r["exit"] is not None and (go or r["exit"] < 6) for r in runs), acc=np.mean(acc), inrange=np.mean(inrange))
 
 
 rng = np.random.default_rng(SEED)
@@ -153,20 +163,29 @@ for name in CASES:
     say(f"| {name.title()} | {desc[name]} | {np.mean([x['go'] for x in r]):.0%} | {np.mean([x['exits'] for x in r]):.1f} | "
         f"{q(need, 10):,.0f} / {q(need, 50):,.0f} / {q(need, 90):,.0f} | {q(end, 10):,.0f} / {q(end, 50):,.0f} / {q(end, 90):,.0f} |")
 e0 = [x["end"] for x in staff0]
+say("", "Tool forecast check on tranche-1 units, months 4-6 (reported, not a gate): "
+    + "; ".join(f"{n} case: {np.mean([x['acc'] for x in R[n]]):.0%} within ±20% of the tool's median forecast, "
+                f"{np.mean([x['inrange'] for x in R[n]]):.0%} inside its 25th-75th range" for n in CASES) + ".",
+    "The ±20% test was planned as a gate (checkpoint 4, improvement 2). It cannot be one: the tool forecasts the market's "
+    "median unit, and the market's own spread (25th-75th = 0.45x-1.94x the median) puts most units outside ±20% even when "
+    "the tool is right. The pilot reports both measures; the gate uses break-even only.")
 say("", f"Sensitivity, base case with no paid staff (founders unpaid): cash at month 24 "
     f"{q(e0, 10):,.0f} / {q(e0, 50):,.0f} / {q(e0, 90):,.0f}. Overheads decide the case at 5 units.")
 
 seed = q([x["need"] for x in R["low"]], 90) * (1 + ASSUME["seed_buffer"])
 seed = float(np.ceil(seed / 10_000) * 10_000)
 t1 = [x for x in R["low"] if not x["go"]]
+tranche1 = float(np.ceil(q([x["need"] for x in t1], 90) * (1 + ASSUME["seed_buffer"]) / 10_000) * 10_000)
 loss_all = -q([x["end"] for x in R["low"]], 1)
 loss_t1 = -q([x["end"] for x in t1], 1) if t1 else float("nan")
 say("", "## The ask", "",
     f"- **Seed: RM {seed:,.0f}** = the low case's 90th-percentile maximum cash need + 20%, rounded up to RM 10,000.",
-    f"- Tranche 1 (2 units + overheads) is released first; tranche 2 (3 units) only if the gate passes "
+    f"- **Tranche 1: RM {tranche1:,.0f}** (2 units + 7 months of overheads; the same rule applied to low-case pilots "
+    f"stopped at the gate). Tranche 2: the rest, RM {seed - tranche1:,.0f}.",
+    f"- Tranche 2 (3 units) is released only if the gate passes "
     f"(base case: {np.mean([x['go'] for x in R['base']]):.0%} of pilots).",
     f"- **Maximum loss** (worst 1 in 100 low-case pilots, after deposits back and furniture sold at 30%): "
-    f"RM {max(loss_all, 0):,.0f} if both tranches run; RM {max(loss_t1, 0):,.0f} if the gate stops it after tranche 1.",
+    f"RM {max(loss_all, 0):,.0f} overall; RM {max(loss_t1, 0):,.0f} when the gate stops the pilot at month 7.",
     "- What investors buy: the data no portal has: actual nightly rates, occupancy, cleaning cost and agreed leases "
     "per building, and a live test of the tool's forecast.")
 
@@ -174,8 +193,8 @@ say("", "## Assumptions", "")
 for k, v in ASSUME.items():
     say(f"- {k}: {v}")
 say("- Each unit's demand is fixed for the pilot (which listing it turns out to be) times the month-of-year pattern; "
-    "month-to-month noise beyond seasonality is not modelled, so the stop rule fires only for units that are "
-    "below break-even most of the year.",
+    "month-to-month noise beyond seasonality is not modelled. The gate and the stop rule use season-adjusted revenue.",
+    "- If the gate fails, tranche 1 is wound down at month 7 (deposits back, furniture sold, 2 months' lease to leave) and overheads stop.",
     "- Pilot starts in January; tranche 2 starts in July. Asking rents are March 2023 raised by the CPI to Oct 2026.")
 
 # pnl.csv and the chart
@@ -199,7 +218,7 @@ ax.set_xlabel("Month of the pilot"); ax.set_ylabel("Cumulative cash, RM thousand
 ax.set_title("Pilot cash: 5 units in two tranches (excludes deposits and furniture coming back)", fontsize=10)
 ax.legend(fontsize=8, frameon=False); ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "pilot_cumulative_cash.png")
-summary = {"seed_rm": seed, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),
+summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),
            "pool_yes": len(Y), "pool_buildings": int(Y.prop_name.nunique())} | {
     f"{n}_end_p{p}": float(q([x["end"] for x in R[n]], p)) for n in CASES for p in (10, 50, 90)} | {
     f"{n}_gate": float(np.mean([x["go"] for x in R[n]])) for n in CASES}

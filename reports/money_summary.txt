@@ -1,14 +1,40 @@
-VALUE OF ONE BRIEF TO AN OWNER (the owner's three units; 09_sewatepat.py, rents raised to Oct 2026)
-  Unit 1, Cheras 3-room    one empty week = RM 310  -> 3.9x the RM 79 price; furnishing when it does not pay (low case) loses RM 5,028 over 24 months
-  Unit 2, Cheras 2-room    one empty week = RM 314  -> 4.0x the RM 79 price; furnishing when it does not pay (low case) loses RM 4,901 over 24 months
-  Unit 3, Kajang 3-room    one empty week = RM 235  -> 3.0x the RM 79 price; furnishing when it does not pay (low case) loses RM 7,024 over 24 months
-  In Cheras+Kajang 18% of listings ask RM 200+ more than similar units in the same building (asking rents, 2023).
-  The brief pays for itself if it saves one empty week every 3-4 briefs. Our data has no days-on-market, so whether a price inside the range lets faster is the pilot's first test.
+# Money case: a 5-unit pilot in two tranches
 
-BUSINESS CASE (RM per year at steady state; assumptions labelled in notebooks/03_money.py)
-  Pilot, 6 months, 5 agencies: RM 60,000 = build (part-time developer, 6 months) 25,000; data and hosting 5,000; sales to 5 agencies 20,000; contingency 10,000
-  Seed RM 250,000: RM 60,000 pilot, then RM 190,000 only if 10+ agencies pay and 60%+ come back within 3 months.
-  low : 54,368 vacancies/yr x 2% briefed = 1,087 briefs x RM 70 average = revenue RM 76,115; running cost RM 150,000; profit RM -73,885
-  high: 81,552 vacancies/yr x 20% briefed = 16,310 briefs x RM 58 average = revenue RM 946,003; running cost RM 450,000; profit RM 496,003
-  Low case: the stop rule fails after the pilot; investors lose at most RM 60,000.
-  High case: deepest cash need RM 194,666 (inside the RM 250,000 seed); investors are paid back in month 31 from the start of the pilot.
+Pool: 279 YES listings in 110 buildings (deal screen, rule: a loss at the base case is always NO). Exact-name market: 133; same council: 140; nearest town: 6.
+
+## Results over 24 months (10,000 pilots per case; 10th / 50th / 90th percentile)
+
+| Case | What it assumes | Tranche 2 goes ahead | Units that hit the stop rule (avg) | Maximum cash needed (RM) | Cash at month 24, incl. deposits and furniture at 30% (RM) |
+|---|---|---|---|---|---|
+| Low | average host; lease at asking; high costs (cleaning RM 250, furnishing RM 25k); slow start; founders' time costed | 32% | 1.3 | 88,933 / 108,685 / 247,313 | -206,589 / -104,236 / -13,820 |
+| Base | average host; lease 0-5% below asking; costs drawn low-high; staff RM 3k a month | 32% | 1.3 | 30,523 / 54,566 / 84,775 | -60,032 / -32,663 / 314,699 |
+| High | top-quarter host; lease 15% below asking; low costs (furnishing RM 9k) | 63% | 0.8 | -5,782 / 19,310 / 38,764 | -28,528 / 333,389 / 1,408,348 |
+
+Tool forecast check on tranche-1 units, months 4-6 (reported, not a gate): low case: 14% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; base case: 14% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; high case: 12% within ±20% of the tool's median forecast, 42% inside its 25th-75th range.
+The ±20% test was planned as a gate (checkpoint 4, improvement 2). It cannot be one: the tool forecasts the market's median unit, and the market's own spread (25th-75th = 0.45x-1.94x the median) puts most units outside ±20% even when the tool is right. The pilot reports both measures; the gate uses break-even only.
+
+Sensitivity, base case with no paid staff (founders unpaid): cash at month 24 -37,692 / -7,745 / 382,409. Overheads decide the case at 5 units.
+
+## The ask
+
+- **Seed: RM 300,000** = the low case's 90th-percentile maximum cash need + 20%, rounded up to RM 10,000.
+- **Tranche 1: RM 140,000** (2 units + 7 months of overheads; the same rule applied to low-case pilots stopped at the gate). Tranche 2: the rest, RM 160,000.
+- Tranche 2 (3 units) is released only if the gate passes (base case: 32% of pilots).
+- **Maximum loss** (worst 1 in 100 low-case pilots, after deposits back and furniture sold at 30%): RM 303,438 overall; RM 126,203 when the gate stops the pilot at month 7.
+- What investors buy: the data no portal has: actual nightly rates, occupancy, cleaning cost and agreed leases per building, and a live test of the tool's forecast.
+
+## Assumptions
+
+- deposit_months: 3.5
+- setup_per_unit: 500
+- staff_per_month: 3000
+- founders_time_low: 5000
+- software_insurance_per_month: 300
+- furniture_resale: 0.3
+- exit_lease_months: 2
+- ramp: (0.6, 3)
+- gate_band: 0.2
+- seed_buffer: 0.2
+- Each unit's demand is fixed for the pilot (which listing it turns out to be) times the month-of-year pattern; month-to-month noise beyond seasonality is not modelled. The gate and the stop rule use season-adjusted revenue.
+- If the gate fails, tranche 1 is wound down at month 7 (deposits back, furniture sold, 2 months' lease to leave) and overheads stop.
+- Pilot starts in January; tranche 2 starts in July. Asking rents are March 2023 raised by the CPI to Oct 2026.

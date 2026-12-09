@@ -8,46 +8,46 @@ Gross demand: source AirROI, accessed Dec 2026 (derived figures only).
 
 - Formula here: RM -1,059 a month; hand check in decisions.md: RM -1,059. Difference RM 0 (within RM 150). Break-even gross RM 3,518.
 
-Monte Carlo stability: 4,000 vs 10,000 draws change 4.62% of verdicts (OVER the 1% limit; 10,000 draws used).
+Monte Carlo stability: 4,000 vs 10,000 draws change 0.00% of verdicts (under the 1% limit).
 
 ## E1 Verdicts (YES / close call / NO per 100 listings)
 
-- **All listings: 2.1 / 39.7 / 58.3** (279 YES of 13,592).
+- **All listings: 2.1 / 0.2 / 97.7** (279 YES of 13,592).
 - Median base-case profit: RM -1,218 a month; share with base profit ≥ 0: 2.3%.
 - Median break-even gross sits at the 75% point of its market (a unit must earn more than 75% of local Airbnbs to break even).
 
 | Group | Listings | YES / close / NO per 100 | Median base profit (RM) | Median break-even percentile |
 |---|---|---|---|---|
-| Cheras (KL) | 1,011 | 0.4 / 56.7 / 42.9 | -1,013 | 70% |
-| Cheras (Selangor) | 415 | 0.0 / 33.7 / 66.3 | -899 | 70% |
-| Kajang | 688 | 0.0 / 3.9 / 96.1 | -1,289 | 83% |
-| Rule: 1 exact name | 6,291 | 2.1 / 26.0 / 71.8 | -1,164 | 77% |
-| Rule: 1b same city council (hand-checked) | 930 | 15.1 / 44.2 / 40.8 | -1,162 | 71% |
-| Rule: 2 nearest town <= 8 km | 947 | 0.6 / 19.2 / 80.1 | -976 | 74% |
-| Rule: 4 estimated (Stage C) | 112 | 0.0 / 75.9 / 24.1 | -736 | 67% |
-| Rule: KL city average | 5,312 | 0.0 / 58.0 / 42.0 | -1,362 | 74% |
+| Cheras (KL) | 1,011 | 0.4 / 0.0 / 99.6 | -1,013 | 70% |
+| Cheras (Selangor) | 415 | 0.0 / 0.0 / 100.0 | -899 | 70% |
+| Kajang | 688 | 0.0 / 0.0 / 100.0 | -1,289 | 83% |
+| Rule: 1 exact name | 6,291 | 2.1 / 0.0 / 97.9 | -1,164 | 77% |
+| Rule: 1b same city council (hand-checked) | 930 | 15.1 / 0.0 / 84.9 | -1,162 | 71% |
+| Rule: 2 nearest town <= 8 km | 947 | 0.6 / 0.5 / 98.8 | -976 | 74% |
+| Rule: 4 estimated (Stage C) | 112 | 0.0 / 0.0 / 100.0 | -736 | 67% |
+| Rule: KL city average | 5,312 | 0.0 / 0.4 / 99.6 | -1,362 | 74% |
 
 By market (own market page only, 100+ listings):
 
 | Market | Listings | YES / close / NO per 100 | Median lease (RM) | Median max lease at median demand (RM) |
 |---|---|---|---|---|
-| Ampang (Kuala Lumpur) | 216 | 0.0 / 1.4 / 98.6 | 1,699 | 299 |
-| Ampang Jaya (Selangor) | 257 | 0.0 / 2.3 / 97.7 | 1,274 | 457 |
-| Bandar Baru Bangi (Selangor) | 143 | 0.0 / 3.5 / 96.5 | 1,274 | 195 |
-| Batu Caves (Selangor) | 262 | 0.8 / 5.0 / 94.3 | 1,327 | 442 |
-| Cheras (Kuala Lumpur) | 1,011 | 0.4 / 56.7 / 42.9 | 1,540 | 474 |
-| Cheras (Selangor) | 484 | 0.4 / 38.0 / 61.6 | 1,274 | 322 |
-| Cyberjaya (Selangor) | 661 | 0.0 / 1.2 / 98.8 | 1,381 | -168 |
-| Kajang (Selangor) | 688 | 0.0 / 3.9 / 96.1 | 1,168 | -141 |
-| Klang (Selangor) | 298 | 0.3 / 8.1 / 91.6 | 1,381 | 217 |
-| Petaling Jaya (Selangor) | 1,029 | 20.5 / 57.1 / 22.4 | 1,434 | 903 |
+| Ampang (Kuala Lumpur) | 216 | 0.0 / 0.0 / 100.0 | 1,699 | 299 |
+| Ampang Jaya (Selangor) | 257 | 0.0 / 1.6 / 98.4 | 1,274 | 457 |
+| Bandar Baru Bangi (Selangor) | 143 | 0.0 / 0.0 / 100.0 | 1,274 | 195 |
+| Batu Caves (Selangor) | 262 | 0.8 / 0.0 / 99.2 | 1,327 | 442 |
+| Cheras (Kuala Lumpur) | 1,011 | 0.4 / 0.0 / 99.6 | 1,540 | 474 |
+| Cheras (Selangor) | 484 | 0.4 / 0.0 / 99.6 | 1,274 | 322 |
+| Cyberjaya (Selangor) | 661 | 0.0 / 0.0 / 100.0 | 1,381 | -168 |
+| Kajang (Selangor) | 688 | 0.0 / 0.0 / 100.0 | 1,168 | -141 |
+| Klang (Selangor) | 298 | 0.3 / 0.0 / 99.7 | 1,381 | 217 |
+| Petaling Jaya (Selangor) | 1,029 | 20.5 / 0.0 / 79.5 | 1,434 | 903 |
 | Puchong (Selangor) | 619 | 4.0 / 0.0 / 96.0 | 1,274 | 129 |
-| Rawang (Selangor) | 111 | 21.6 / 73.9 / 4.5 | 850 | 593 |
+| Rawang (Selangor) | 111 | 21.6 / 0.0 / 78.4 | 850 | 593 |
 | Semenyih (Selangor) | 217 | 0.0 / 0.0 / 100.0 | 956 | -309 |
-| Sepang (Selangor) | 100 | 0.0 / 21.0 / 79.0 | 1,327 | 117 |
-| Seri Kembangan (Selangor) | 580 | 0.0 / 8.6 / 91.4 | 1,221 | 547 |
-| Shah Alam (Selangor) | 1,063 | 0.0 / 37.5 / 62.5 | 1,487 | 375 |
-| Subang Jaya (Selangor) | 304 | 3.0 / 76.0 / 21.1 | 1,593 | 709 |
+| Sepang (Selangor) | 100 | 0.0 / 0.0 / 100.0 | 1,327 | 117 |
+| Seri Kembangan (Selangor) | 580 | 0.0 / 0.5 / 99.5 | 1,221 | 547 |
+| Shah Alam (Selangor) | 1,063 | 0.0 / 0.0 / 100.0 | 1,487 | 375 |
+| Subang Jaya (Selangor) | 304 | 3.0 / 0.0 / 97.0 | 1,593 | 709 |
 
 **Planned finding: under 5% of listings pass (2.1%).** At today's asking rents an average Airbnb does not cover the lease and running costs. The tool's value is saying NO and setting the maximum lease we would sign; the pilot is sized on this rate.
 
@@ -119,8 +119,8 @@ Top buildings by YES count:
 
 | | Tool YES | Tool close call | Tool NO |
 |---|---|---|---|
-| Rule says take | 279 | 2,434 | 1,070 |
-| Rule says skip | 0 | 2,961 | 6,848 |
+| Rule says take | 279 | 27 | 3,477 |
+| Rule says skip | 0 | 0 | 9,809 |
 
 Read: with a 15.5% host fee and cleaning per stay, 1.5 × lease is not enough; the tool's break-even is higher.
 
@@ -128,12 +128,12 @@ Read: with a 15.5% host fee and cleaning per stay, 1.5 × lease is not enough; t
 
 | Case | YES per 100 | Close call per 100 |
 |---|---|---|
-| Base (median demand, asking lease × 0.95-1.00) | 2.1 | 39.7 |
-| Top-quarter host (p75 demand) | 23.5 | 67.5 |
-| Lease at 90th percentile (+15%) | 1.1 | 33.3 |
-| Lease negotiated 15% below asking | 3.0 | 45.0 |
-| Ramp-up: 60% of gross in months 1-3 | 2.0 | 24.0 |
-| KL areas at the KL city median | 2.1 | 53.4 |
+| Base (median demand, asking lease × 0.95-1.00) | 2.1 | 0.2 |
+| Top-quarter host (p75 demand) | 23.4 | 17.8 |
+| Lease at 90th percentile (+15%) | 1.1 | 0.1 |
+| Lease negotiated 15% below asking | 3.0 | 0.5 |
+| Ramp-up: 60% of gross in months 1-3 | 2.0 | 0.2 |
+| KL areas at the KL city median | 2.1 | 5.1 |
 | Low-case gate (also profitable at the market's 25th percentile) | 0.1 | |
 
 ## E4 Outlook (not a forecast)
@@ -144,4 +144,4 @@ Read: with a 15.5% host fee and cleaning per stay, 1.5 × lease is not enough; t
 - AirROI year-on-year revenue change, 11 markets that show it: Kajang Municipal Council +8%, Subang Jaya +4%, Subang Jaya City Council +29%, Petaling Jaya +8%, Selayang Municipal Council -10%, Sepang +2%, Shah Alam -4%, Banting +11%, Kuala Selangor -12%, Kuala Kubu Bharu +13%, Kuala Lumpur +7%.
 - Regulation: national short-term rental guidelines not yet in force (Oct 2026); Selangor studying a 180-night cap; building bans lawful (Federal Court, 2020). See docs/ideation/arbitrage/costs.md.
 
-Tool parameters written: tool/arbitrage_params.json (10,000 shared draws, sha256 f5ae50e1c129...).
+Tool parameters written: tool/arbitrage_params.json (4,000 shared draws, sha256 f14dd270dcae...).
