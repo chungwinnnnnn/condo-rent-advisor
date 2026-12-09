@@ -33,3 +33,6 @@ Thumbs.db
 # Secondary data copied by hand (AirROI terms: private use, never committed)
 data/external/*
 !data/external/.gitkeep
+
+# listing-level screen output (contains listing rows from the Kaggle data; rebuild with notebook 14)
+reports/arbitrage_screen.csv

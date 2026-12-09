@@ -172,6 +172,7 @@ if not FAST:
     say("", f"Monte Carlo stability: 4,000 vs 10,000 draws change {flips:.2%} of verdicts "
         f"({'under' if flips < 0.01 else 'OVER'} the 1% limit{'' if flips < 0.01 else '; 10,000 draws used'}).")
     if flips >= 0.01:
+        N = 10000  # sensitivities below use the same draw count
         d["p_payback"], d["cutoff"] = p10, c10
         d["verdict"] = verdict(p10, c10, d.base_profit.values, d.own_page.values)
 
