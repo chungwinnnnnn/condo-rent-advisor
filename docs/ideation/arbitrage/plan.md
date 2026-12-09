@@ -38,7 +38,7 @@ We pivot from SewaTepat to running a rental-arbitrage company ourselves:
 
 | # | Source | The one job it does | Status |
 |---|---|---|---|
-| 1 | **AirROI market pages** (free to view, not open data) | **Airbnb demand by area:** ADR, occupancy, seasonality, active listings, bedroom mix and permit share, to Sep 2026. Copied by hand for about 20–30 markets, with URL and date, if the terms allow citing | New, **essential**: no other area-level source exists |
+| 1 | **AirROI market pages** (free to view, not open data) | **Airbnb demand by area:** ADR, occupancy, monthly-revenue percentiles, seasonality, active listings, entire-home share, bedroom figures where shown, to Oct 2026 (KL is one market; permit share only where shown). Copied by hand for about 21–25 markets (checkpoint 1), with URL and date, if the terms allow citing | New, **essential**: no other area-level source exists |
 | 2 | **DOSM CPI** (one parquet file): 04110 rents, 11201/11202 hotels and holiday accommodation | Lease rents raised to 2026 (×1.062); the outlook trend for long-term and short-stay prices | Existing file, **extended** to read 2 more series |
 | 3 | **Area centre points** (`tool/area_coords.csv`, OSM) | Joins our areas to AirROI markets; distance to KLCC as the location input | Existing, **kept** |
 | 4 | **City-level KL figures** (AirDNA, Airbtics, bnbcalc; 3 numbers each) | Cross-check on AirROI. The sources differ widely (occupancy 29–57%), so it sets the low/high demand band | New, **small** |
@@ -110,7 +110,7 @@ Tuning is added below.
   - if it does not clearly beat the area rule, say so and leave it out of the tool (judgement).
 
 **Stage C: Airbnb demand by market (new; small data, so the ladder stops early on purpose).**
-- **Data:** about 20–30 AirROI markets.
+- **Data:** about 21–25 AirROI markets (checkpoint 1; KL is a single market).
 - **Target:** RevPAR (or ADR and occupancy).
 - **Inputs (only from the sources above):**
   - distance to KLCC (area centre points);

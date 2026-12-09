@@ -237,3 +237,56 @@ Result: 2–2 tie → discussion round.
 | Main session | D (my reason was G's refuted claim) |
 
 **Winner: Option D, 3–1.** G's handling of the AirROI terms is carried into the improvement round.
+
+## Improvement round (same three agents, new context: Semenyih confirmed, Ampang URL 404)
+
+### Kept (merged)
+
+| # | Improvement | From | Checklist item |
+|---|---|---|---|
+| 1 | Write the candidate URL list into `10_secondary_data.py` first, then open each page once. A market whose page is missing (404) or has no revenue gets `page_status = no page` and falls to the next mapping rule. Report the final row count and the listings affected | G1, D1, V3 | Reproducible; limits stated |
+| 2 | Adopt G's reading of the terms in full: hand-read pages only, `airbnb_markets.csv` never committed, only derived figures shown, labelled "estimate, source: AirROI, accessed Dec 2026". Fallback if permission is refused: the city band alone. **The permission email is Sean's to send** (draft provided; the agent sends nothing outside) | G2 | No scraping; no committed data; second source |
+| 3 | Record the monthly revenue percentiles 25th/50th/75th/90th for every market. These are the inputs for low/base/high and an "operator skill" case | V1, G3 | Low/high money; ranges |
+| 4 | Record the entire-home share. Stage C reports leave-one-out error with and without it, and flags private-room mix as a limit if the change is >10% | V4, G3, D2 | Goodhart; limits |
+| 5 | Record revenue, ADR and occupancy by bedroom count **where the page shows them**; otherwise use the market's figure, flagged | V2 | Error in RM for this unit |
+| 6 | Slow-month share (worst month ÷ average month) **computed in code** from the 12 monthly revenues, not copied as a separate field | V5 | Low case; Monte Carlo seasonality |
+| 7 | Copy in priority order with a 2-hour limit: Cheras, Kajang, Semenyih, Seri Kembangan first, then by our listing count. If time runs out, stop at 16; the method stays the same | D4 | Buildable by 13 Dec; Cheras/Kajang |
+| 8 | Log G's wrong claim (done: mistakes log #33) | G5 | Judgement / agent-mistake credit |
+
+### Deferred to checkpoint 2 (analysis design, not data)
+
+- G4 and D3: Stage C tested against two simple rules (city average, nearest market's figure); leave-one-out error with and without the KL row.
+- D5 and V's low-case rule: what "low case" means in the YES/NO rule (25th percentile vs the lower of the median and the city-band low). The data set records both inputs, so either rule can be chosen later.
+
+### Rejected
+
+- **Management-company share (V4):** no number in the tool or decision uses it; at most a sentence in the risk block, quoted from the page. Rejected to keep the data concise.
+
+## Applied result: the final data set
+
+- **Sources:**
+  - AirROI market pages (about 21–25 markets, hand-read);
+  - DOSM CPI 04110/11201/11202;
+  - `tool/area_coords.csv`;
+  - KL city band (AirDNA, Airbtics, bnbcalc).
+- **Fields per market:**
+  - market, URL, date read, data window, page status;
+  - active listings, ADR, occupancy, average annual revenue;
+  - percentiles 25/50/75/90 of monthly revenue;
+  - 12 monthly revenues;
+  - entire-home share;
+  - bedroom figures where shown;
+  - year-on-year change;
+  - permit share where shown.
+- **Mapping:**
+  1. Exact name.
+  2. Nearest market centre ≤8 km in the same state.
+  3. Council fallback.
+  4. Otherwise unmatched ("estimated", Stage C).
+  - KL areas map to the KL city market, except Cheras KL → AirROI Cheras, with the KL city figure as a sensitivity.
+  - Hand-check the 30 busiest areas; report Cheras/Kajang counts by rule.
+- **Checks** (all in `10_secondary_data.py`):
+  - blind second copy of 5 random markets (seed 42);
+  - implied nights between 150 and 365;
+  - monthly figures sum within 10% of annual;
+  - KL vs the city band.
