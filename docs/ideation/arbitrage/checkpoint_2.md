@@ -97,3 +97,14 @@ V's rough check (not run in code): a 900 sq ft Cheras unit at the AirROI median 
   - **Checks:** confusion table vs the rule of thumb; one Cheras unit worked in a spreadsheet.
 - **E:** as in G, plus profit/payback percentiles; outlook.
 - **Time:** 10 Dec A + B; 11 Dec C, D, E. Drop the XGBoost/NN grids if short of time, and say so.
+
+## Vote
+
+| Voter | Vote | Reason (short) |
+|---|---|---|
+| G | D2 | Cleanest sealed-test handling (switch only on inner CV); Stage B as a tested negative; KL areas an explicit estimate from distance. V2's base assumes above-median operation with no evidence |
+| V | D2 | Distance-scaled KL; low case as a stress test (G2's gate would leave almost no YES units); sealed test kept out of the choice |
+| D | G2 | Every part tested on measured inputs; KL capped at close call; V2 relies on untestable assumptions (Goodhart) |
+| Main session | D2 | Tested parts plus honest gates; a gate that rejects nearly every unit is not a screen |
+
+**Winner: D2, 3–1.** No discussion round needed.
