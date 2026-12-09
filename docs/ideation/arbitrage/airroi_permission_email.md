@@ -1,4 +1,4 @@
-# Draft: permission email to AirROI (for Sean to send; the agent sends nothing)
+# Draft: permission email to AirROI (NOT SENT: Sean chose to use the pages directly for private educational use, 9 Dec)
 
 **To:** admin@airroi.com
 **Subject:** Permission to cite AirROI market figures in a university class project
