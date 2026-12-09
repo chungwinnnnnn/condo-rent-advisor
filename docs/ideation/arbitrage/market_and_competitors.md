@@ -1,6 +1,26 @@
 # Market size and competitors: sourced research (9 Dec 2026)
 
-**How this was collected.** Web search on 9 Dec 2026. The pages themselves could not be opened from the agent's session (network allowlist), so each figure is taken from the search result's quote of the page. **Before a figure goes on a slide, a teammate opens the link and confirms it** (log the check in `docs/numbers_checked_log.md`). Derived figures are marked "derived" and show the sum.
+**How this was collected.** Web search on 9 Dec 2026, then each non-AirROI page was opened (curl, one page at a time, with Sean's OK) and the figure searched for in the page text. AirROI pages were **not** opened by the agent (team rule: AirROI is read by hand, one page at a time); a teammate checks those. Derived figures are marked "derived" and show the sum.
+
+## Verification result (9 Dec, page text checked)
+
+| Figure | Status | Checked on |
+|---|---|---|
+| 71,101 holiday homes; RM 2.2 bn; Selangor 19,095; KL 8,207 (DOSM, first holiday-homes bulletin) | **Confirmed** | [RinggitPlus](https://ringgitplus.com/en/blog/personal-finance-news/holiday-homes-earned-rm2-2-billion-in-2025.html), [EdgeProp](https://www.edgeprop.my/bites/content/1916678/dosm-71101-holiday-homes-generated-rm22-bil-revenue-2025) (Malay Mail and The Malaysian Reserve block automated reads) |
+| 42.2 m visitors in 2025, +11.2% from 38 m | **Confirmed** | [SAYS](https://says.com/my/news/malaysia-records-42-2-million-visitors-in-2025) |
+| 26.6 m overnight tourists | **Not found** on SAYS or The Vibes. Do not use | — |
+| Travel receipts RM 110.6 bn in 2025 (RM 95.4 bn in 2024) | **Confirmed** | [The Star](https://www.thestar.com.my/news/nation/2026/10/09/tourism-continues-to-drive-economic-growth-travel-receipts-hit-rm1106bil-in-2025) |
+| Airbnb supply +24.83% in 2025; revenue +2.05%; KL +4,676 listings | **Confirmed** ("The national average YoY supply change in Malaysia was 24.83% in 2025"; "The Malaysia average YoY change in revenue was 2.05% in 2025") | [Airbtics](https://airbtics.com/short-term-rental-market-report-2025-malaysia) |
+| KL: 20,253 active Airbnb listings (16 Oct 2026) | **Confirmed** | [Airbtics KL](https://airbtics.com/annual-airbnb-revenue-in-kuala-lumpur-malaysia/) |
+| KL managers: "145 Airbnb management companies managing 6,277 tracked listings in Kuala Lumpur". By listings: Awesome Stay 589, Guestonic 326, Cobnb 301, The Relax Stay 203, Traveler Home 189, Mana-Mana Suites 161 (page modified 30 Oct 2026) | **Confirmed** | [Airbtics KL managers](https://airbtics.com/top-airbnb-management-companies-in-kuala-lumpur-malaysia) |
+| Derived: 6,277 ÷ 20,253 ≈ **31% of KL Airbnb listings run by management companies** | Derived; both figures from Airbtics, but "tracked" listings (live 90+ days) may be a narrower set, so say "about 3 in 10" | — |
+| Rule of thumb: "monthly STR revenue needs to be at least 2.5 to 3 times your monthly rent … Below 2x, you're very likely losing money" | **Confirmed** (Truvi; the earlier "2.25×" was wrong) | [Truvi](https://truvi.com/blog/airbnb-arbitrage/) |
+| Hostfully 2.5–3× | **Not found** in page text. Do not cite Hostfully | — |
+| Royal Lexis 6%, Sutera Suites 4%, Mana Mana at Phoenix Suites, KL tourism tax RM 10 | **Not found** on the NextSix page (the search summary mixed sources). Do not use | — |
+| AirDNA KL 23,544 | **Not checked** (AirDNA blocks automated reads) | Teammate |
+| AirROI: KL 18,300 listings; manager ranking (NaiBnB 483, Holma ~350, Guestonic 344; 511 managers); 2.5× blog | **Not checked by the agent** (team rule) | Teammate, by hand |
+
+**Use on slides:** only the confirmed rows, plus AirROI rows after a teammate checks them.
 
 ## 1. Market size
 
