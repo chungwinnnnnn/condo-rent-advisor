@@ -22,7 +22,8 @@ Figures shown here are derived or headline figures, cited "source: AirROI, acces
 - Listings showing a permit: 0% on every page (no permit data in this market yet).
 - Entire-home share: 35% to 100% (lowest: Semenyih; private rooms pull its averages down).
 - Blind re-copy of 5 markets (chosen with seed 42): largest difference per market Puchong 0.0%, Cyberjaya 0.0%, Selayang Municipal Council 0.0%, Kuala Kubu Bharu 0.0%, Cheras 0.0%. Matching within 1%: 5 of 5.
-- KL vs city band: city_band.csv not yet written.
+- KL city market vs other published KL figures (occupancy %, nightly rate RM):
+  AirROI: 34%, RM 324; Airbtics: 56.0%, RM 220.0; bnbcalc (header cards): 47.0%, RM 262.0; bnbcalc (summary text): 33.0%, RM 295.0; AirDNA: n/a%, RM n/a
 - Listings whose state label differs from their area's place: 39 (8 area labels); moved to the area's own state.
 
 ## S3 Area-to-market map
