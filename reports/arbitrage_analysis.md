@@ -143,3 +143,5 @@ Read: with a 15.5% host fee and cleaning per stay, 1.5 × lease is not enough; t
 - Holiday centres & similar accommodation prices (CPI 11202) since March 2023: +3.5%.
 - AirROI year-on-year revenue change, 11 markets that show it: Kajang Municipal Council +8%, Subang Jaya +4%, Subang Jaya City Council +29%, Petaling Jaya +8%, Selayang Municipal Council -10%, Sepang +2%, Shah Alam -4%, Banting +11%, Kuala Selangor -12%, Kuala Kubu Bharu +13%, Kuala Lumpur +7%.
 - Regulation: national short-term rental guidelines not yet in force (Oct 2026); Selangor studying a 180-night cap; building bans lawful (Federal Court, 2020). See docs/ideation/arbitrage/costs.md.
+
+Tool parameters written: tool/arbitrage_params.json (10,000 shared draws, sha256 f5ae50e1c129...).

@@ -129,12 +129,19 @@ def tri(rng, lo, mode, hi, n):
     return rng.triangular(lo, mode, hi, n)
 
 
-def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_city=False):
+def make_draws(n_draw, seed=SEED):
+    """The shared draws. Rounded to float32 so the tool (tool/arbitrage_params.json) reuses exactly the same numbers."""
     rng = np.random.default_rng(seed)
+    f32 = lambda a: a.astype(np.float32).astype(float)  # noqa: E731
+    z = f32(rng.standard_normal(n_draw))
+    costs = {k: f32(tri(rng, *v, n_draw)) for k, v in COST.items()}
+    neg = f32(rng.uniform(*NEG, n_draw))
+    return z, costs, neg
+
+
+def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_city=False):
     p, cut, gain, loss = (np.zeros(len(d)) for _ in range(4))
-    z = rng.standard_normal(n_draw)
-    costs = {k: tri(rng, *v, n_draw) for k, v in COST.items()}
-    neg = rng.uniform(*NEG, n_draw)
+    z, costs, neg = make_draws(n_draw, seed)
     ramp_f = np.where(np.arange(MONTHS) < 3, 0.6, 1.0) if ramp else np.ones(MONTHS)
     for i, r in enumerate(d.itertuples()):
         med = r.kl_city_p50 if (kl_city and r.rule == "KL city average") else r.p50
@@ -274,5 +281,51 @@ cols = ["ads_id", "prop_name", "area", "region", "rooms", "size_sqft", "fur", "r
         "market", "rule", "demand_source", "bed_factor", "base_profit", "be_gross", "be_pctile", "max_lease_p50",
         "max_lease_p75", "p_payback", "cutoff", "gain_if_right", "loss_if_wrong", "verdict"]
 if not FAST:
-    d[cols].round(3).to_csv(ROOT / "reports" / "arbitrage_screen.csv", index=False)
+    d[cols + ["mkey", "own_page", "p_payback", "cutoff"]].loc[:, lambda x: ~x.columns.duplicated()].to_csv(
+        ROOT / "reports" / "arbitrage_screen.csv", index=False)  # full precision: the tool's parity test reads it
+
+    # ---------------------------------------------------------------- export for the tool (checkpoint 3, D3)
+    import base64
+    import hashlib
+    z, costs, neg = make_draws(N)
+    cols_d = [z, costs["cleaning"], costs["utilities"], costs["internet"], costs["furnishing"], neg]
+    raw = np.stack(cols_d, 1).astype(np.float32).tobytes()          # row-major: draw x [z, clean, util, net, furn, neg]
+    ar = d.groupby(["area", "region"]).first()
+    areas = []
+    for (a, rg), r in ar.iterrows():
+        s_ = season.get(r.mkey, season_pooled) if r.own_page else season_pooled
+        bf = [ratios.get(r.mkey, {}).get(k, pooled[k]) for k in ["1BR", "2BR", "3BR", "4BR"]]
+        areas.append(dict(area=a, region=rg, n=int(((d.area == a) & (d.region == rg)).sum()),
+                          market=r.market if isinstance(r.market, str) else "average of other markets",
+                          rule=r.rule, source=r.demand_source, own_page=bool(r.own_page), p25=r.p25, p50=r.p50,
+                          p75=r.p75, adr=r.adr, sigma=r.sigma, kl_city_p50=None if pd.isna(r.kl_city_p50) else r.kl_city_p50,
+                          bed=bf, season=[float(x) for x in s_]))
+    # Deal list: building-level summaries only (no listing rows)
+    d["disc_be"] = np.where(d.max_lease_p50 > 0, 1 - d.max_lease_p50 / d.lease, np.nan)
+    order = {"YES": 0, "CLOSE CALL": 1, "NO": 2}
+    bl = d.assign(vo=d.verdict.map(order)).groupby(["prop_name", "area", "region"]).agg(
+        n=("verdict", "size"), yes=("verdict", lambda v: int((v == "YES").sum())),
+        close=("verdict", lambda v: int((v == "CLOSE CALL").sum())), best=("vo", "min"),
+        lease=("lease", "median"), max_lease=("max_lease_p50", "median"), profit=("base_profit", "median"),
+        disc=("disc_be", "median"), rule=("rule", "first")).reset_index()
+    bl["best"] = bl.best.map({v: k for k, v in order.items()})
+    counts = {name: {k: int((g.verdict == k).sum()) for k in order} | {"n": len(g)} for name, g in
+              [("All listings", d), ("Cheras (KL)", d[(d.area == "Cheras") & (d.region == "Kuala Lumpur")]),
+               ("Cheras (Selangor)", d[(d.area == "Cheras") & (d.region == "Selangor")]), ("Kajang", d[d.area == "Kajang"])]}
+    ml = d[d.own_page].groupby(["mkey", "beds"]).agg(n=("lease", "size"), lease=("lease", "median"),
+                                                     p50=("max_lease_p50", "median"), p75=("max_lease_p75", "median")).reset_index()
+    ml = ml[ml.n >= 50]
+    params = dict(
+        made_by="notebooks/14_arbitrage_screen.py", seed=SEED, n_draws=N, months=MONTHS, fee=FEE, maint=MAINT, stay=STAY,
+        cost=COST, neg=NEG, cpi_uplift=CPI, flip_band=0.02, close_band=0.10, lease_term=24,
+        draws_b64=base64.b64encode(raw).decode(), draws_sha256=hashlib.sha256(raw).hexdigest(),
+        areas=areas, deal_cols=list(bl.columns), deals=bl.round(3).astype(object).where(bl.notna(), None).values.tolist(),
+        counts=counts, max_lease=ml.round(0).values.tolist(), max_lease_cols=list(ml.columns),
+        rule_of_thumb=dict(take_but_tool_no=int(((d.verdict == "NO") & rot).sum()),
+                           take_and_tool_yes=int(((d.verdict == "YES") & rot).sum())),
+        yes_units=dict(n=int((d.verdict == "YES").sum()), buildings=int(d[d.verdict == "YES"].prop_name.nunique()),
+                       profit=float(d[d.verdict == "YES"].base_profit.median())),
+        bregion=d.groupby("prop_name").region.agg(lambda s_: s_.mode().iloc[0]).to_dict())
+    (ROOT / "tool" / "arbitrage_params.json").write_text(json.dumps(params, separators=(",", ":"), allow_nan=False))
+    say("", f"Tool parameters written: tool/arbitrage_params.json ({N:,} shared draws, sha256 {params['draws_sha256'][:12]}...).")
 (ROOT / "reports" / ("arbitrage_analysis_fast.md" if FAST else "arbitrage_analysis.md")).write_text("\n".join(out) + "\n")

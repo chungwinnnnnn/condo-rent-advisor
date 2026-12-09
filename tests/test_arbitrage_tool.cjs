@@ -1,0 +1,98 @@
+// Playwright check of tool/arbitrage.html (checkpoint 3 design).
+// Run from repo root after notebook 14 and tool/build_arbitrage.py:  node tests/test_arbitrage_tool.cjs
+// Needs reports/arbitrage_screen.csv (built by notebook 14; not committed).
+const fs = require("fs"), path = require("path"), crypto = require("crypto");
+const { chromium } = require("playwright");
+const ROOT = path.resolve(__dirname, ".."), OUT = process.env.SHOTS || path.join(ROOT, "reports", "figures");
+let fails = 0;
+const check = (ok, msg) => { console.log((ok ? "PASS " : "FAIL ") + msg); if (!ok) fails++; };
+
+function readCsv(file) {  // small CSV reader (quoted fields allowed)
+  const rows = []; let row = [], f = "", q = false; const s = fs.readFileSync(file, "utf8");
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; } else if (c !== "\r") f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const h = rows.shift(); return rows.filter(r => r.length === h.length).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
+}
+
+(async () => {
+  // 1. the shared draws in the params file are the notebook's (hash)
+  const P = JSON.parse(fs.readFileSync(path.join(ROOT, "tool", "arbitrage_params.json"), "utf8"));
+  const raw = Buffer.from(P.draws_b64, "base64");
+  check(crypto.createHash("sha256").update(raw).digest("hex") === P.draws_sha256, `draws hash matches notebook 14 (${P.n_draws} draws)`);
+
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
+  const errors = [], external = [];
+  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", e => errors.push(String(e)));
+  await page.route("**/*", r => { const u = r.request().url(); if (!u.startsWith("file:")) { external.push(u); return r.abort(); } return r.continue(); });
+  await page.goto("file://" + path.join(ROOT, "tool", "arbitrage.html"));
+  check(await page.evaluate(n => window.__arb.n === n && window.__arb.F.length === n * 6, P.n_draws), "page embeds the same number of draws");
+
+  // 2. parity with the deal screen on 200 random listings (fixed seed)
+  const rows = readCsv(path.join(ROOT, "reports", "arbitrage_screen.csv"));
+  let seed = 42; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const sample = Array.from({ length: 200 }, () => rows[Math.floor(rnd() * rows.length)]);
+  const res = await page.evaluate(S => S.map(r => {
+    const a = window.__arb.findArea(r.area, r.region);
+    const d = window.__arb.decide({ a, rooms: +r.rooms, lease: +r.lease, skill: "avg", disc: 0, furn: 15000 });
+    return { p: d.p, cut: d.cut, bp: d.bp, v: d.v };
+  }), sample);
+  let worstP = 0, worstC = 0, worstB = 0, same = 0;
+  res.forEach((x, i) => { const r = sample[i];
+    worstP = Math.max(worstP, Math.abs(x.p - +r.p_payback)); worstC = Math.max(worstC, Math.abs(x.cut - +r.cutoff));
+    worstB = Math.max(worstB, Math.abs(x.bp - +r.base_profit)); same += x.v === r.verdict; });
+  check(worstP < 0.001, `chance it pays matches within 0.001 (worst ${worstP.toExponential(1)})`);
+  check(worstC < 0.001, `cutoff matches within 0.001 (worst ${worstC.toExponential(1)})`);
+  check(worstB < 1, `base profit matches within RM 1 (worst RM ${worstB.toFixed(4)})`);
+  check(same === 200, `verdict identical on ${same}/200 listings`);
+  const yesRow = rows.find(r => r.verdict === "YES");
+  if (yesRow) { const v = await page.evaluate(r => window.__arb.decide({ a: window.__arb.findArea(r.area, r.region), rooms: +r.rooms, lease: +r.lease, skill: "avg" }).v, yesRow);
+    check(v === "YES", `a YES listing from the screen is YES in the tool (${yesRow.prop_name})`); }
+
+  // 3. three pasted listings
+  const pastes = [
+    ["cheras", "Fully furnished 3 bedroom condo in Cheras, Kuala Lumpur. 900 sq ft. RM 1,500 per month."],
+    ["pj", `Unit at ${(rows.find(r => r.verdict === "YES" && r.area !== "Cheras") || rows[0]).prop_name}. 2 bedrooms, 850 sqft, RM 1,300 / month`],
+    ["unknown", "Brand new Residensi Tiada Nama, Kajang. 3 rooms, 1,000 sq ft, asking RM 1,200"],
+  ];
+  for (const [name, text] of pastes) {
+    await page.fill("#paste", text);
+    const h = await page.textContent("#h1"), wf = await page.$$eval("#wf tr", t => t.length);
+    check(/^(YES|NO|CLOSE CALL):/.test(h) && wf === 8, `paste "${name}": ${h.trim()}`);
+    await page.screenshot({ path: path.join(OUT, `arbitrage_tool_check_${name}.png`), fullPage: true });
+  }
+  // host-skill switch changes the result
+  await page.fill("#paste", pastes[0][1]);
+  const before = await page.textContent("#h2");
+  await page.click("#skill button[data-v=top]");
+  check(before !== await page.textContent("#h2"), "top-quarter switch changes the profit");
+  await page.click("#skill button[data-v=avg]");
+
+  // 4. deal list and lease ceilings
+  await page.click(".tabs button[data-p=deals]");
+  check(await page.$$eval("#dt tr", t => t.length) > 1, "deal list has rows");
+  await page.screenshot({ path: path.join(OUT, "arbitrage_tool_deal_list.png") });
+  await page.click(".tabs button[data-p=ceil]");
+  check(await page.$$eval("#ct tr", t => t.length) > 1, "lease ceiling table has rows");
+  await page.click(".tabs button[data-p=check]");
+
+  // 5. dark mode, print, offline
+  await page.click("#theme");
+  check(await page.evaluate(() => document.documentElement.dataset.theme) === "dark", "dark mode switches");
+  await page.screenshot({ path: path.join(OUT, "arbitrage_tool_dark.png") });
+  await page.click("#theme");
+  await page.emulateMedia({ media: "print" });
+  check(await page.$eval(".tabs", e => getComputedStyle(e).display) === "none", "print layout hides the tabs");
+  await page.emulateMedia({ media: "screen" });
+  check(external.length === 0, `no network requests (offline): ${external.length}`);
+  check(errors.length === 0, `no console errors${errors.length ? ": " + errors.join(" | ") : ""}`);
+  await browser.close();
+  console.log(fails ? `${fails} check(s) failed` : "All checks passed");
+  process.exit(fails ? 1 : 0);
+})();
