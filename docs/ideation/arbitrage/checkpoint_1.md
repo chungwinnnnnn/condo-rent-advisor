@@ -212,3 +212,28 @@ Agents: G (grader), V (investor/operator), D (data scientist). Process: plan.md,
   - plain-English labels on demand figures.
 
 **Possible memory item** (from this session's web reads, not from memory): AirROI's KL page has no neighbourhood breakdown, and its Selangor data runs to Oct 2026.
+
+## Vote (round 1)
+
+| Voter | Vote | Reason (short) |
+|---|---|---|
+| G | D | Blind re-copy and code checks; uses reported revenue; about 21 independent rows |
+| V | D | Cheras KL → AirROI Cheras avoids false YES verdicts; nearby thin markets added |
+| D | G | Only option that read AirROI's terms; concise fields |
+| Main session | G | Believed G's finding that unranked pages show only a listing count |
+
+Result: 2–2 tie → discussion round.
+
+## Discussion and revote
+
+- **The factual dispute:** do unranked AirROI pages show full figures? G and V each opened the Semenyih page: 66 listings, RM 174 a night, 21.3% occupancy, RM 8,110 a year, 12-month seasonality, bedroom mix. So G's claim was wrong (logged as an agent mistake).
+- **Terms:** about 26 hand-copied pages for internal use is a difference of degree from 16, not systematic database building. G's handling of the terms is adopted in either case.
+
+| Voter | Revote |
+|---|---|
+| G | D (own claim refuted) |
+| V | D |
+| D | G (terms handling, concise fields) |
+| Main session | D (my reason was G's refuted claim) |
+
+**Winner: Option D, 3–1.** G's handling of the AirROI terms is carried into the improvement round.
