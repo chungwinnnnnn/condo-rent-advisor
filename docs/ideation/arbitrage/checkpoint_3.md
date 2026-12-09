@@ -40,3 +40,14 @@ Brief: `checkpoint_3_brief.md`. Process: 3 options, then a vote (no one votes fo
   7. Why trust it.
 - **Cut:** the outlook block.
 - **Tests:** 200 random CSV rows must match exactly (profit within RM 1, chance within 0.001, identical verdict). The tool must also work offline, so it switches from Google Fonts to system fonts.
+
+## Vote
+
+| Voter | Vote | Reason (short) |
+|---|---|---|
+| G (grader) | D3 | Shared seed-42 draws give exact reproducibility, which beats G3's ±3-point tolerance |
+| V (investor/operator) | D3 | The tool matches the deal list exactly, so an investor can check it without trusting a second, roughly agreeing simulation |
+| D (data scientist) | V3 | Maximum lease first is the number an operator acts on; G3's 2,000 browser draws contradict the 10,000-draw stability finding |
+| Main session | D3 | Verdict instability was measured (4.6% flips at 4,000 draws); only shared draws give the tool and the screen the same answer |
+
+**Result: D3 wins 3–1.** The improvement round follows.
