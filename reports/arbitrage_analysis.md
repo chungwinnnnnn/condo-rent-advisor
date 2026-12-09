@@ -129,11 +129,11 @@ Read: with a 15.5% host fee and cleaning per stay, 1.5 × lease is not enough; t
 | Case | YES per 100 | Close call per 100 |
 |---|---|---|
 | Base (median demand, asking lease × 0.95-1.00) | 2.1 | 39.7 |
-| Top-quarter host (p75 demand) | 23.4 | 66.4 |
-| Lease at 90th percentile (+15%) | 1.1 | 28.9 |
-| Lease negotiated 15% below asking | 3.0 | 41.7 |
-| Ramp-up: 60% of gross in months 1-3 | 2.0 | 20.7 |
-| KL areas at the KL city median | 2.1 | 50.9 |
+| Top-quarter host (p75 demand) | 23.5 | 67.5 |
+| Lease at 90th percentile (+15%) | 1.1 | 33.3 |
+| Lease negotiated 15% below asking | 3.0 | 45.0 |
+| Ramp-up: 60% of gross in months 1-3 | 2.0 | 24.0 |
+| KL areas at the KL city median | 2.1 | 53.4 |
 | Low-case gate (also profitable at the market's 25th percentile) | 0.1 | |
 
 ## E4 Outlook (not a forecast)
