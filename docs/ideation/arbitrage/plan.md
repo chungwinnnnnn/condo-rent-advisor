@@ -33,12 +33,34 @@ We pivot from SewaTepat to running a rental-arbitrage company ourselves:
 
 **The course requires:** the method ladder, simple regression → multiple → logistic → random forest → boosting → neural network, with tuning and testing practices in between.
 
+## Status on 9 Dec (what is done, what changed)
+- **Checkpoint 1 (data) done: Option D won 3–1.** Records: `docs/ideation/arbitrage/checkpoint_1.md`; mistakes log #33.
+- **Step 1 done.** `notebooks/10_secondary_data.py` builds `data/external/airbnb_markets.csv` and `area_to_market.csv` (both private) plus `reports/secondary_data.md`.
+  - **Markets:** 27 AirROI markets: 24 Selangor and 3 KL (KL city, Cheras KL, Ampang KL). The real KL pages live under `/wilayah-persekutuan-kuala-lumpur/`.
+  - **Checks:** blind re-copy matches 5/5; percentiles in order 27/27.
+  - **Mapping:**
+
+    | How the area is matched | Share of listings |
+    |---|---|
+    | Exact market name | 46% |
+    | Same city council (hand-checked) | 7% |
+    | Nearest town within 8 km | 7% |
+    | KL city average | 39% |
+    | Estimated | 1% |
+
+  - **Costs:** cited in `docs/ideation/arbitrage/costs.md`. Host fee is **15.5%**; KL city band in `city_band.csv`.
+- **Sean's decisions:**
+  - AirROI used directly for private educational use, with no permission email.
+  - **The business stays arbitrage, framed as selective**: the tool's job is saying NO and setting a maximum lease. The pitch is a small pilot with a stop rule.
+- **Checkpoint 2 (analysis design) done: D2 won 3–1, plus 11 improvements.** Records: `checkpoint_2.md` and `docs/decisions.md`.
+- **Hand check:** a median Cheras KL unit (900 sq ft, lease RM 1,341) loses about RM 1,059 a month. Break-even gross is about RM 3,520 a month, roughly a top-20% unit. Notebook 14 must match this within RM 150.
+
 ## Secondary data: kept to what the tool needs
 **Rule:** a source stays only if it feeds a number the tool shows or the decision uses. The primary data stays the mudah.my listings (Kaggle, Mar 2023, 13,592 clean).
 
 | # | Source | The one job it does | Status |
 |---|---|---|---|
-| 1 | **AirROI market pages** (free to view, not open data) | **Airbnb demand by area:** ADR, occupancy, monthly-revenue percentiles, seasonality, active listings, entire-home share, bedroom figures where shown, to Oct 2026 (KL is one market; permit share only where shown). Copied by hand for about 21–25 markets (checkpoint 1), with URL and date, if the terms allow citing | New, **essential**: no other area-level source exists |
+| 1 | **AirROI market pages** (free to view, not open data) | **Airbnb demand by area:** ADR, occupancy, seasonality, active listings, bedroom mix and permit share, to Sep 2026. Copied by hand for about 20–30 markets, with URL and date, if the terms allow citing | New, **essential**: no other area-level source exists |
 | 2 | **DOSM CPI** (one parquet file): 04110 rents, 11201/11202 hotels and holiday accommodation | Lease rents raised to 2026 (×1.062); the outlook trend for long-term and short-stay prices | Existing file, **extended** to read 2 more series |
 | 3 | **Area centre points** (`tool/area_coords.csv`, OSM) | Joins our areas to AirROI markets; distance to KLCC as the location input | Existing, **kept** |
 | 4 | **City-level KL figures** (AirDNA, Airbtics, bnbcalc; 3 numbers each) | Cross-check on AirROI. The sources differ widely (occupancy 29–57%), so it sets the low/high demand band | New, **small** |
@@ -110,7 +132,7 @@ Tuning is added below.
   - if it does not clearly beat the area rule, say so and leave it out of the tool (judgement).
 
 **Stage C: Airbnb demand by market (new; small data, so the ladder stops early on purpose).**
-- **Data:** about 21–25 AirROI markets (checkpoint 1; KL is a single market).
+- **Data:** about 20–30 AirROI markets.
 - **Target:** RevPAR (or ADR and occupancy).
 - **Inputs (only from the sources above):**
   - distance to KLCC (area centre points);
@@ -247,7 +269,92 @@ Tuning is added below.
 5. **Costs,** each cited or labelled as an assumption.
 6. **Records:** `data/README.md` gets sources, licences and steps. Data files are not committed.
 
-### 2. Analysis notebooks (day 1–3)
+### 2. Analysis notebooks: the design decided at checkpoint 2 (10–11 Dec). This replaces the stage details above where they differ.
+
+**Reused code:**
+- `src/condo_rent/models.py`: castX, rf/et/lgbm/xgboost_/nn, rule_building, SEED, NUM/CAT.
+- `notebooks/06_sealed_test.py`: the dev/seal split (GroupShuffleSplit 0.2, seed 42).
+- `notebooks/09_sewatepat.py`: estimate(), furnish_k, rule_building_empty_eq; the N1 range code (`quants`); the N3 leave-one-out comparable loop.
+- `src/condo_rent/decision.py` `chance_full_pays`: Monte Carlo and cutoff pattern.
+- `src/condo_rent/external.py` `cpi_subclass`.
+- `notebooks/05_resampling.py`: the repeated-CV loop.
+
+**`notebooks/11_rent_tuning.py` (Stage A)**
+- **Grids:** inner grouped 5-fold CV on the 80% dev set only.
+  - RF/ET: min_leaf {1,3,10} × max_features {0.3,0.5,0.8}.
+  - LightGBM: leaves {15,31,63} × lr {0.03,0.1} × min_child {10,40}, with early stopping (50 rounds, ≤3,000 trees).
+  - XGBoost: depth {4,6,8} × lr {0.03,0.1}, with early stopping.
+  - NN: {(32),(64,32)} × alpha {1e-4,1e-3,1e-2}, with early stopping.
+- **Checks:**
+  - learning curve (20–100% of dev), train vs validation MAE in RM;
+  - one-SE rule toward the simpler setting.
+- **Switch rule:** move to a tuned model only if it beats the current LightGBM by more than 1 SE on inner CV. The sealed score is reported as a disclosed second look, beside the untuned score.
+  - If there is no switch, notebooks 01–09 and the rent export stay as they are.
+- **Errors:** RM, Cheras and Kajang separately.
+- **Running it:** in the background with nice -n 15 and a 2 h timeout. If short of time, drop the XGBoost and NN grids and say so.
+
+**`notebooks/12_price_edge_classifier.py` (Stage B)**
+- **Label:** asking rent ≥ RM 200 **and** ≥ 10% below the leave-one-out comparable rent (N3 loop: same building, same furnishing, ≥3 comparables).
+- **Inputs:** NUM, CAT, building count and km to KLCC. No rent and no RM/sq ft (leakage check).
+- **Ladder:** area base rate → logistic → RF → LightGBM → NN. Balanced class weights; grouped CV.
+- **Metrics:**
+  - AUC;
+  - precision and recall at the cutoff;
+  - Brier score and reliability by decile.
+- **Cutoff:** viewing RM 120 against a missed deal of RM 480 (base) or RM 2,400 (sensitivity).
+- **Gate:** the model goes into the tool only with at least +0.05 AUC over the base rate **and** RM saved against "view all". Otherwise it is reported as a tested negative, and the tool shows the direct edge against comparables.
+
+**`notebooks/13_airbnb_demand.py` (Stage C)**
+- **Model:** log(p50 monthly revenue) on km to KLCC, then + area median RM/sq ft. Trained on 26 markets, without the KL city market.
+- **Rules to beat:** the average of the other markets; the nearest market's figure.
+- **Test:** leave-one-out error in RM a month, with and without the KL city market. The ladder stops here, with the reason stated (L4).
+- **p25 and p75:** taken as pooled ratios to p50.
+- **Use:**
+  - KL city-average areas: base = min(Stage C, KL p50), labelled "estimated from distance";
+  - the "estimated" areas get the same treatment;
+  - outside the tested distance range, the label says so.
+
+**`notebooks/14_arbitrage_screen.py` (Stages D and E)**
+- **Monthly profit:**
+  - gross × 0.845 (host fee);
+  - − cleaning × stays, with stays = gross ÷ ADR ÷ 2.5 nights (assumption);
+  - − utilities RM 250/350/450 and internet RM 89/99/139;
+  - − maintenance at 3% of gross;
+  - − furnishing RM 9k/15k/25k ÷ 36;
+  - − lease (Stage A × 1.062).
+  - The deposit of 3.5 months counts as cash tied up, not a cost.
+- **Monte Carlo** (seed 42):
+  - gross: lognormal fitted to p25/p50/p75, times seasonality;
+  - lease: drawn from the N1 range;
+  - costs: triangular over low/base/high;
+  - stability: 4,000 vs 10,000 draws; use 10,000 if more than 1% of verdicts flip.
+- **Chance:** p = P(12-month cash ≥ setup).
+  - L = 70% of furnishing + 2 months of lease.
+  - G = mean 12-month profit of the winning draws.
+- **Verdict:**
+  - **YES** if p > L/(L+G) and base profit ≥ 0;
+  - **close call** if p is within 0.10 of the cutoff;
+  - **NO** otherwise.
+  - KL city-average and estimated areas are capped at close call unless they still pass on the Stage C estimate.
+- **Base demand is the market median.**
+- **Sensitivities:**
+  - p75 as "if we run like a top-quarter host";
+  - the low-case gate;
+  - the lease at its 90th percentile;
+  - a 60% ramp-up for months 1–3;
+  - Stage B cost sensitivity.
+- **Stage E outputs:**
+  - YES / close call / NO per 100 listings, by market and by mapping rule, with Cheras and Kajang;
+  - **maximum lease we would sign, by market × bedrooms**;
+  - break-even gross, its percentile in the market, and the lease discount that flips a unit;
+  - top buildings;
+  - profit and payback of YES units;
+  - confusion table against "gross ≥ 1.5 × lease";
+  - outlook: CPI 04110/11201/11202 plus AirROI year-on-year change.
+- **YES rate under 5%:** report it plainly as a planned finding. It sizes the pilot in the money case.
+- **Hand check:** the Monte Carlo median for the Cheras unit must match the hand check within RM 150.
+
+### 2 (original list). Analysis notebooks (day 1–3)
 - `notebooks/10_secondary_data.py`: builds and checks step 1's tables.
 - `notebooks/11_rent_tuning.py`: Stage A tuning, learning curves, one-SE choice, disclosed sealed check. Updates the rent export if the choice changes.
 - `notebooks/12_price_edge_classifier.py`: Stage B.
@@ -278,6 +385,8 @@ Tuning is added below.
 - Reuse the SewaTepat tree-walk JavaScript, styling, theme and print.
 
 ### 4. Phase 2, after the tool is built (day 3–4)
+**Framing (Sean, 9 Dec): selective arbitrage.** The tool's value is saying NO and setting a maximum lease. The raise funds a small pilot (about 5 units) with a stop rule, sized on the YES rate actually measured.
+
 **Money case for the company.** Rewrite `notebooks/03_money.py` from the deal screen's outputs (`reports/arbitrage_screen.csv`):
 - **Units:** units taken per year = listings screened × YES rate × our ability to sign them (assumed, low/high).
 - **Per unit:**
