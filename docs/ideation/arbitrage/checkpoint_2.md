@@ -108,3 +108,28 @@ V's rough check (not run in code): a 900 sq ft Cheras unit at the AirROI median 
 | Main session | D2 | Tested parts plus honest gates; a gate that rejects nearly every unit is not a screen |
 
 **Winner: D2, 3–1.** No discussion round needed.
+
+## Improvement round (new context: V's hand estimate says the median Cheras unit loses ~RM 1,000 a month)
+
+### Kept (merged)
+
+| # | Improvement | From | Checklist item |
+|---|---|---|---|
+| 1 | **Maximum lease we would sign**, by market × bedrooms: the lease at which the chance of payback equals the cutoff | V1, G1 | One decision in RM; usefulness |
+| 2 | **Base = market median (p50).** p75 is shown as a labelled "if we run like a top-quarter host" sensitivity, never as the base | V2 | Assumptions stated; Goodhart |
+| 3 | **Sensitivity grid of the YES rate:** demand p25/p50/p75 × lease (asking vs fair 25th percentile) × gate (D2 vs low-case gate). States which gate is used and why | V3, G2 | Low/high cases; Goodhart; judgement |
+| 4 | **KL cap:** areas on the KL city average or the Stage C estimate are at most a close call unless they still pass on the Stage C distance estimate. Outside Stage C's tested distance range: label "outside tested range" | G3, D1 (G2) | Extrapolation (L3); limits |
+| 5 | **Break-even per unit:** the monthly gross that covers lease plus costs, its position among the market's percentiles ("needs a top-30% Airbnb"), break-even occupancy, and the lease discount that flips the unit | D3, G5 | Plain English; measured inputs only |
+| 6 | **A YES rate under 5% is a planned finding:** say so plainly; the money case is sized on it ("the tool stops us losing money; we sign only below the maximum lease") | V5, G5 | Judgement; honest business case |
+| 7 | **Hand check before notebook 14:** V's ~RM 1,000 a month loss worked out number by number in `decisions.md`. If the Monte Carlo median differs by >RM 150, find out why first | D2 | Reproducible; hand check |
+| 8 | **Stage B cutoff sensitivity:** missed deal RM 480 (D2) vs RM 2,400 (G2); precision/recall at both | D4 | Cutoff by mistake cost |
+| 9 | **Monte Carlo stability:** 4,000 vs 10,000 draws; use 10,000 if >1% of verdicts flip | D5 | Seed 42; reproducible |
+| 10 | **Ramp-up** (60% of gross for months 1–3, assumption) shown **as a sensitivity only**, not in the base | V4 | Low case; limits |
+| 11 | **Lease stress:** share of YES units that survive at the 90th-percentile lease | G4 (part) | Ranges |
+
+### Rejected
+- **G4, first part:** "mark which disagreements with the rule of thumb the tool gets right". There are no real Airbnb outcomes, so this can't be measured at the decision level. Only the confusion table and the tested part errors (A, C) are reported.
+- **V2's p40–p80 performance draw** (already outvoted): replaced by #2 and #5, which use only measured percentiles.
+
+## Applied result: the analysis design (to build in notebooks 11–14)
+D2 as recorded above, plus improvements 1–11.
