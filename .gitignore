@@ -29,3 +29,7 @@ Thumbs.db
 
 # Office temp files
 ~$*
+
+# Secondary data copied by hand (AirROI terms: private use, never committed)
+data/external/*
+!data/external/.gitkeep
