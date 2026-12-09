@@ -28,3 +28,17 @@ numbers", L3 = Session 11 "Yes or no, and how sure?", L4 = Session 12 "Where do 
 | **L4** Cross-entropy loss; gradient descent; learning rate | Used inside the logistic regression, neural network and boosting (learning rate 0.03–0.05) | Model code |
 | **L4** Accuracy can mislead; precision and recall | Not central: our classifier is a market description, not a targeting decision | – |
 | **L4** A probability is not a decision: draw the line by what each mistake costs (take home 4) | Tool: chance full furnishing pays; furnish only if chance > loss if wrong ÷ (loss if wrong + gain if right) | Tool, proposal §3 |
+
+## Added for the arbitrage company (9 Dec 2026)
+
+The owner is now our own company; the one decision is "lease this unit for Airbnb at RM X: YES / close call / NO".
+
+| Lecture concept | Where it appears now | Evidence |
+|---|---|---|
+| **L3–L4** Method ladder, each step vs a simple rule | Stage A lease rent: rules → simple → multiple → RF/ET → boosting → NN, then tuning (no switch: RM 274 vs 275). Stage B: area base rate → logistic → RF → LightGBM → NN. Stage C stops at simple/multiple regression on purpose: 26 markets would overfit anything bigger | `notebooks/11`–`13`, `reports/rent_tuning.md`, `price_edge.md`, `airbnb_demand.md` |
+| **L4** Precision and recall where it is a targeting decision | Stage B "where to hunt for under-priced units" is a targeting decision: cutoff set by RM 120 a viewing vs RM 480 a missed deal; RM 7,376 vs RM 8,065 per 100 listings | `reports/price_edge.md` |
+| **L4** Draw the line by what each mistake costs | YES if chance of repaying the furniture in 12 months > loss ÷ (loss + gain); loss = 70% of furniture + 2 months' lease to exit; plus a negative base profit is always NO | `notebooks/14_arbitrage_screen.py`, mistakes log #34 |
+| **L4** Leave-one-out for tiny data | Stage C tested by leaving each Airbnb market out in turn; the model did not beat the average (RM 343 vs 346), so the average is used | `reports/airbnb_demand.md` |
+| **L2** Seal the test; the truly fresh test is the future | The verdict cannot be tested on 2023 data (no Airbnb results for our units). The pilot is the sealed test: months 4–6 decide whether we raise more | `notebooks/03_money.py`, deck slide 8 |
+| **L1** Capture is the moat | The pilot captures actual nightly rates, occupancy, cleaning cost and agreed leases per building | Deck slide 9 |
+| **L2** Goodhart | The gate uses break-even, and the ±20% forecast check is reported beside it, not used as the target | `reports/money_summary.txt` |

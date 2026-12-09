@@ -1,36 +1,34 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SewaTepat: pitch</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">
+<title>Selective Airbnb arbitrage: pitch</title>
 <style>
 /* VOICE  investor pitch for a big room: one claim per slide, numbers huge, proof under them
-   IDEA   a Klang Valley condo district by day: every lit window is a vacancy an agency has to price
-   PICTURE a still skyline of condo towers along the bottom of every slide; bars and the tool demo move, nothing else does
-   COLOUR light grey-white ground, near-black ink; green = pays, amber = partly/Kajang, red = doesn't pay, blue = data
-   TYPE   Figtree 800 claims and numbers, Figtree 600 proof; LAYOUT fixed 1920×1080 stage scaled to the screen */
-:root{--bg:#f6f7f9;--ink:#141a24;--ink2:#5a6476;--line:#dde2ea;--card:#ffffff;--blue:#2563eb;--amber:#c27c00;--green:#0a9a5c;--red:#d63a3a}
+   IDEA   a Klang Valley condo district: most windows are units we turn down; a few are lit
+   PICTURE a still skyline along the bottom of every slide; bars and the tool demo move, nothing else does
+   COLOUR light ground, near-black ink; green = pays / YES, amber = close / caution, red = loses / NO, blue = data
+   TYPE   system sans (works offline); LAYOUT fixed 1920x1080 stage scaled to the screen */
+:root{--f:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--bg:#f6f7f9;--ink:#141a24;--ink2:#5a6476;--line:#dde2ea;--card:#ffffff;--blue:#2563eb;--amber:#c27c00;--green:#0a9a5c;--red:#d63a3a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#e7ebf1;overflow:hidden}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--ink);font:600 30px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--ink);font:600 30px/1.4 var(--f);overflow:hidden}
 #sky{position:absolute;left:0;right:0;bottom:0;height:250px;z-index:0;opacity:.75}
 .top{position:absolute;left:96px;right:96px;top:34px;z-index:5;display:flex;gap:10px}
-.sec{flex:1;font:700 20px Figtree;color:var(--ink2)}
+.sec{flex:1;font:700 20px var(--f);color:var(--ink2)}
 .sec i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:10px;overflow:hidden}
 .sec i b{display:block;height:100%;width:0;background:var(--ink);transition:width .5s ease}
 .sec.cur{color:var(--ink)}
-.pg{position:absolute;right:96px;bottom:34px;z-index:5;font:800 24px Figtree;color:var(--ink2)}
+.pg{position:absolute;right:96px;bottom:34px;z-index:5;font:800 24px var(--f);color:var(--ink2)}
 .nav{position:absolute;left:96px;bottom:28px;z-index:5;display:flex;gap:12px}
-.nav button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 24px Figtree;cursor:pointer}
+.nav button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 24px var(--f);cursor:pointer}
 .s{position:absolute;left:96px;right:96px;top:110px;bottom:110px;z-index:2;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(20px);transition:opacity .5s,transform .5s,visibility 0s .5s}
 .s.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .5s}
-.kick{font:800 28px Figtree;color:var(--amber);margin-bottom:14px}
-h1{font:800 112px/1.02 Figtree;letter-spacing:-.03em;margin:0 0 30px;max-width:1500px}
-h2{font:800 66px/1.06 Figtree;letter-spacing:-.025em;margin:0 0 34px;max-width:1650px}
+.kick{font:800 28px var(--f);color:var(--amber);margin-bottom:14px}
+h1{font:800 112px/1.02 var(--f);letter-spacing:-.03em;margin:0 0 30px;max-width:1500px}
+h2{font:800 66px/1.06 var(--f);letter-spacing:-.025em;margin:0 0 34px;max-width:1650px}
 .sub{color:var(--ink2);font-size:34px;max-width:1500px;margin:0}
 .grid{display:grid;gap:36px}
 .card{background:color-mix(in srgb,var(--card) 92%,transparent);border:2px solid var(--line);border-radius:28px;padding:34px 38px}
-.n{font:800 96px/1 Figtree;letter-spacing:-.035em;white-space:nowrap}
+.n{font:800 96px/1 var(--f);letter-spacing:-.035em;white-space:nowrap}
 .n.xl{font-size:164px}
 .t{color:var(--ink2);font-size:30px;margin-top:14px;line-height:1.3}
 .t b{color:var(--ink)}
@@ -41,20 +39,20 @@ h2{font:800 66px/1.06 Figtree;letter-spacing:-.025em;margin:0 0 34px;max-width:1
 .br{display:grid;grid-template-columns:560px minmax(0,1fr) 210px;gap:28px;align-items:center;font-size:32px}
 .br .tr{height:52px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:8px;overflow:hidden}
 .br .tr i{display:block;height:100%;width:0;border-radius:0 8px 8px 0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
-.br .v{font:800 40px Figtree;text-align:right;white-space:nowrap}
+.br .v{font:800 40px var(--f);text-align:right;white-space:nowrap}
 .pair .tr{height:30px;margin:4px 0}
 .legend{display:flex;gap:40px;color:var(--ink2);font-size:28px;margin-top:8px}.legend span::before{content:"";display:inline-block;width:26px;height:26px;border-radius:6px;margin-right:12px;vertical-align:-4px;background:var(--c)}
 .fig{position:relative;height:620px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .draw{stroke-dasharray:3000;stroke-dashoffset:3000;transition:stroke-dashoffset 2s ease .3s}.s.on .draw{stroke-dashoffset:0}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .steps li{display:flex;gap:18px;align-items:center;font-size:28px;line-height:1.25;color:var(--ink2);padding:12px 18px;border-radius:20px;border:2px solid transparent;transition:all .35s}
-.steps li b{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font:800 28px Figtree;transition:background .35s}
+.steps li b{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font:800 28px var(--f);transition:background .35s}
 .steps li.on{color:var(--ink);border-color:var(--line);background:var(--card)}.steps li.on b{background:var(--green);color:#fff}
 video{width:100%;border-radius:22px;border:2px solid var(--line);box-shadow:0 24px 60px #1a243a26;display:block;background:#fff}
-.formula{font:800 40px/1.25 Figtree;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:30px 34px}
+.formula{font:800 40px/1.25 var(--f);background:var(--card);border:2px solid var(--line);border-radius:24px;padding:30px 34px}
 ul.big{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}
 ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:var(--ink2)}ul.big li b{color:var(--ink)}
-.pill{display:inline-block;font:800 40px Figtree;padding:20px 34px;border-radius:999px;background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--green)}
+.pill{display:inline-block;font:800 40px var(--f);padding:20px 34px;border-radius:999px;background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--green)}
 @media(prefers-reduced-motion:reduce){.s,.fade,.br .tr i,.draw,.sec i b{transition:none!important}}
 </style></head><body>
 <div id="stage">
@@ -69,87 +67,57 @@ ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:v
 <div class="top" id="top"></div>
 
 <section class="s" data-sec="Problem">
- <div class="kick">DMD Final Project 3 · SewaTepat, "the right rent"</div>
- <h1>The owner wants RM 2,000. The building says RM 1,700.</h1>
- <p class="sub">Every vacancy, an agency must tell the owner what rent to ask and whether to furnish. SewaTepat gives the agency a neutral one-page answer.</p>
+ <div class="kick">DMD Final Project 3 · a selective Airbnb arbitrage company</div>
+ <h1>A typical Cheras Airbnb loses RM __HC_LOSS__ a month.</h1>
+ <p class="sub">A 900 sq ft unit leased at RM __HC_LEASE__. The area's median Airbnb earns RM __HC_GROSS__ gross. After the 15.5% host fee, cleaning, bills and furniture, it needs <b style="color:var(--ink)">RM __HC_BE__</b> to break even. The typical Cheras listing must out-earn __CK_PCT__ in 100 local Airbnbs just to break even.</p>
  <p class="sub" style="margin-top:60px;color:var(--ink)">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
 </section>
 
 <section class="s" data-sec="Problem">
- <div class="kick">Who feels it: the agency's rental desk</div>
- <h2>Owners over-ask, and every empty week costs real money.</h2>
+ <div class="kick">Our company and its one decision</div>
+ <h2>We lease condos, furnish them and let them on Airbnb. Our edge is the units we refuse.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
-  <div class="card fade d1"><div class="n">__OVER__%</div><div class="t">of Cheras + Kajang listings ask <b>RM 200+ more</b> than similar units in the same building</div></div>
-  <div class="card fade d2"><div class="n">RM __WEEK__</div><div class="t">rent lost for <b>one empty week</b>, 900 sq ft Cheras unit</div></div>
-  <div class="card fade d3"><div class="n">__WKS__ weeks</div><div class="t">empty that <b>cancel 24 months</b> of a RM 200 over-ask</div></div>
+  <div class="card fade d1"><div class="n" style="font-size:72px">1 · Lease</div><div class="t">a 2-year lease from the owner, <b>at a price we set</b></div></div>
+  <div class="card fade d2"><div class="n" style="font-size:72px">2 · Furnish</div><div class="t">RM 9,000–25,000 a unit, <b>repaid from nightly stays</b></div></div>
+  <div class="card fade d3"><div class="n" style="font-size:72px">3 · Let</div><div class="t">on Airbnb; we keep what is left <b>after the lease and costs</b></div></div>
  </div>
- <p class="sub fade d4" style="margin-top:34px">The agent who says "lower your price" looks like they work for the tenant. Neutral numbers fix that.</p>
+ <div class="formula fade d4" style="margin-top:36px">For every listing we see: <span style="color:var(--green)">YES</span> · <span style="color:var(--amber)">close call</span> · <span style="color:var(--red)">NO</span>, and the most rent we would pay.</div>
 </section>
 
-<section class="s" data-sec="Problem">
- <div class="kick">The second question: furnish or not?</div>
- <h2>Across all listings furnished units ask 80% more. In the same building, it is about 26%.</h2>
- <div class="bars" data-max="85">
-  <div class="br" style="grid-template-columns:520px minmax(0,1fr) 170px"><div>Furnished vs empty, all listings</div><div class="tr"><i style="background:var(--ink2)" data-w="80"></i></div><div class="v">+80%</div></div>
-  <div class="br" style="grid-template-columns:520px minmax(0,1fr) 170px"><div><b>Same building, Cheras + Kajang</b></div><div class="tr"><i style="background:var(--green)" data-w="25.8"></i></div><div class="v">+26%</div></div>
- </div>
- <p class="sub fade d3" style="margin-top:30px">Likely range +21% to +31% (1,000 resamples of whole buildings). Most of the raw gap is <b style="color:var(--ink)">which buildings</b> are furnished, not the furniture.</p>
-</section>
-
-<section class="s" data-sec="Data">
+<section class="s" data-sec="Evidence">
  <div class="kick">The data</div>
- <h2>13,592 clean listings that reproduce the brief's medians.</h2>
- <div class="grid" style="grid-template-columns:1.45fr 1fr;align-items:center">
-  <div class="bars" data-max="19991">
-   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>Raw listings</div><div class="tr"><i style="background:var(--ink2)" data-w="19991"></i></div><div class="v">19,991</div></div>
-   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>After cleaning</div><div class="tr"><i style="background:var(--blue)" data-w="13592"></i></div><div class="v">13,592</div></div>
-   <div class="br" style="grid-template-columns:300px minmax(0,1fr) 150px"><div>Cheras + Kajang</div><div class="tr"><i style="background:var(--green)" data-w="2156"></i></div><div class="v">2,156</div></div>
-   <p class="sub" style="font-size:28px;margin-top:6px">Re-posts removed before any test. 2,742 buildings; 398 in Cheras + Kajang.</p>
+ <h2>Long-term rents for the cost. Airbnb market figures for the income.</h2>
+ <div class="grid" style="grid-template-columns:1.35fr 1fr;align-items:center">
+  <div class="bars" data-max="__RAW__">
+   <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>Raw listings (2023)</div><div class="tr"><i style="background:var(--ink2)" data-w="__RAW__"></i></div><div class="v">__RAW_S__</div></div>
+   <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>After cleaning</div><div class="tr"><i style="background:var(--blue)" data-w="__N__"></i></div><div class="v">__N_S__</div></div>
+   <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>Cheras + Kajang</div><div class="tr"><i style="background:var(--green)" data-w="__CK_N__"></i></div><div class="v">__CK_N_S__</div></div>
+   <p class="sub" style="font-size:28px;margin-top:6px">mudah.my via Kaggle. Re-posts removed before any test. Brief's medians reproduced: RM __MED_F__ furnished, RM __MED_E__ empty.</p>
   </div>
   <div class="grid" style="gap:28px">
-   <div class="card fade d2"><div class="n" style="font-size:80px">RM 1,800 / 1,000</div><div class="t">furnished / empty medians: <b>match the brief</b></div></div>
-   <div class="card fade d3"><div class="n" style="font-size:80px">+6.2%</div><div class="t">DOSM rent index, Mar 2023 → Oct 2026</div></div>
+   <div class="card fade d2"><div class="n" style="font-size:80px">__MARKETS__ markets</div><div class="t">Airbnb nightly rate, occupancy and season by area (<b>AirROI</b>, to Sep 2026)</div></div>
+   <div class="card fade d3"><div class="n" style="font-size:80px">+__CPI__%</div><div class="t">rents since March 2023 (<b>DOSM</b> price index), applied to every lease</div></div>
   </div>
  </div>
 </section>
 
-<section class="s" data-sec="Analysis">
- <div class="kick">Sealed test · 549 buildings the model never saw · opened once</div>
- <h2>On a new building, the model misses by RM 223 a month. The usual rule misses by RM 283.</h2>
- <div class="bars" data-max="380">
-  <div class="br"><div>Area median, same furnishing</div><div class="tr"><i style="background:var(--red)" data-w="350"></i></div><div class="v">RM 350</div></div>
-  <div class="br"><div>Building RM/sq ft × size</div><div class="tr"><i style="background:var(--amber)" data-w="283"></i></div><div class="v">RM 283</div></div>
-  <div class="br"><div>XGBoost</div><div class="tr"><i style="background:var(--blue)" data-w="227"></i></div><div class="v">RM 227</div></div>
-  <div class="br"><div><b>LightGBM · our choice</b></div><div class="tr"><i style="background:var(--green)" data-w="223"></i></div><div class="v">RM 223</div></div>
- </div>
- <p class="sub fade d5" style="margin-top:26px">Average error per month, Cheras + Kajang. Where the building has listings, we blend its own rents (75%) with the model (25%): <b style="color:var(--ink)">RM __SEEN__</b> vs RM __SEENRULE__ for the rule.</p>
-</section>
-
-<section class="s" data-sec="Analysis">
- <div class="kick">A range, not just a number</div>
- <h2>We promise 8 in 10 rents inside the range. The held-out test delivered.</h2>
- <div class="grid" style="grid-template-columns:repeat(2,1fr)">
-  <div class="card fade d1"><div class="t" style="margin:0 0 10px">New building, Cheras + Kajang</div><div class="n xl" style="color:var(--green)">__COVN__%</div><div class="t">inside the range; typical width RM __WIDN__</div></div>
-  <div class="card fade d2"><div class="t" style="margin:0 0 10px">Building with listings, Cheras + Kajang</div><div class="n xl" style="color:var(--green)">__COVK__%</div><div class="t">inside the range; typical width RM __WIDK__</div></div>
- </div>
- <p class="sub fade d3" style="margin-top:30px">Range set on learning data only, then checked once on listings held back. Target: 75–85%.</p>
-</section>
-
-<section class="s" data-sec="Decision">
- <div class="kick">The owner's three units · RM 15,000 furniture quote · 2026 rents</div>
- <h2>List the Cheras units furnished. Kajang barely pays: list it empty.</h2>
+<section class="s" data-sec="Evidence">
+ <div class="kick">Each part tested against a simple rule we could use today</div>
+ <h2>Two parts beat the simple rule. One did not, so we use the rule.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
-__UNITS__
+  <div class="card fade d1"><div class="t" style="margin:0 0 10px"><b>Lease rent</b>, new buildings, sealed test</div><div class="n" style="color:var(--green)">RM __A_M__</div><div class="t">average miss a month, vs <b>RM __A_R__</b> for "building RM/sq ft × size"</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 10px"><b>Where to hunt</b> for under-priced units</div><div class="n" style="color:var(--green)">__B_M__</div><div class="t">ranking score (AUC) vs <b>__B_R__</b> for the area rule; RM __B_CM__ vs RM __B_CR__ viewing cost per 100</div></div>
+  <div class="card fade d3"><div class="t" style="margin:0 0 10px"><b>Airbnb income</b> by area</div><div class="n" style="color:var(--amber)">RM __C_M__</div><div class="t">miss a month from distance to KLCC, vs <b>RM __C_R__</b> for the average of other markets: <b>no better, so we use the average</b></div></div>
  </div>
- <p class="sub fade d4" style="margin-top:30px">Net over 24 months = extra rent − furniture used up. If furniture lasts 3 years, not 5, all three lose money.</p>
+ <p class="sub fade d4" style="margin-top:30px">The verdict itself cannot be tested on old data: no Airbnb results exist for our units yet. <b style="color:var(--ink)">The pilot is that test.</b></p>
 </section>
 
-<section class="s" data-sec="Decision" id="demo">
+<section class="s" data-sec="Product" id="demo">
  <div class="grid" style="grid-template-columns:1.55fr 1fr;align-items:center;gap:56px">
   <video id="vid" muted playsinline preload="auto" poster="__POSTER__" src="__VIDEO__"></video>
   <div>
-   <div class="kick">The product, live</div>
-   <h2 style="font-size:56px;margin-bottom:28px">Type the building. Read the brief. Print it.</h2>
+   <div class="kick">The deal screen, live</div>
+   <h2 style="font-size:56px;margin-bottom:28px">Paste a listing. Get a verdict and the most we would pay.</h2>
    <ol class="steps" id="steps">
 __STEPS__
    </ol>
@@ -157,41 +125,51 @@ __STEPS__
  </div>
 </section>
 
-<section class="s" data-sec="Money">
- <div class="kick">The money · agencies pay per vacancy</div>
- <h2>RM 79 a brief. One empty week saved pays for 3–4.</h2>
+<section class="s" data-sec="Product">
+ <div class="kick">Every listing run through the same screen</div>
+ <h2>Of __N_S__ listings, __YES_PCT__ in 100 pass. In Cheras and Kajang, almost none.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
-  <div class="card fade d1"><div class="n">RM 79</div><div class="t">per vacancy brief; <b>RM 49</b> if the agency reports the agreed rent and days empty</div></div>
-  <div class="card fade d2"><div class="n">RM __REVLO__k</div><div class="t">revenue a year, <b>low case</b>: 2% of vacancies briefed</div></div>
-  <div class="card fade d3"><div class="n">RM __REVHI__k</div><div class="t">revenue a year, <b>high case</b>: 20% of vacancies briefed</div></div>
+  <div class="card fade d1"><div class="n" style="color:var(--green)">__YES__ YES</div><div class="t">in <b>__BLD__ buildings</b>; median profit <b>RM __YP__ a month</b>, furniture repaid in __PB__ months</div></div>
+  <div class="card fade d2"><div class="n" style="color:var(--red)">__CK_YES__ of __CK_N_S__</div><div class="t">in Cheras + Kajang pass. Our home area is a <b>NO</b> at today's rents</div></div>
+  <div class="card fade d3"><div class="n" style="color:var(--amber)">__TOP_PCT__ in 100</div><div class="t">pass <b>if we run like a top-quarter host</b>. That is the claim the pilot must prove</div></div>
  </div>
- <div class="bars" data-max="520" style="margin-top:28px;gap:14px">
-  <div class="br" style="grid-template-columns:460px minmax(0,1fr) 220px"><div>Yearly profit, low case</div><div class="tr"><i style="background:var(--red)" data-w="__PLO__"></i></div><div class="v">−RM __PLO__k</div></div>
-  <div class="br" style="grid-template-columns:460px minmax(0,1fr) 220px"><div>Yearly profit, high case</div><div class="tr"><i style="background:var(--green)" data-w="__PHI__"></i></div><div class="v">+RM __PHI__k</div></div>
- </div>
- <p class="sub fade d4" style="margin-top:18px;font-size:28px">Vacancies: 13,592 listings × 4–6 turns a year (mudah alone, so a floor). Shares briefed are targets the pilot tests.</p>
+ <p class="sub fade d4" style="margin-top:30px">The common rule "take it if Airbnb income is 1.5 × the lease" would take <b style="color:var(--ink)">__ROT__ more units</b> that lose money after fees and cleaning.</p>
 </section>
 
-<section class="s" data-sec="Trust">
- <div class="kick">Why trust our numbers</div>
- <h2>We logged 32 mistakes and fixed each one before it reached you.</h2>
- <ul class="big">
-  <li class="fade d1"><b>The size parser removed every row.</b> The cleaning log printed zero.</li>
-  <li class="fade d2"><b>56 buildings had two spellings,</b> so "unseen" test buildings were partly seen. Merged; all tests rerun.</li>
-  <li class="fade d3"><b>77 listings had a number for an area.</b> Each listing now takes its building's area.</li>
-  <li class="fade d4"><b>The tool's building rule mixed furnished and empty rents.</b> Now it compares like with like.</li>
- </ul>
+<section class="s" data-sec="Money">
+ <div class="kick">The money · 10,000 simulated pilots per case · seed 42</div>
+ <h2>RM __ASK__k runs 2 units for 7 months. Then a gate decides.</h2>
+ <div class="grid" style="grid-template-columns:1fr 1.25fr;align-items:center;gap:40px">
+  <div class="grid" style="gap:18px">
+   <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0"><b>Low</b>: average host, lease at asking, high costs</div><div class="n" style="font-size:60px;color:var(--red)">__T1_LOW__</div><div class="t" style="margin-top:6px">gate passes __G_LOW__%</div></div>
+   <div class="card fade d2" style="padding:22px 30px"><div class="t" style="margin:0"><b>Base</b>: average host, lease 0–5% below asking</div><div class="n" style="font-size:60px;color:var(--amber)">__T1_BASE__</div><div class="t" style="margin-top:6px">gate passes __G_BASE__%</div></div>
+   <div class="card fade d3" style="padding:22px 30px"><div class="t" style="margin:0"><b>High</b>: top-quarter host, lease 15% below</div><div class="n" style="font-size:60px;color:var(--green)">__T1_HIGH__</div><div class="t" style="margin-top:6px">gate passes __G_HIGH__%</div></div>
+  </div>
+  <div class="fade d4"><img src="__CHART__" alt="Cumulative cash of the 5-unit plan over 24 months, low, base and high cases" style="width:100%;border-radius:18px;border:2px solid var(--line);background:#fff;display:block">
+   <p class="sub" style="font-size:24px;margin-top:10px">Median value of the RM __ASK__k at month 7 (deposits back, furniture at 30%). Chart: the full 5-unit plan if the gate passes.</p></div>
+ </div>
+</section>
+
+<section class="s" data-sec="Money">
+ <div class="kick">Risks and the stop rule</div>
+ <h2>We stop by rule, not by hope. The worst 1 in 100 loses RM __MAXLOSS__k.</h2>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="card fade d1"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>The stop rules</b></div><div class="t">Month 4–6: both units must reach break-even (season-adjusted), or we wind down at month 7: deposits back, furniture sold.<br><br>After month 3, any unit 3 months in a row below break-even: we leave its lease.</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the data cannot show</b></div><div class="t">Asking rents, not agreed · 2023 listings · area averages, not our units · Selangor is studying a 180-night cap · a building can ban Airbnb (lawful since 2020)</div></div>
+ </div>
+ <p class="sub fade d3" style="margin-top:30px">Where an area has no Airbnb data of its own, the tool never says YES. It gives a close call at most.</p>
 </section>
 
 <section class="s" data-sec="Ask">
- <div class="kick">Risks and the ask</div>
- <h2>RM 60,000 now. The next RM 190,000 only if agencies pay and come back.</h2>
- <div class="grid" style="grid-template-columns:1fr 1fr">
-  <div class="card fade d1"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the data cannot show</b></div><div class="t">Agreed rents · how fast units let · condition, floor, view · 2023 levels · a portal could copy the sums</div></div>
-  <div class="card fade d2"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What the pilot measures</b></div><div class="t">10+ paying agencies · 60%+ back within 3 months · agreed rents and days empty: data no portal has</div></div>
+ <div class="kick">The ask</div>
+ <h2>RM __ASK__,000 now. RM __LATER__,000 more only if the gate passes.</h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card fade d1"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What you buy</b></div><div class="t">A capped test of one question: <b>can we run like a top-quarter host?</b> Average hosts lose money here.</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>What we will own</b></div><div class="t">Actual nightly rates, occupancy, cleaning cost and agreed leases <b>per building</b>: data no portal has.</div></div>
+  <div class="card fade d3"><div class="t" style="margin:0 0 10px;color:var(--ink)"><b>If the gate passes</b></div><div class="t">3 more units. High case for all 5: <b>+RM __HIGH24__k</b> median cash at month 24. Base case: <b>__BASE24__</b>.</div></div>
  </div>
- <p class="sub fade d3" style="margin:34px 0">High case: investors paid back in about month __PAYBACK__. Low case: we stop after the pilot; you risk RM 60k. Next: a free "is this rent fair?" link for renters.</p>
- <div class="fade d4"><span class="pill">The right rent, before you list.</span></div>
+ <p class="sub fade d4" style="margin:30px 0">Most likely outcome at month 7: base case __T1_BASE__. We would rather tell you now than after you invest.</p>
+ <div class="fade d4"><span class="pill">Say NO to most units. Prove the rest.</span></div>
 </section>
 
 <div class="nav"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>

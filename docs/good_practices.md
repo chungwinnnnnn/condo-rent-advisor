@@ -46,3 +46,15 @@
 8. **Outliers in the owner's units:** if a unit is unusual (penthouse, very old), the model is less reliable. Say so.
 9. **Market sizing source:** DOSM household and housing data, or NAPIC residential stock, must be cited.
 10. **Per-member checking:** each key number verified by someone other than the person who produced it.
+
+## Added for the arbitrage company (9 Dec 2026) [Ours]
+| Practice | Why | Status |
+|---|---|---|
+| Stages A–E, each tested on its own against a simple rule | The final verdict has no labelled outcome, so only its parts can be tested | Done (notebooks 11–14) |
+| A part that does not beat its rule is replaced by the rule | Stage C model RM 343 vs rule RM 346: no real gain | Done; stated as a limit |
+| Shared random draws between Python and the tool | The browser tool must give the same verdict as the notebook; the draws are exported with a sha256 hash | Done: 200/200 verdicts identical (`tests/test_arbitrage_tool.cjs`) |
+| Stability check on the number of draws | 4,000 vs 10,000 draws must not flip more than 1% of verdicts | Done: 0.00% |
+| Hand check of one unit before trusting the simulation | Catches formula errors | Done: Cheras unit −RM 1,059 a month, difference RM 0 |
+| Areas without their own market data are capped at "close call" | Borrowed demand figures should not produce a confident YES | Done |
+| The pilot as the true test set, with a stop rule fixed in advance | Prevents moving the goalposts after the money is spent | Done: gate at months 4–6, maximum loss RM 123k |
+| Deck numbers filled by code from the analysis outputs | No hand-typed numbers that drift from the notebooks | Done (`reports/slides/build_deck.py` asserts every placeholder) |
