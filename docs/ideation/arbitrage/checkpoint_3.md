@@ -51,3 +51,29 @@ Brief: `checkpoint_3_brief.md`. Process: 3 options, then a vote (no one votes fo
 | Main session | D3 | Verdict instability was measured (4.6% flips at 4,000 draws); only shared draws give the tool and the screen the same answer |
 
 **Result: D3 wins 3–1.** The improvement round follows.
+
+## Improvements (consolidated by the main session)
+
+| # | Improvement | From | Kept? | Why |
+|---|---|---|---|---|
+| 1 | The verdict card leads with "Offer up to RM X", shown next to the asking rent and the RM gap. A ceiling below zero reads "do not lease at any price" | G1, V1 | Kept | One decision, in RM |
+| 2 | Host-skill switch (average / top-quarter). Average is the base; top quarter is labelled "only if the pilot proves it" | G4, V2 | Kept | Low/high cases with the assumption stated; the switch must not read as the base case |
+| 3 | Lease-discount slider (0–20%) | D1 | Kept | A tested lever (3.0 YES per 100 at 15% off) |
+| 4 | Data-match badge on every verdict, with an amber flag on rule 1b and plain-English source labels | G3, V3 | Kept | States the limits; separates in-range from out-of-range estimates (L3) |
+| 5 | "Verdict could flip" flag when the chance is within 0.02 of the cutoff | D2 (G3 proposed 5 points) | Kept, at 0.02 | 0.02 is about 2 Monte Carlo standard errors at 10,000 draws; 5 points would flag too many |
+| 6 | Warning when months to repay furnishing exceed the lease term (24 months by default) | V4, D3 | Kept | Measured risk: the median YES unit needs 26 months |
+| 7 | "Why trust it" shows each tested number next to the rule it was tested against, including the 1.5 × lease rule, plus the line "verdicts not yet tested on real Airbnb outcomes; the pilot measures them" | G2, D5 | Kept | Tested against a simple rule; limits stated |
+| 8 | Deal list sorted by the lease discount needed to break even. Count line for Cheras, Kajang and all listings. Second tab: maximum lease by market × bedrooms | G5, V5, D1 | Kept | CLAUDE.md rule 9; turns the NO verdicts into a negotiating list |
+| 9 | Hash of the shared draws stored in the params JSON and checked by Playwright | D4 | Kept | Every number reproducible |
+| 10 | Market demand folded into the profit block; the price edge cut to one line | V cut | Kept | Fewer blocks, same information |
+| – | Extra dark-mode and print polish; live recalculation of the deal list | G, cut list | Not built | Time (11 Dec); the existing styles are reused as they are |
+
+**Applied result: the tool has 6 blocks.**
+1. Verdict and offer-up-to, with the chance-and-cutoff bar, the flip flag and the data badge.
+2. Monthly money, low/base/high, with costs and demand; months to repay and the lease-term warning.
+3. Break-even percentile.
+4. Lease check: the fair-rent range and a one-line price edge.
+5. Risks and fallback.
+6. Why trust it.
+
+**Settings:** host skill, lease discount, cost case and furnishing quote. The deal list has 2 tabs.
