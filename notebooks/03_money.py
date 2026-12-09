@@ -140,11 +140,26 @@ def pilot(case, rng, staff=ASSUME["staff_per_month"]):
                 exits=sum(r["exit"] is not None and (go or r["exit"] < 6) for r in runs), acc=np.mean(acc), inrange=np.mean(inrange))
 
 
+def pilot_t1(case, rng, staff=ASSUME["staff_per_month"]):
+    """What the RM 140k round buys (Sean, 9 Dec): tranche 1 only, valued at the month-7 decision as if wound down
+    (deposits back, furniture sold at 30%, 2 months' lease to leave), whatever the gate says."""
+    u = pick(rng)
+    xs = [draw_unit(u.iloc[i], case, rng) for i in range(2)]
+    full = [run_unit(x, 0) for x in xs]
+    go = all(r["exit"] is None or r["exit"] >= 6 for r in full) and all(r["adj"][3:6].mean() >= x["be"] for r, x in zip(full, xs))
+    runs = [run_unit(x, 0, stop_at=6) for x in xs]
+    cash = sum(r["cash"] for r in runs)
+    cash[:7] -= staff + ASSUME["software_insurance_per_month"] + (ASSUME["founders_time_low"] if case["founders"] else 0)
+    cum = np.cumsum(cash)
+    return dict(end=cum[-1], need=-cum.min(), go=go)
+
+
 rng = np.random.default_rng(SEED)
 R = {}
 for name, case in CASES.items():
     R[name] = [pilot(case, rng) for _ in range(N_PILOT)]
 staff0 = [pilot(CASES["base"], rng, staff=0) for _ in range(N_PILOT)]
+T1 = {name: [pilot_t1(case, rng) for _ in range(N_PILOT)] for name, case in CASES.items()}
 
 
 def q(x, p):
@@ -177,17 +192,22 @@ seed = float(np.ceil(seed / 10_000) * 10_000)
 t1 = [x for x in R["low"] if not x["go"]]
 tranche1 = float(np.ceil(q([x["need"] for x in t1], 90) * (1 + ASSUME["seed_buffer"]) / 10_000) * 10_000)
 loss_all = -q([x["end"] for x in R["low"]], 1)
-loss_t1 = -q([x["end"] for x in t1], 1) if t1 else float("nan")
-say("", "## The ask", "",
-    f"- **Seed: RM {seed:,.0f}** = the low case's 90th-percentile maximum cash need + 20%, rounded up to RM 10,000.",
-    f"- **Tranche 1: RM {tranche1:,.0f}** (2 units + 7 months of overheads; the same rule applied to low-case pilots "
-    f"stopped at the gate). Tranche 2: the rest, RM {seed - tranche1:,.0f}.",
-    f"- Tranche 2 (3 units) is released only if the gate passes "
-    f"(base case: {np.mean([x['go'] for x in R['base']]):.0%} of pilots).",
-    f"- **Maximum loss** (worst 1 in 100 low-case pilots, after deposits back and furniture sold at 30%): "
-    f"RM {max(loss_all, 0):,.0f} overall; RM {max(loss_t1, 0):,.0f} when the gate stops the pilot at month 7.",
-    "- What investors buy: the data no portal has: actual nightly rates, occupancy, cleaning cost and agreed leases "
-    "per building, and a live test of the tool's forecast.")
+loss_t1 = -q([x["end"] for x in T1["low"]], 1)
+say("", "## The ask (Sean, 9 Dec): the first 2 units only", "",
+    f"- **We ask for RM {tranche1:,.0f}**: 2 units + 7 months of overheads = the low case's 90th-percentile cash need "
+    f"for tranche 1 + 20%, rounded up to RM 10,000.",
+    f"- **At month 7 we decide.** Gate: both units at or above break-even on season-adjusted revenue in months 4-6. "
+    f"Chance it passes: low {np.mean([x['go'] for x in T1['low']]):.0%} / base {np.mean([x['go'] for x in T1['base']]):.0%} / "
+    f"high {np.mean([x['go'] for x in T1['high']]):.0%}. If it passes we raise a later round "
+    f"(RM {seed - tranche1:,.0f} for 3 more units); if not, we wind down.",
+    "- **Value of the RM {0:,.0f} at month 7**, as if wound down (deposits back, furniture at 30%), 10th / 50th / 90th: ".format(tranche1)
+    + "; ".join(f"{n} {q([x['end'] for x in T1[n]], 10):,.0f} / {q([x['end'] for x in T1[n]], 50):,.0f} / "
+                f"{q([x['end'] for x in T1[n]], 90):,.0f}" for n in CASES) + ".",
+    f"- **Maximum loss** (worst 1 in 100 low-case pilots): **RM {max(loss_t1, 0):,.0f}** of the RM {tranche1:,.0f}.",
+    f"- For reference, the full 5-unit plan over 24 months (both rounds, RM {seed:,.0f}): table above; worst 1 in 100 "
+    f"low-case loss RM {max(loss_all, 0):,.0f}.",
+    "- What investors buy: proof of whether we can run like a top-quarter host, and the data no portal has: actual "
+    "nightly rates, occupancy, cleaning cost and agreed leases per building, plus a live test of the tool's forecast.")
 
 say("", "## Assumptions", "")
 for k, v in ASSUME.items():
@@ -221,6 +241,10 @@ fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "pilot_cumulative
 summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),
            "pool_yes": len(Y), "pool_buildings": int(Y.prop_name.nunique())} | {
     f"{n}_end_p{p}": float(q([x["end"] for x in R[n]], p)) for n in CASES for p in (10, 50, 90)} | {
-    f"{n}_gate": float(np.mean([x["go"] for x in R[n]])) for n in CASES}
+    f"{n}_gate": float(np.mean([x["go"] for x in R[n]])) for n in CASES} | {
+    f"t1_{n}_p{p}": float(q([x["end"] for x in T1[n]], p)) for n in CASES for p in (10, 50, 90)} | {
+    f"t1_{n}_gate": float(np.mean([x["go"] for x in T1[n]])) for n in CASES} | {
+    "ask_rm": tranche1, "later_round_rm": seed - tranche1,
+    "base_staff0_p50": float(q(e0, 50))}
 (ROOT / "reports" / "money_summary.json").write_text(json.dumps(summary, indent=1))
 (ROOT / "reports" / "money_summary.txt").write_text("\n".join(out) + "\n")

@@ -15,13 +15,14 @@ The ±20% test was planned as a gate (checkpoint 4, improvement 2). It cannot be
 
 Sensitivity, base case with no paid staff (founders unpaid): cash at month 24 -37,692 / -7,745 / 382,409. Overheads decide the case at 5 units.
 
-## The ask
+## The ask (Sean, 9 Dec): the first 2 units only
 
-- **Seed: RM 300,000** = the low case's 90th-percentile maximum cash need + 20%, rounded up to RM 10,000.
-- **Tranche 1: RM 140,000** (2 units + 7 months of overheads; the same rule applied to low-case pilots stopped at the gate). Tranche 2: the rest, RM 160,000.
-- Tranche 2 (3 units) is released only if the gate passes (base case: 32% of pilots).
-- **Maximum loss** (worst 1 in 100 low-case pilots, after deposits back and furniture sold at 30%): RM 303,438 overall; RM 126,203 when the gate stops the pilot at month 7.
-- What investors buy: the data no portal has: actual nightly rates, occupancy, cleaning cost and agreed leases per building, and a live test of the tool's forecast.
+- **We ask for RM 140,000**: 2 units + 7 months of overheads = the low case's 90th-percentile cash need for tranche 1 + 20%, rounded up to RM 10,000.
+- **At month 7 we decide.** Gate: both units at or above break-even on season-adjusted revenue in months 4-6. Chance it passes: low 31% / base 32% / high 63%. If it passes we raise a later round (RM 160,000 for 3 more units); if not, we wind down.
+- **Value of the RM 140,000 at month 7**, as if wound down (deposits back, furniture at 30%), 10th / 50th / 90th: low -111,671 / -97,459 / -47,744; base -58,534 / -33,762 / 52,692; high -27,915 / 31,492 / 226,980.
+- **Maximum loss** (worst 1 in 100 low-case pilots): **RM 123,428** of the RM 140,000.
+- For reference, the full 5-unit plan over 24 months (both rounds, RM 300,000): table above; worst 1 in 100 low-case loss RM 303,438.
+- What investors buy: proof of whether we can run like a top-quarter host, and the data no portal has: actual nightly rates, occupancy, cleaning cost and agreed leases per building, plus a live test of the tool's forecast.
 
 ## Assumptions
 
