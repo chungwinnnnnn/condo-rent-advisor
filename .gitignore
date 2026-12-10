@@ -1,10 +1,4 @@
-# Data: never commit raw or processed data (licence + size). See data/README.md
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-data/**/*.csv
-data/**/*.parquet
+# Data is committed (team decision, 10 Dec 2026). Secrets and caches stay out.
 *.zip
 
 # Secrets
@@ -29,10 +23,3 @@ Thumbs.db
 
 # Office temp files
 ~$*
-
-# Secondary data copied by hand (AirROI terms: private use, never committed)
-data/external/*
-!data/external/.gitkeep
-
-# listing-level screen output (contains listing rows from the Kaggle data; rebuild with notebook 14)
-reports/arbitrage_screen.csv
