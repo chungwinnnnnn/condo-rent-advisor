@@ -1,10 +1,10 @@
-# Deck outline v3 (DRAFT for review, 10 Dec): Arbinb, angel-investor pitch
+# Deck outline v3 (DRAFT for review, 10 Dec): ZZKS, angel-investor pitch
 
 Status: **not approved.** No slide is built before approval.
 ⛔ = waits for Sean's rerun of notebooks 14 and 03 (the figure will change). ⚠ = a teammate must open the source page first.
 All other figures are in `docs/ideation/arbitrage/market_and_competitors.md` or the reports named in the Source column.
 
-**Positioning (one line):** *Arbinb leases only the condos that pay back. Our screen says no to almost every unit, and every unit we run makes the screen better.*
+**Positioning (one line):** *ZZKS leases only the condos that pay back. Our screen says no to almost every unit, and every unit we run makes the screen better.*
 
 **What the deck does not claim, and why** (agreed limits; an angel or the lecturer can break each one in Q&A):
 - **Not "first mover".** 145 managers already run 6,277 KL listings (Airbtics). Arbitrage in KL is not new. Our "first" is narrower: the first operator we know of that gives every unit a verdict and a walk-away rent before signing. We say "we know of", because competitors' methods are not public.
@@ -14,10 +14,10 @@ All other figures are in `docs/ideation/arbitrage/market_and_competitors.md` or 
 
 | # | Time | Title (the claim) | Content | Layout | Source |
 |---|---|---|---|---|---|
-| 1 | 0:00–0:25 | **A typical Cheras Airbnb loses RM 1,059 a month** | 900 sq ft, lease RM 1,341; median Airbnb income RM 1,830; break-even RM 3,518, 2.6× the lease. "Arbinb" + team names | One big number | `arbitrage_analysis.md` D4 ⛔ |
+| 1 | 0:00–0:25 | **A typical Cheras Airbnb loses RM 1,059 a month** | 900 sq ft, lease RM 1,341; median Airbnb income RM 1,830; break-even RM 3,518, 2.6× the lease. "ZZKS" + team names | One big number | `arbitrage_analysis.md` D4 ⛔ |
 | 2 | 0:25–1:05 | **More Airbnbs, the same income: the average unit gets worse every year** | Supply +24.8% in 2025, revenue +2.05% (Airbtics). 97.7 in 100 KL/Selangor listings lose money at average demand ⛔. The losses have two causes: the wrong unit and too much rent | Big stat + 2 trend tiles | Airbtics; E1 ⛔ |
-| 3 | 1:05–1:45 | **Arbinb leases only the units that pay back, and never above our walk-away rent** | Lease → furnish → host. Every listing gets YES / close call / NO and the most rent we would pay. We pay the owner a fixed rent; we carry the loss, so we must refuse | 3-step flow | `plan.md` |
-| 4 | 1:45–2:25 | **We are built to say no; fee-based managers are built to say yes** | 2×2: who carries the loss (owner / operator) × how units are chosen (take what owners offer / one rule / priced per unit). Managers: fee on each unit, owner carries the loss (145 managers, 6,277 KL listings; Awesome Stay 589, Guestonic 326, Cobnb 301). Hosts: one rule, 2.5–3× the rent (Truvi). Arbinb: carries the loss, prices each unit | 2×2 grid | Airbtics; Truvi |
+| 3 | 1:05–1:45 | **ZZKS leases only the units that pay back, and never above our walk-away rent** | Lease → furnish → host. Every listing gets YES / close call / NO and the most rent we would pay. We pay the owner a fixed rent; we carry the loss, so we must refuse | 3-step flow | `plan.md` |
+| 4 | 1:45–2:25 | **We are built to say no; fee-based managers are built to say yes** | 2×2: who carries the loss (owner / operator) × how units are chosen (take what owners offer / one rule / priced per unit). Managers: fee on each unit, owner carries the loss (145 managers, 6,277 KL listings; Awesome Stay 589, Guestonic 326, Cobnb 301). Hosts: one rule, 2.5–3× the rent (Truvi). ZZKS: carries the loss, prices each unit | 2×2 grid | Airbtics; Truvi |
 | 5 | 2:25–3:00 | **A RM 2.2 bn market; we want the best 2 in 100 units, not the most** | Funnel: 71,101 holiday homes, RM 2.2 bn (DOSM 2025) → 27,302 in KL + Selangor → YES units ⛔ of 13,592 listings → buildings ⛔. Demand: 42.2 m visitors in 2025, +11.2%. Growth: the same screen in Penang and Johor (slide 9) | Funnel | DOSM via RinggitPlus / EdgeProp; SAYS; E1 ⛔ |
 | 6 | 3:00–3:45 | **Our edge 1: a walk-away rent for every unit before we negotiate** | Example Cheras 3-room: owner asks RM 1,487; our maximum RM 474 ⛔ → we walk away. Lease model on buildings it had never seen: off by RM 223 a month vs RM 283 for the simple rule. Where to hunt for cheap leases: AUC 0.69 vs 0.49 by chance | One example left, 2 proof numbers right | `reports/sealed_test.md`; D4 ⛔ |
 | 7 | 3:45–4:25 | **Our edge 2: we model only where it beats the simple rule** | 3-row table: lease rent (model wins, RM 223 vs 283) · where to hunt (model wins, AUC 0.69) · Airbnb income (rule kept, RM 343 vs 346). Verdict cutoff set by the cost of each mistake. 39 analysis mistakes caught and logged | Table | `reports/sealed_test.md`, `docs/agent_mistakes_log.md` |
