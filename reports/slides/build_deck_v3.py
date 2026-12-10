@@ -86,13 +86,9 @@ else:
     funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right">{PEND}</td></tr>'
 
 mistakes = len(re.findall(r"^\| \d+ \|", (ROOT / "docs" / "agent_mistakes_log.md").read_text(), re.M))
-hc_lease, hc_be = num(grab(ana, r"lease RM ([\d,]+), median gross")), num(grab(ana, r"Break-even gross RM ([\d,]+)"))
 
 fill = {
     "RUN_NOTE": "screen numbers from the run after fixes F1–F6" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F6",
-    "HC_LOSS": c(-num(grab(ana, r"Formula here: RM (-[\d,]+) a month"))),
-    "HC_LEASE": c(hc_lease), "HC_GROSS": grab(ana, r"median gross RM ([\d,]*\d)"), "HC_BE": c(hc_be),
-    "HC_MULT": f"{hc_be / hc_lease:.1f}",
     "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.0f}',
     "N": str(cnt["n"]), "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
     "CK_ALL": str(LC["ck_listings"]), "CK_ALL_S": c(LC["ck_listings"]),
@@ -123,7 +119,6 @@ fill = {
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
     "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
 }
-assert fill["HC_LEASE"] == "1,341", fill["HC_LEASE"]
 
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 html = (D / "deck_v3_src.html").read_text()
