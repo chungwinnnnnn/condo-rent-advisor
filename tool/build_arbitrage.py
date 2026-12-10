@@ -15,6 +15,7 @@ Light mode only (10 Dec). Location map under the inputs: OpenStreetMap rail line
 data/external/yes_building_coords.csv (Nominatim), other buildings at their area centre (tool/area_coords.csv).
 Run from repo root after notebooks 09 and 14:  python tool/build_arbitrage.py
 """
+import base64
 import json
 from pathlib import Path
 
@@ -86,8 +87,8 @@ HTML = r"""<!DOCTYPE html>
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
 /* app bar */
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;height:56px;padding:0 24px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.zlogo{height:22px;width:auto;display:block}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
-.logo{width:22px;height:22px;border-radius:6px;background:var(--ink);display:grid;place-items:center;color:var(--panel);font:800 12px system-ui}
 .tag{font:600 11px system-ui;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .tabs{display:flex;gap:2px;background:var(--soft);border-radius:8px;padding:3px}
 .tabs button{border:0;background:none;color:var(--ink2);font:600 13px system-ui,sans-serif;padding:5px 12px;border-radius:6px;cursor:pointer}
@@ -185,7 +186,7 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
  :root{--bg:#fff;--panel:#fff;--ink:#000;--ink2:#444;--soft:#eee;color-scheme:light}}
 </style></head><body>
 <header class="bar">
- <div class="brand"><span class="logo">Z</span>ZZKS Deal Desk <span class="tag">Internal</span></div>
+ <div class="brand"><img class="zlogo" src="__LOGO__" alt="ZZKS">Deal Desk <span class="tag">Internal</span></div>
  <nav class="tabs" role="tablist">
   <button type="button" class="on" data-p="check">Screen a unit</button>
   <button type="button" data-p="deals">Pipeline</button>
@@ -526,6 +527,7 @@ def build_units():
 UNITS = build_units()
 
 out = (HTML.replace("__ARB__", json.dumps(A, separators=(",", ":"))).replace("__RENT__", json.dumps(R, separators=(",", ":")))
-       .replace("__MAP__", json.dumps(MAP, separators=(",", ":"))).replace("__UNITS__", json.dumps(UNITS, separators=(",", ":"))))
+       .replace("__MAP__", json.dumps(MAP, separators=(",", ":"))).replace("__UNITS__", json.dumps(UNITS, separators=(",", ":")))
+       .replace("__LOGO__", "data:image/png;base64," + base64.b64encode((ROOT / "tool" / "zzks_logo.png").read_bytes()).decode()))
 (ROOT / "tool" / "arbitrage.html").write_text(out)
 print(f"Wrote tool/arbitrage.html ({len(out) / 1e3:,.0f} KB)")
