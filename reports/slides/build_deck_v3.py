@@ -14,6 +14,7 @@ import json
 import re
 from pathlib import Path
 
+RAISE_RM = 20_000_000  # team decision (10 Dec): raise RM 20 m. The model is run only for 10 units; larger figures are scaled from it and labelled so
 ASK_UNITS = 10  # notebook 03's own rule: the size where the plan and base multiples stop rising (5→10 +0.41/+0.30, 10→20 +0.13/+0.14)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,6 +73,7 @@ for _d in A["deals"]:  # deal_cols: prop_name, area, region, n, yes, ...
 assert sum(_yes_area.values()) == A["yes_units"]["n"], "YES units by area must add up to the YES count"
 pick = curve.get(str(ASK_UNITS)) if (curve and ASK_UNITS) else None
 mult = lambda case: f'{pick[f"{case}_mult_p50"]:.2f}×' if pick else PEND
+RAISE_UNITS = (int(RAISE_RM / (pick["ask"] / ASK_UNITS)) // 10 * 10) if pick else None  # cash per unit of the 10-unit model, rounded down to tens
 plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND)
 
 FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup: house-rules check, stamping"),
@@ -87,21 +89,22 @@ if pick and "funds" in pick:  # curves made before 10 Dec have no use of funds: 
     assert abs(sum(f[k] for k, _ in FUND_ROWS) - pick["ask"]) < 1, "use of funds must add up to the ask"
     gross = sum(f[k] for k, _, _ in PIE)
     assert abs(gross + f["operations"] - pick["ask"]) < 1
+    k_sc = RAISE_RM / pick["ask"]  # same shares as the 10-unit model, scaled to the raise (not simulated at this size)
     arcs, legend, at = [], [], 0.0
     for k, lab, col in PIE:
         p = f[k] / gross * 100
         arcs.append(f'<circle r="15.915" cx="21" cy="21" pathLength="100" stroke="{col}" style="--p:{max(p - .6, .3):.2f};'
                     f'stroke-dashoffset:{-at:.2f}"><title>{lab}: RM {f[k]:,.0f} ({p:.0f}%)</title></circle>')
-        legend.append(f'<li><i style="background:{col}"></i><span>{lab}</span><b>RM {c(f[k])}</b><em>{p:.0f}%</em></li>')
+        legend.append(f'<li><i style="background:{col}"></i><span>{lab}</span><b>RM {f[k] * k_sc / 1e6:,.1f} m</b><em>{p:.0f}%</em></li>')
         at += p
     net = f["operations"]
     funds = (f'<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of funds, RM {c(gross)} gross">'
-             + "".join(arcs) + f'<text x="21" y="20.2" text-anchor="middle" class="pie-n">RM {gross / 1000:,.0f}k</text>'
+             + "".join(arcs) + f'<text x="21" y="20.2" text-anchor="middle" class="pie-n">RM {gross * k_sc / 1e6:,.1f} m</text>'
              f'<text x="21" y="25" text-anchor="middle" class="pie-l">used over 24 months</text></svg>'
              f'<ul class="pie-leg">{"".join(legend)}</ul></div>'
              f'<div class="pie-net"><span>{"Less guest income, net of rent and running costs" if net < 0 else "Rent and running costs, less guest income"}</span>'
-             f'<b>{"−" if net < 0 else "+"}RM {c(abs(net))}</b></div>'
-             f'<div class="pie-net tot"><span>Total ask</span><b>RM {c(pick["ask"])}</b></div>')
+             f'<b>{"−" if net < 0 else "+"}RM {abs(net) * k_sc / 1e6:,.1f} m</b></div>'
+             f'<div class="pie-net tot"><span>Total raise</span><b>RM {RAISE_RM / 1e6:,.0f} m</b></div>')
 else:
     funds = (f'<div class="pie-net tot"><span>Use of funds</span><b>{PEND}</b></div>'
              f'<div class="pie-net tot"><span>Total ask</span><b>{"RM " + c(pick["ask"]) if pick else PEND}</b></div>')
@@ -133,11 +136,13 @@ fill = {
     "SOM_RM": (f'RM {A["yes_units"]["gross_sum"] * 12 / 1e6:,.1f} m' if "gross_sum" in A["yes_units"] else PEND),
     "BLD": c(A["yes_units"]["buildings"]),
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
-    "ASK_H": (f'We ask RM {c(pick["ask"])} to lease and run {ASK_UNITS} condos for 24 months.' if pick
+    "ASK_H": (f'We raise RM {RAISE_RM / 1e6:,.0f} million to lease and run about {RAISE_UNITS} condos.' if pick
               else f'RM {PEND} buys {PEND} units and the first building-level data in Cheras and Kajang.'),
     "FUNDS": funds,
     "ASK_UNITS": str(ASK_UNITS) if pick else PEND,
     "ASK_RM": c(pick["ask"]) if pick else PEND,
+    "RAISE_M": f"{RAISE_RM / 1e6:,.0f}", "RAISE_UNITS": str(RAISE_UNITS) if pick else PEND,
+    "LISTINGS_NEED": (f"{RAISE_UNITS / (cnt['YES'] / cnt['n']) / 1000:,.0f},000" if pick else PEND),
     "SIGN_END": str(-(-ASK_UNITS // 2)) if pick else PEND, "SIGN_END1": str(-(-ASK_UNITS // 2) + 1) if pick else PEND,
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
     "Y_CK": str(sum(_yes_area.get(a, 0) for a in ("Cheras", "Kajang"))),

@@ -243,13 +243,13 @@ __STEPS__
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--green);border:5px solid var(--green)"></div>
     <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Month 0</div>
     <div class="n" style="font-size:40px;margin:4px 0 8px">Raise</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">RM __ASK_RM__ for __ASK_UNITS__ units</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">RM __RAISE_M__ million for about __RAISE_UNITS__ units</div>
    </div>
    <div class="fade d2" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
     <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months 1–__SIGN_END__</div>
     <div class="n" style="font-size:40px;margin:4px 0 8px">Sign</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">2 units a month. <b>Puchong (__Y_PUCHONG__ YES)</b> and <b>Rawang (__Y_RAWANG__ YES)</b> first. Hand check each building</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">First __ASK_UNITS__ units, 2 a month. <b>Puchong (__Y_PUCHONG__ YES)</b> and <b>Rawang (__Y_RAWANG__ YES)</b> first. Hand check each building</div>
    </div>
    <div class="fade d3" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
@@ -261,7 +261,7 @@ __STEPS__
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
     <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months 13–24</div>
     <div class="n" style="font-size:40px;margin:4px 0 8px">Grow</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Expand to the <b>__BLD__ buildings</b> with a YES unit in KL and Selangor, using our own results</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Screen every new listing file and lease each YES unit, starting with the <b>__BLD__ buildings</b> that pass today</div>
    </div>
    <div class="fade d5" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
@@ -305,10 +305,10 @@ __STEPS__
  <div class="kick">Ask</div>
  <h2 style="font-size:58px;margin-bottom:26px">__ASK_H__</h2>
  <div class="grid" style="grid-template-columns:1.15fr 1fr;align-items:start;gap:30px">
-  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · __ASK_UNITS__ YES units, sized on the low case</div>
+  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · shares from our 10-unit model</div>
 __FUNDS__</div>
   <div class="grid" style="gap:20px">
-   <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>When you get it back</b> · multiple at month 24</div>
+   <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>When you get it back</b> · first __ASK_UNITS__ units, month 24</div>
     <div style="display:flex;gap:40px;align-items:flex-end">
      <div><div class="n" style="font-size:76px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px">our plan: our cost levers, average demand</div></div>
      <div><div class="n" style="font-size:76px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px">top-quarter hosting</div></div>
@@ -317,7 +317,7 @@ __FUNDS__</div>
    <div class="fade d3"><span class="pill" style="font-size:34px">ZZKS leases only condos that make money.</span></div>
   </div>
  </div>
- <div class="src">Ask = 90th-percentile cash need in the low case (lease at asking, furniture RM 25,000 a unit, cleaning RM 250 a stay) + 20%, rounded up. Multiples at month 24, median of 2,000 runs. Source: notebook 03.</div>
+ <div class="src">Notebook 03 models the first __ASK_UNITS__ units (RM __ASK_RM__, low case + 20%, 2,000 runs). The RM __RAISE_M__ m split and the __RAISE_UNITS__ units are scaled from it, not simulated. At today's YES rate (__YES__ of __N_S__), __RAISE_UNITS__ units need about __LISTINGS_NEED__ listings screened.</div>
 </section>
 <div class="nav"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>
 <div class="pg" id="pg"></div>

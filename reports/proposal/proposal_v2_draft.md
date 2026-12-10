@@ -10,8 +10,8 @@ Airbnb rental arbitrage looks easy: lease a condo, furnish it, let it by the nig
   - A typical 900 sq ft Cheras unit leased at RM 1,341 a month loses about RM 1,000 a month at a typical Airbnb's income.
   - To break even it would have to out-earn 7 in 10 local Airbnbs. [arbitrage_analysis.md D4, E1]
 - **What we ask for:**
-  - RM 140,000 to run 2 units for 7 months.
-  - Then a gate decides whether we raise RM 140,000 more for 3 more units. [money_summary.json]
+  - RM 20 million to lease and run about 430 condos (team decision, 10 Dec).
+  - Our model is run for the first 10 units (RM 460,000). The RM 20 million figures are scaled from it, not simulated. [money_summary.json]
 
 ## 2. The data
 
@@ -79,37 +79,43 @@ We fixed both. **37 of 13,534 listings now pass** (3 in 1,000), in 25 buildings.
 
 ## 4. The money
 
-**Plan:**
-- RM 140,000 funds 2 units for 7 months: deposits, furniture, leases and running costs.
-- **Gate (months 4–6):** both units must reach break-even, adjusted for season.
-- **If the gate fails:** we wind down at month 7. Deposits come back, the furniture sells at 30% of cost, and we pay 2 months' lease to leave.
-- **If it passes:** we raise RM 140,000 more for 3 more units.
+**The raise: RM 20 million, for about 430 units.**
+- Cash per unit comes from our model of the first 10 units: RM 460,000 ÷ 10 = RM 46,000 a unit, so RM 20 million covers about 430 units.
+- The model sizes the cash for the low case (lease at asking, furniture RM 25,000 a unit, cleaning RM 250 a stay): the 90th-percentile cash need + 20%. [money_summary.json, curve, 10 units]
 
-**Cases (10,000 simulated pilots each):**
+**Use of funds (shares from the 10-unit model, scaled to RM 20 million; not simulated at this size):**
 
-| Case (assumptions) | Value of the RM 140k at month 7, median | Gate passes |
-|---|---|---|
-| Low (average host, lease at asking, high costs) | −RM 97k | 29% |
-| Base (average host, lease 0–5% below asking) | −RM 36k | 30% |
-| High (top-quarter host, lease 15% below asking) | +RM 21k | 62% |
+| Use | Amount |
+|---|---|
+| Furniture | RM 10.9 m (44%) |
+| Staff, software, insurance | RM 8.3 m (34%) |
+| Buffer (20% + rounding) | RM 3.6 m (15%) |
+| Lease deposits (refundable) | RM 1.7 m (7%) |
+| Setup and stamping | RM 0.2 m (1%) |
+| Less guest income, net of rent and running costs | −RM 4.7 m |
+| **Total raise** | **RM 20 m** |
+
+**Return at month 24, first 10 units (median of 2,000 simulated runs per case):**
+
+| Case | Multiple of money in |
+|---|---|
+| High (top-quarter host) | 3.80× |
+| Our plan (lease 15% below asking, our cost levers, average demand) | 1.97× |
+| Base (average host) | 1.60× |
+| Low (average host, lease at asking, high costs) | 0.75× |
 
 [money_summary.json]
 
-- **Worst case:** the worst 1 in 100 pilots loses RM 119k of the RM 140k.
-- **If the gate passes and all 5 units run for 24 months:**
-  - high case: median cash +RM 264k;
-  - base case: −RM 36k.
-
 **What this means:**
-- With average-host income the business loses money, and we say so.
-- It works only if ZZKS earns like a top-quarter host. At that income, 20 in 100 listings pass instead of 3 in 1,000.
-- The RM 140,000 buys a capped, early answer to that one question.
+- The returns above are modelled for 10 units only. We have not modelled 430 units.
+- The model leases the best units first, so each extra unit adds less: the plan multiple is 1.97× at 10 units and 2.10× at 20.
+- At today's YES rate (37 of 13,534 listings), 430 units need about 157,000 listings screened. The March 2023 file has 19,991 listings for KL and Selangor, so the raise depends on new listing files and new cities.
 - **How ZZKS aims to beat the average host:**
   - lease below asking: our maximum-rent figure is the negotiating line;
   - furnish at the low end of the cost range;
   - run cleaning and pricing for a cluster of units, not one;
   - pick buildings where Airbnb guests already stay.
-  The pilot measures whether this works before more money goes in.
+- The stop rule caps the loss on each unit: 3 months in a row below break-even, we leave the lease.
 
 ## 5. What can go wrong
 
