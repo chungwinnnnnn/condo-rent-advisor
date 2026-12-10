@@ -253,11 +253,11 @@ SIZES = [n for n in (5, 10, 20, 40) if n <= len(best)]
 CURVE_CASES = {"low": CASES["low"], "base": CASES["base"], "plan": PLAN, "high": CASES["high"]}
 
 
-def company(units, case, rng):
-    """No gate: units start 2 a month, best first; stop rule per unit; overheads for the whole 24 months."""
+def company(units, case, rng, pace=None):
+    """No gate: units start 2 a month (or `pace`), in the order given; stop rule per unit; overheads for the whole 24 months."""
     runs = []
     for i in range(len(units)):
-        start = i // ASSUME["sign_per_month"]
+        start = i // (pace or ASSUME["sign_per_month"])
         if start < H:
             runs.append(run_unit(draw_unit(units.iloc[i], case, rng), start))
     cash = sum(r["cash"] for r in runs)
@@ -340,6 +340,42 @@ ax.set_xlabel("Month of the pilot"); ax.set_ylabel("Cumulative cash, RM thousand
 ax.set_title("Pilot cash: 5 units in two tranches (excludes deposits and furniture coming back)", fontsize=10)
 ax.legend(fontsize=8, frameon=False); ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "pilot_cumulative_cash.png")
+# ------------------------------------------------------------------ scale run: 430 units (added 10 Dec, team decision)
+# The team raises RM 20 m, about 430 units at the 10-unit model's cash per unit. Today's screen has only 37 YES units, so
+# each run draws 430 units WITH REPLACEMENT from them: it assumes that the YES units found in future listing files look
+# like today's YES units (all 37, not only the best). Units sign at SCALE_PACE a month (assumption), so all are live by
+# month 18. Staff grow with units (1 coordinator per 25). Own generator, so every number above stays the same.
+SCALE_UNITS, SCALE_PACE = 430, 24
+N_SCALE = 30 if FAST else 300
+rng_s = np.random.default_rng(SEED + SCALE_UNITS)
+say("", f"## Scale run: {SCALE_UNITS} units (added 10 Dec; {N_SCALE:,} runs per case)", "",
+    f"Units drawn with replacement from the {len(Y)} YES units (future YES units assumed to look like today's); "
+    f"{SCALE_PACE} signed a month, all live by month {int(np.ceil(SCALE_UNITS / SCALE_PACE))}; 1 coordinator per "
+    f"{ASSUME['units_per_coordinator']} units. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.", "")
+res_s = {c: [company(Y.iloc[rng_s.integers(0, len(Y), SCALE_UNITS)].reset_index(drop=True), case, rng_s, pace=SCALE_PACE)
+             for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
+ask_s = float(np.ceil(q([x["need"] for x in res_s["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 100_000) * 100_000)
+mult_s = {c: [(ask_s + x["end"]) / ask_s for x in r] for c, r in res_s.items()}
+need90_s = q([x["need"] for x in res_s["low"]], 90)
+rep_s = min(res_s["low"], key=lambda x: abs(x["need"] - need90_s))
+scale_out = dict(units=SCALE_UNITS, pace=SCALE_PACE, runs=N_SCALE, ask=ask_s,
+                 funds={c: float(v) for c, v in rep_s["parts"].items()} | {"buffer": ask_s - float(rep_s["need"]), "peak_month": rep_s["peak_month"]},
+                 **{f"{c}_mult_p{p}": float(q(mult_s[c], p)) for c in CURVE_CASES for p in (10, 50, 90)},
+                 **{f"{c}_end_p50": float(q([x["end"] for x in res_s[c]], 50)) for c in CURVE_CASES},
+                 **{f"{c}_loss_share": float(np.mean([x["end"] < 0 for x in res_s[c]])) for c in CURVE_CASES},
+                 plan_run_rate_p50=float(q([x["run_rate"] for x in res_s["plan"]], 50)),
+                 base_run_rate_p50=float(q([x["run_rate"] for x in res_s["base"]], 50)))
+say(f"Ask: RM {ask_s:,.0f}.", "", "| Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |",
+    "|---|---|---|---|")
+for c in CURVE_CASES:
+    say(f"| {c} | {q(mult_s[c], 50):.2f}x ({q(mult_s[c], 10):.2f}-{q(mult_s[c], 90):.2f}) | "
+        f"{scale_out[f'{c}_end_p50']:,.0f} | {scale_out[f'{c}_loss_share']:.0%} |")
+say("", "Use of funds (low-case run at the 90th-percentile need): " + ", ".join(
+    f"{k} {v:,.0f}" for k, v in scale_out["funds"].items()) + ".",
+    "Limits: 430 YES units do not exist in today's data (37 do); drawing with replacement repeats them and ignores that "
+    "each new unit tends to be worse than the last; 24 leases signed a month is untested; one market's demand is assumed "
+    "not to fall when ZZKS adds 430 listings to it.")
+
 summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),
            "pool_yes": len(Y), "pool_buildings": int(Y.prop_name.nunique())} | {
     f"{n}_end_p{p}": float(q([x["end"] for x in R[n]], p)) for n in CASES for p in (10, 50, 90)} | {
@@ -351,6 +387,6 @@ summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all
     f"plan_end_p{p}": float(q(ep, p)) for p in (10, 50, 90)} | {
     f"t1_plan_p{p}": float(q([x["end"] for x in T1_plan], p)) for p in (10, 50, 90)} | {
     "plan_gate": float(np.mean([x["go"] for x in R_plan])),
-    "curve": {str(n): v for n, v in curve.items()}, "fast_run": FAST}
+    "curve": {str(n): v for n, v in curve.items()}, "scale": scale_out, "fast_run": FAST}
 (ROOT / "reports" / "money_summary.json").write_text(json.dumps(summary, indent=1))
 (ROOT / "reports" / "money_summary.txt").write_text("\n".join(out) + "\n")
