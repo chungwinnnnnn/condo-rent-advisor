@@ -152,7 +152,6 @@ fill = {
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
     "Y_CK": str(sum(_yes_area.get(a, 0) for a in ("Cheras", "Kajang"))),
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
-    "PB_BASE": f'{SC["payback"]["base"]["p50"]:.0f}', "PB_PLAN": f'{SC["payback"]["plan"]["p50"]:.0f}',
     "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
 }
 
