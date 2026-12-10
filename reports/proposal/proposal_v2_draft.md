@@ -16,7 +16,7 @@ Airbnb rental arbitrage looks easy: lease a condo, furnish it, let it by the nig
 - **Cleaning:** we fixed rents and sizes stored as text, removed placeholder and extreme values, and removed 5,225 re-posts of the same unit **before** any test, so a copy of a unit could not sit in both training and test data.
 - **Check:** our cleaned data gives the brief's medians exactly: RM 1,800 fully furnished and RM 1,000 not furnished.
 - **Result:** 13,534 high-rise listings in about 2,700 buildings. Cheras and Kajang have 2,104, enough to test there separately.
-- **Furnishing premium:** within the same building, a fully furnished unit rents about 24% more than an empty one (about RM 242 a month), not the raw 80% gap. Long-term tenants pay little for furniture; Airbnb guests need it.
+- **Furnishing premium:** within the same building, a fully furnished unit rents about 24% more than an empty one (about RM 242 a month), not the raw 80% gap.
 
 **Airbnb income (our revenue).** We used AirROI market pages for 27 Airbnb markets in KL and Selangor, up to October 2026: nightly rate, occupancy, season pattern and income by bedrooms.
 - **Why it fits:** no open dataset of Malaysian Airbnb results exists (Inside Airbnb has no Malaysian city).
@@ -38,14 +38,14 @@ The decision has three parts. We tested each part against a simple rule an opera
 
 **How we tested the lease model** (two designs, as the brief asks: a random split, and a split by building):
 - **Known buildings:** the simple building rule is as good as the model (RM 224 vs RM 232 in Cheras + Kajang, 10 repeated tests). The model helps for new buildings, so the tool blends both.
-- **Honest limits:** we chose LightGBM on development data alone (RM 304; XGBoost RM 310). Plain multiple regression is close (RM 314) and ties in Cheras + Kajang (RM 219 vs RM 223). We read the sealed test once to report that choice and once more, in a tuning check, only to report. Its buildings had been used in earlier checks, so fresh listings are the true test.
+- **Honest limits:** we chose LightGBM on development data alone (RM 304; XGBoost RM 310). Plain multiple regression is close (RM 314) and ties in Cheras + Kajang (RM 219 vs RM 223). The sealed test was read once to report that choice and once in a tuning check; its buildings had been used in earlier checks.
 
 **The decision rule:**
 - **Inputs:** for each unit, we simulate 4,000 possible years (seed 42). Each year draws Airbnb income from the market's spread, the season pattern, costs within their low–high range, and the negotiated lease.
 - **YES** needs a profit in a normal month and a high enough chance of repaying the furniture within 12 months. The bar is loss if wrong ÷ (loss if wrong + gain if right); loss if wrong = 70% of the furniture plus 2 months' lease to leave.
 - **What YES means:** a typical YES unit makes RM 155 a month, has a 35% chance of repaying its furniture in year one, and pays it back in 26 months: a good bet on average, not a likely profit.
 
-**The decision tested in money.** No Airbnb results exist yet for these units, so we cannot test the verdict on outcomes; the pilot does that. What we can do is score each policy on the same simulated first years.
+**The decision tested in money.** With no Airbnb results yet for these units (the pilot gives them), we score each policy on the same simulated first years.
 
 | Policy | Units it would lease | Typical first year a unit | Chance of a loss |
 |---|---|---|---|
@@ -64,12 +64,12 @@ We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 bui
 ## 4. The money
 
 - Our money model runs 430 units, 300 simulated runs per case. Each run draws 430 units, with repeats, from today's 37 YES units: we assume the YES units in future listing files look like today's.
-- Units are signed 24 a month (assumption), so all are live by month 18. One coordinator per 25 units. Marketing costs 7% of guest income (US Small Business Administration guide of 7–8% for firms under $5 m, via Buildium).
+- Units are signed 24 a month (an untested assumption), so all are live by month 18. One coordinator per 25 units. Marketing costs 7% of guest income (US SBA guide, 7–8%).
 - The model needs RM 12.5 million: the 90th-percentile cash need in the low case (lease at asking, furniture RM 25,000 a unit, cleaning RM 250 a stay) + 20%.
 
-**Contingency from a stress test (real-estate and market risk).** The low case plus, at the same time: income per listing 18% lower (Airbnb supply +24.8% and revenue +2.05% in 2025, Airbtics); marketing at 10% of income; 18 leases a month; units drawn only from the weaker half of today's YES units. The stress need is RM 13.4 million (90th percentile + 20%), so the contingency is RM 0.9 million.
+**Contingency from a stress test (real-estate and market risk).** The low case plus, at the same time: income per listing 18% lower (the supply-versus-revenue gap in §1); marketing at 10% of income; 18 leases a month; units drawn only from the weaker half of today's YES units. The stress need is RM 13.4 million (90th percentile + 20%), so the contingency is RM 0.9 million.
 
-**Worst case.** A failed pilot loses at most RM 118,900 (worst 1 in 100 runs). At 430 units, the stress case loses money in every run, with a median loss of RM 7.6 million by month 24. "0% of runs lose money" below does not mean low risk. Each run redraws today's 37 units, so good and bad units average out, and a shock that hits all units at once (the stress test) loses money every time.
+**Worst case.** In 99 of 100 low-case runs, a failed pilot loses less than RM 118,900 of its RM 140,000. At 430 units, the stress case loses money in every run, with a median loss of RM 7.6 million by month 24. "0% of runs lose money" below does not mean low risk. Each run redraws today's 37 units, so good and bad units average out, and a shock that hits all units at once (the stress test) loses money every time.
 
 **Use of funds:**
 
@@ -86,26 +86,24 @@ We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 bui
 | Less guest income, net of rent and running costs | −RM 4.5 m |
 | **Total raise** (lines rounded to RM 0.1 m) | **RM 20 m** |
 
-**Return at month 24 (median multiple; deposits back, furniture sold at 30% of cost):**
+**Return at month 24 on the RM 12.5 m drawn (median multiple; deposits back, furniture sold at 30% of cost):**
 
-| Case | On RM 12.5 m drawn | On all RM 20 m | Runs that lose money |
-|---|---|---|---|
-| High (top-quarter host) | 4.06× | 2.91× | 0% |
-| Our plan (lease 15% below asking, our cost levers, average demand) | 2.00× | 1.63× | 0% |
-| Base (average host) | 1.49× | 1.31× | 0% |
-| Low (average host, lease at asking, high costs) | 0.72× | 0.82× | 98% |
+| Case | Multiple | Runs that lose money |
+|---|---|---|
+| High (top-quarter host) | 4.06× | 0% |
+| Our plan (lease 15% below asking, our cost levers, average demand) | 2.00× | 0% |
+| Base (average host) | 1.49× | 0% |
+| Low (average host, lease at asking, high costs) | 0.72× | 98% |
 
 **How the money is released.** The RM 20 million is committed at the start and paid out in stages:
 - **Stage 1, RM 0.14 m: 2 units.** At month 7, both units must break even in months 4–6 (season-adjusted). Chance of passing: 30% for an average host, 62% for a top-quarter host. If they fail, we wind down (worst case above).
 - **Stage 2, RM 0.46 m: 10 units,** the best-ranked first. The next stage is paid only if they break even.
-- **Stage 3, RM 12.5 m + RM 0.9 m contingency: up to 430 units,** paid as new listing files yield new YES units. Today's file has 37. At today's YES rate (37 of 13,534 listings), 430 units need about 157,000 listings screened.
+- **Stage 3, the rest of the RM 12.5 m + RM 0.9 m contingency: up to 430 units** (stages 1–2 are its first units), paid as new listing files yield new YES units. Today's file has 37. At today's YES rate (37 of 13,534 listings), 430 units need about 157,000 listings screened.
 - **Stage 4, RM 6.6 m: new cities,** only after stage 3 units earn at least the base case.
 
 **Limits:**
 - Drawing with repeats assumes each new unit is as good as today's average YES unit. The best units come first, so later units earn less: the 5th-best unit is expected to make RM 353 a month in the base case, the 10th-best RM 183 and the 20th-best RM 129.
-- Signing 24 leases a month is untested.
 - **How ZZKS aims to beat the average host:** lease below asking (our maximum-rent figure is the negotiating line); furnish at the low end of the cost range; run cleaning and pricing for a cluster of units; pick buildings where Airbnb guests already stay.
-- The stop rule caps the loss on each unit: 3 months in a row below break-even, we leave the lease.
 
 ## 5. What can go wrong
 
