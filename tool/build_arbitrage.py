@@ -1,8 +1,8 @@
 """Build tool/arbitrage.html: the in-house deal screen. One self-contained page that works offline.
 
 Design: checkpoint 3 (D3 + 10 improvements), docs/ideation/arbitrage/checkpoint_3.md.
-- The verdict reuses the 10,000 seed-42 draws exported by notebooks/14_arbitrage_screen.py, so a listing gets the
-  same chance, cutoff and verdict as in the deal screen (tests/test_arbitrage_tool.py checks 200 rows).
+- The verdict reuses the seed-42 draws (4,000; 10,000 only if the stability check fails) exported by notebooks/14_arbitrage_screen.py, so a listing gets the
+  same chance, cutoff and verdict as in the deal screen (tests/test_arbitrage_tool.cjs checks 200 rows).
 - The fair-rent check walks the LightGBM trees exported by notebooks/09_sewatepat.py (tool/sewatepat_params.json).
 Run from repo root after notebooks 09 and 14:  python tool/build_arbitrage.py
 """
@@ -188,7 +188,9 @@ function decide(u){
   Lsum+=0.7*fi+2*li;if(cash>=fi){wins++;Gsum+=cash-fi}}
  const p=wins/N,loss=Lsum/N,gain=wins?Gsum/wins:0,cut=gain>0?loss/(loss+gain):1;
  const furn=u.furn||15000,bp=monthProfit(gm,lease,a.adr,BASE,furn);
- let v=bp<0?"NO":p>cut?"YES":p>cut-A.close_band?"CLOSE CALL":"NO";  // checkpoint 4: a loss at the base case is always NOif(v==="YES"&&!a.own_page)v="CLOSE CALL";
+ let v=bp<0?"NO":p>cut?"YES":p>cut-A.close_band?"CLOSE CALL":"NO";  // checkpoint 4: a loss at the base case is always NO
+ if(v==="YES"&&!a.own_page)v="CLOSE CALL";  // no market page of its own (mistakes log #35: this line sat inside the comment above)
+ if(v==="YES"&&u.bname&&PLACE.has(u.bname.toLowerCase().trim()))v="CLOSE CALL";  // F3: a place name is not a building
  return{p,cut,gain,loss,bp,v,gm,bf,lease}}
 // the highest lease that still gives YES (verdict falls as the lease rises)
 function maxYesLease(u){if(!u.a.own_page)return null;const t=x=>decide({...u,lease:x,disc:0}).v==="YES";
@@ -220,7 +222,7 @@ $("skill").onclick=e=>{const b=e.target.closest("button");if(!b)return;skill=b.d
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p))};
 // paste parser: picks out rent, size, bedrooms, building and area; every field stays editable
-const PLACE=new Set(["kuala lumpur","selangor","kl",...A.areas.map(a=>a.area.toLowerCase())]);  // a building named only after a place is not a building match
+const PLACE=new Set(["kuala lumpur","selangor","kl",...A.areas.map(a=>a.area.toLowerCase())].filter(n=>!["i-city","solaris dutamas"].includes(n)));  // same exceptions as clean.PLACE_NOT  // a building named only after a place is not a building match
 const BNAMES=R.buildings.map(r=>r[0]).filter(n=>n.length>=5&&!PLACE.has(n.toLowerCase())).sort((x,y)=>y.length-x.length);
 function parse(t){const T=t.replace(/ /g," "),lo=T.toLowerCase();let m;
  if(m=T.match(/RM\s*([\d][\d,\s]{2,7})/i)){const v=+m[1].replace(/[,\s]/g,"");if(v>=300&&v<=30000)$("ask").value=v}

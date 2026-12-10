@@ -5,6 +5,7 @@ clean() returns a log of how many rows each step removed.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import numpy as np
@@ -95,3 +96,34 @@ def clean(df: pd.DataFrame) -> tuple[pd.DataFrame, list[tuple[str, int]]]:
 
     log.append(("clean rows", len(d)))
     return d.reset_index(drop=True), log
+
+
+# ---------------------------------------------------------------- arbitrage screen helpers (10 Dec)
+# Kept out of clean() on purpose: changing clean() would change the rent model (notebooks 01-09).
+STRATA_TYPES = r"condo|apartment|service|residence|studio|duplex|flat|soho|penthouse|loft"
+
+
+def strata_type_ok(property_type: pd.Series) -> pd.Series:
+    """True for strata units we would lease for Airbnb (condo, apartment, service residence, studio, duplex, flat,
+    SoHo, penthouse, loft). Landed, 'Others' and unknown labels are False; the screen reports what it dropped."""
+    return property_type.fillna("").str.lower().str.contains(STRATA_TYPES, regex=True)
+
+
+def building_key(name) -> str:
+    """One key per building for the 'one unit per building' rule: case, punctuation and word order ignored, and the
+    spelling 'apartmen' read as 'apartment' ("Harmoni Apartment" = "Apartment Harmoni" = "Apartmen Harmoni")."""
+    w = re.sub(r"[^a-z0-9 ]", " ", str(name).lower()).split()
+    return " ".join(sorted("apartment" if t == "apartmen" else t for t in w))
+
+
+PLACE_EXTRA = {"kuala lumpur", "selangor", "kl"}
+# Area labels that are also one named development, so a listing with this name IS a building (checked on the real
+# listings, 10 Dec: i-City 10 listings, all service residence/studio; Solaris Dutamas 6, listed under Mont Kiara).
+PLACE_NOT = {"i-city", "solaris dutamas"}
+
+
+def area_only_name(prop_name: pd.Series, areas) -> pd.Series:
+    """True when the 'building' is only a place name ("Puchong"): the listing has no real building. Same rule as the
+    tool's PLACE set (tool/build_arbitrage.py)."""
+    place = ({str(a).lower().strip() for a in areas} | PLACE_EXTRA) - PLACE_NOT
+    return prop_name.astype(str).str.lower().str.strip().isin(place)

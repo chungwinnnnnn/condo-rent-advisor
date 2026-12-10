@@ -13,8 +13,21 @@ How it works (every assumption is in ASSUME with its source or the word "assumpt
   tool's forecast (median). Stop rule per unit: 3 months in a row below break-even gross after the 3-month start
   -> exit: deposit back, furniture resold at 30%, 2 months' lease to leave.
 - 10,000 pilots per case (seed 42); we report the 10th / 50th / 90th percentile.
+
+Added 10 Dec (Sean: keep case A, maximise profit with levers we control; a simple ask with no gate). Run AFTER the
+existing simulations with the same random stream, so every earlier number is unchanged:
+- "Our plan" case: average (median) demand, as in the base case, but our cost levers: lease signed 15% below asking
+  (the maximum-lease offer; owners accepting it is NOT tested), furnishing RM 9k (low end, costs.md), cleaning RM 69 a
+  stay (AirROI median for company-run listings, from a search result; a teammate must check it by hand).
+- Sizing curve, no gate: N = 5, 10, 20, 40 units taken best-first, one per building. Each unit's base profit is shrunk
+  toward the YES median by its building's listing count (w = n / (n + 3), assumption; computed in notebook 14), because ranking by an estimate
+  favours estimates that are too high. Building names are matched ignoring case, punctuation, word order and the
+  spelling "apartmen"; place-name "buildings" are never YES (both from notebook 14, F3-F4). Units start 2 a month
+  (assumption); one coordinator (RM 3k) per 25 units (vendor heuristic: 20-35 units per coordinator).
+- `--fast` runs 300 pilots per case for a smoke test only; never quote its numbers.
 """
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -24,7 +37,9 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED, N_PILOT, H = 42, 10_000, 24
+FAST = "--fast" in sys.argv
+SEED, N_PILOT, H = 42, (300 if FAST else 10_000), 24
+N_CURVE = 300 if FAST else 2_000                 # sizing curve: pilots per case and size (40 units each is slow)
 A = json.loads((ROOT / "tool" / "arbitrage_params.json").read_text())
 S = pd.read_csv(ROOT / "reports" / "arbitrage_screen.csv")
 AREA = {(a["area"], a["region"]): a for a in A["areas"]}
@@ -42,7 +57,12 @@ ASSUME = {
     "ramp": (0.6, 3),                          # low case: 60% of gross in the first 3 months
     "gate_band": 0.20,                         # tranche-2 gate: revenue within +/-20% of the tool's forecast
     "seed_buffer": 0.20,                       # seed = 90th-percentile maximum cash need (low case) + 20%
+    "plan_lease": 0.85,                        # our plan: lease signed 15% below asking (max-lease offer; untested)
+    "plan_cleaning": 69,                       # AirROI median cleaning fee, company-run listings (search result; to check)
+    "sign_per_month": 2,                       # assumption: units signed and live per month
+    "units_per_coordinator": 25,               # vendor heuristic: 20-35 units per coordinator (Smoobu, Hostfully)
 }
+PLAN = dict(demand="p50", lease=(ASSUME["plan_lease"], ASSUME["plan_lease"]), costs="plan", ramp=False, founders=False)
 CASES = {
     # demand multiple on the median, lease multiple on asking, costs (cleaning, utilities, internet, furnishing), ramp
     "low":  dict(demand="p50", lease=(1.00, 1.00), costs="high", ramp=True,  founders=True),
@@ -82,7 +102,9 @@ def draw_unit(u, case, rng):
     med = a["p50"] * (a["p75"] / a["p50"] if case["demand"] == "p75" else 1.0) * bf
     k = rng.standard_normal()
     lease = u.lease * rng.uniform(*case["lease"])
-    if case["costs"] == "draw":
+    if case["costs"] == "plan":
+        clean, util, net, furn = ASSUME["plan_cleaning"], C["utilities"][1], C["internet"][1], C["furnishing"][0]
+    elif case["costs"] == "draw":
         clean, util, net, furn = (rng.triangular(*C[c]) for c in ["cleaning", "utilities", "internet", "furnishing"])
     else:
         j = 2 if case["costs"] == "high" else 0
@@ -209,6 +231,65 @@ say("", "## The ask (Sean, 9 Dec): the first 2 units only", "",
     "- What investors buy: proof of whether we can run like a top-quarter host, and the data no portal has: actual "
     "nightly rates, occupancy, cleaning cost and agreed leases per building, plus a live test of the tool's forecast.")
 
+# ------------------------------------------------------------------ added 10 Dec: our-plan case and sizing curve
+# Runs after every simulation above with the same generator, so the numbers above do not change.
+R_plan = [pilot(PLAN, rng) for _ in range(N_PILOT)]
+T1_plan = [pilot_t1(PLAN, rng) for _ in range(N_PILOT)]
+ep = [x["end"] for x in R_plan]
+say("", "## Our plan: average demand, our cost levers (added 10 Dec)", "",
+    f"Lease {1 - ASSUME['plan_lease']:.0%} below asking (untested with owners), furnishing RM {C['furnishing'][0]:,}, cleaning "
+    f"RM {ASSUME['plan_cleaning']} a stay (to be checked), utilities and internet at base. Demand stays at the market median.",
+    f"- 5-unit plan with the gate, cash at month 24 incl. deposits and furniture at 30%: {q(ep, 10):,.0f} / "
+    f"{q(ep, 50):,.0f} / {q(ep, 90):,.0f}; gate passes {np.mean([x['go'] for x in R_plan]):.0%}.",
+    f"- First 2 units, value at month 7: {q([x['end'] for x in T1_plan], 10):,.0f} / {q([x['end'] for x in T1_plan], 50):,.0f} / "
+    f"{q([x['end'] for x in T1_plan], 90):,.0f}.")
+
+
+# Building key, place-name flag and shrunk profit come from the screen (notebook 14, F3-F4), so both notebooks use
+# one definition. YES units with a place name as building are already CLOSE CALL there, so none is in Y.
+best = Y.sort_values("profit_shrunk", ascending=False).drop_duplicates("bkey")
+SIZES = [n for n in (5, 10, 20, 40) if n <= len(best)]
+CURVE_CASES = {"low": CASES["low"], "base": CASES["base"], "plan": PLAN, "high": CASES["high"]}
+
+
+def company(units, case, rng):
+    """No gate: units start 2 a month, best first; stop rule per unit; overheads for the whole 24 months."""
+    runs = []
+    for i in range(len(units)):
+        start = i // ASSUME["sign_per_month"]
+        if start < H:
+            runs.append(run_unit(draw_unit(units.iloc[i], case, rng), start))
+    cash = sum(r["cash"] for r in runs)
+    staff = ASSUME["staff_per_month"] * int(np.ceil(len(units) / ASSUME["units_per_coordinator"]))
+    cash = cash - (staff + ASSUME["software_insurance_per_month"] + (ASSUME["founders_time_low"] if case["founders"] else 0))
+    cum = np.cumsum(cash)
+    return dict(end=cum[-1] + sum(r["tied"] for r in runs), need=-cum.min(), run_rate=float(cash[-3:].mean()),
+                exits=sum(r["exit"] is not None for r in runs))
+
+
+say("", f"## Sizing without a gate: best units first (added 10 Dec; {N_CURVE:,} runs per case and size)", "",
+    f"Shortlist: {len(best):,} buildings after one-per-building matching and dropping area-only names "
+    f"(from {Y.prop_name.nunique():,} YES building names; key and shrinkage from notebook 14). Shrunk base profit of the n-th best unit: "
+    + ", ".join(f"n={n}: RM {best.profit_shrunk.iloc[n - 1]:,.0f}" for n in SIZES) + ".", "",
+    "Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 10,000. Multiple = (ask + cash at month 24 "
+    "incl. deposits and furniture at 30%) / ask, median.", "",
+    "| Units | Ask (RM) | " + " | ".join(f"{c.title()}: multiple (10th-90th)" for c in CURVE_CASES)
+    + " | Plan: profit a month by months 22-24, median (RM) |", "|---" * (3 + len(CURVE_CASES)) + "|")
+curve = {}
+for n in SIZES:
+    units = best.head(n)
+    res = {c: [company(units, case, rng) for _ in range(N_CURVE)] for c, case in CURVE_CASES.items()}
+    ask = float(np.ceil(q([x["need"] for x in res["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 10_000) * 10_000)
+    mult = {c: [(ask + x["end"]) / ask for x in r] for c, r in res.items()}
+    curve[n] = dict(ask=ask, **{f"{c}_mult_p{p}": float(q(mult[c], p)) for c in CURVE_CASES for p in (10, 50, 90)},
+                    plan_run_rate_p50=float(q([x["run_rate"] for x in res["plan"]], 50)),
+                    base_run_rate_p50=float(q([x["run_rate"] for x in res["base"]], 50)))
+    say(f"| {n} | {ask:,.0f} | " + " | ".join(f"{q(mult[c], 50):.2f}x ({q(mult[c], 10):.2f}-{q(mult[c], 90):.2f})"
+                                               for c in CURVE_CASES) + f" | {curve[n]['plan_run_rate_p50']:,.0f} |")
+say("", "Read: pick the size where the plan and base multiples stop rising. Limits: the best units are ranked on area-level "
+    "demand; the top-20 hand check (docs/ideation/arbitrage/hand_check_top20.csv) must clear them first; owners must "
+    "accept the lease offer; signing 2 units a month is an assumption.")
+
 say("", "## Assumptions", "")
 for k, v in ASSUME.items():
     say(f"- {k}: {v}")
@@ -224,6 +305,8 @@ for name in CASES:
     for m in range(H):
         rows.append(dict(case=name, month=m + 1, p10=q(M[:, m], 10), p50=q(M[:, m], 50), p90=q(M[:, m], 90)))
 pnl = pd.DataFrame(rows).round(0)
+if FAST:                                               # smoke test: print only, never overwrite the real outputs
+    sys.exit(0)
 pnl.to_csv(ROOT / "reports" / "pnl.csv", index=False)
 fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
 col = {"low": "#e6261f", "base": "#121417", "high": "#00a05a"}
@@ -245,6 +328,10 @@ summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all
     f"t1_{n}_p{p}": float(q([x["end"] for x in T1[n]], p)) for n in CASES for p in (10, 50, 90)} | {
     f"t1_{n}_gate": float(np.mean([x["go"] for x in T1[n]])) for n in CASES} | {
     "ask_rm": tranche1, "later_round_rm": seed - tranche1,
-    "base_staff0_p50": float(q(e0, 50))}
+    "base_staff0_p50": float(q(e0, 50))} | {
+    f"plan_end_p{p}": float(q(ep, p)) for p in (10, 50, 90)} | {
+    f"t1_plan_p{p}": float(q([x["end"] for x in T1_plan], p)) for p in (10, 50, 90)} | {
+    "plan_gate": float(np.mean([x["go"] for x in R_plan])),
+    "curve": {str(n): v for n, v in curve.items()}, "fast_run": FAST}
 (ROOT / "reports" / "money_summary.json").write_text(json.dumps(summary, indent=1))
 (ROOT / "reports" / "money_summary.txt").write_text("\n".join(out) + "\n")

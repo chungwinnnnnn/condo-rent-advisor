@@ -40,7 +40,7 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   const sample = Array.from({ length: 200 }, () => rows[Math.floor(rnd() * rows.length)]);
   const res = await page.evaluate(S => S.map(r => {
     const a = window.__arb.findArea(r.area, r.region);
-    const d = window.__arb.decide({ a, rooms: +r.rooms, lease: +r.lease, skill: "avg", disc: 0, furn: 15000 });
+    const d = window.__arb.decide({ a, rooms: +r.rooms, lease: +r.lease, skill: "avg", disc: 0, furn: 15000, bname: r.prop_name });
     return { p: d.p, cut: d.cut, bp: d.bp, v: d.v };
   }), sample);
   let worstP = 0, worstC = 0, worstB = 0, same = 0;
