@@ -6,11 +6,11 @@ Kaiden See, Sean Foong, Zakri Cockrell, Zane Lau · December 2026
 
 ## 1. The problem and the proposal
 
-Rental arbitrage means leasing a condominium on a long-term lease, furnishing it and letting it by the night on Airbnb. In Kuala Lumpur and Selangor, most units lose money once the lease is paid: a typical 900 sq ft Cheras unit leased at RM 1,341 a month loses about RM 1,000 a month at a typical Airbnb's income, and would need to out-earn 7 in 10 local Airbnbs to break even. ZZKS therefore leases only the few units that pass a data-driven screen. For every listing, the company makes one decision: whether to sign a 2-year lease at the asking rent of RM X (**YES, close call or NO**), and the highest rent it should accept.
+Rental arbitrage means leasing a condominium on a long-term lease, furnishing it and letting it by the night on Airbnb. In Kuala Lumpur and Selangor, most units lose money once the lease is paid: a typical 900 sq ft Cheras unit leased at RM 1,341 a month loses about RM 1,000 a month at a typical Airbnb's income, and would need to out-earn 7 in 10 local Airbnbs to break even. ZZKS therefore leases only the few units that pass a data-driven screen. For every listing, the company makes one decision: whether to sign a 2-year lease at the asking rent of RM X (**YES, close call or NO**), and the highest rent it should accept. The screen is built into an in-house tool, the ZZKS Deal Desk: staff paste a listing and receive the verdict, the expected monthly profit with its low–high range, the payback period and the highest rent to offer, with the same results as the analysis.
 
 The market is large but crowded. Holiday homes in Malaysia earned RM 2.2 billion in 2025 (DOSM). In the same year, Airbnb supply grew 24.8% while revenue grew only 2.05% (Airbtics), so the choice of unit now matters more than before. The 145 management firms that run 6,277 Kuala Lumpur listings (Airbtics) charge owners a fee and leave the loss with them. ZZKS carries the loss itself, which is why its edge lies in the units it declines.
 
-ZZKS seeks **RM 20 million** to lease, furnish and operate 430 condominiums, released in stages (Section 4); the first RM 0.14 million funds a 2-unit pilot. On the RM 12.5 million the model draws, the money returned at month 24 is 2.00 times the money invested under the company's plan, 1.49 times for an average host and 0.72 times in the low case, in which 98% of simulated runs lose money. In 99 of 100 low-case runs, a failed pilot loses less than RM 118,900; at full size, the stress case loses a median RM 7.6 million.
+ZZKS seeks **RM 20 million** to lease, furnish and operate 430 condominiums, released in stages (Section 4); the first RM 0.14 million funds a 2-unit pilot. On the RM 12.5 million the model draws, the money returned at month 24 is 2.00 times the money invested under the company's plan, 1.49 times for an average host and 0.72 times in the low case, in which 98% of simulated runs lose money. For an average host, operating cash repays the capital drawn by month 20. In 99 of 100 low-case runs, a failed pilot loses less than RM 118,900; at full size, the stress case loses a median RM 7.6 million.
 
 ## 2. The data
 
@@ -65,12 +65,14 @@ The financial model simulates 430 units over 300 runs per case. Each run draws 4
 
 **Return at month 24 on the RM 12.5 m drawn** (median; deposits returned, furniture sold at 30% of cost):
 
-| Case | Multiple | Runs that lose money |
-|---|---|---|
-| High (top-quarter host) | 4.06× | 0% |
-| Company plan (lease 15% below asking, cost levers, average demand) | 2.00× | 0% |
-| Base (average host) | 1.49× | 0% |
-| Low (average host, lease at asking, high costs) | 0.72× | 98% |
+| Case | Multiple | Runs that lose money | Capital repaid from operating cash (median month) |
+|---|---|---|---|
+| High (top-quarter host) | 4.06× | 0% | 5 |
+| Company plan (lease 15% below asking, cost levers, average demand) | 2.00× | 0% | 12 |
+| Base (average host) | 1.49× | 0% | 20 |
+| Low (average host, lease at asking, high costs) | 0.72× | 98% | 37 |
+
+**When investors are repaid.** Investors receive all free cash until the capital they have paid in is returned; after that, profits are shared on terms to be set in the term sheet. Operating cash repays the capital drawn by month 20 for an average host and by month 12 under the company plan. In the low case, it takes until about month 37 if operations continue and leases renew on the same terms (43% of runs by month 36, 98% by month 48). The low case's 0.72× is therefore the value of a wind-down at month 24, when the furniture is sold at 30% of cost; continuing to operate recovers the capital later.
 
 **Staged release.** The RM 20 million is committed at the outset and paid out in four stages. Stage 1 (RM 0.14 m) funds 2 units, serviced residences first; both must break even in months 4–6, season-adjusted, to pass the month-7 gate. The chance of passing is 30% for an average host and 62% for a top-quarter host, and a failed gate leads to a wind-down. Stage 2 (RM 0.46 m) funds 10 more units, best-ranked first, and stage 3 is paid only if these break even. Stage 3 (the remainder of the RM 12.5 m plus the RM 0.9 m contingency) scales to 430 units as new listing files yield YES units; at today's pass rate, this requires screening about 157,000 listings. Stage 4 (RM 6.6 m) funds expansion to new cities, only after stage 3 units earn at least the base case.
 
@@ -88,11 +90,11 @@ The financial model simulates 430 units over 300 runs per case. Each run draws 4
 
 ## 6. Conclusion
 
-Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS earns its return from the units it declines. The screen passes 3 in 1,000 listings and, in simulation, loses about RM 3,700 a unit a year less than the operators' 3× rule. Whether ZZKS can operate like a top-quarter host is a question the data cannot answer. The staged release allows investors to test it with a RM 0.14 million pilot before committing further capital.
+Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS earns its return from the units it declines. The screen passes 3 in 1,000 listings and, in simulation, loses about RM 3,700 a unit a year less than the operators' 3× rule. Whether ZZKS can operate like a top-quarter host is a question the data cannot answer. For an average host, investors' capital is repaid from operating cash by month 20. The staged release allows investors to test it with a RM 0.14 million pilot before committing further capital.
 
 ---
 
-## Appendix (outside the 5 pages): AI use, main prompts, the work of each member and agent mistakes
+## Appendix (outside the 5 pages): AI use, main prompts, the work of each member, agent mistakes and references
 
 ### A. AI disclosure
 
@@ -142,26 +144,26 @@ All 41 mistakes made by the AI agent and caught during the project, in the order
 | 5–8 | Four coding errors (date types, label slicing, type clash, name clash) | Crashes and printed output | Fixed in code |
 | 9 | Tool used furnished rent as the empty rent, about 37% too high | Compared with actual empty Cheras rents | Reference level set explicitly |
 | 10 | Two scripts gave different boosting errors (RM 235 vs RM 258) | Reports disagreed | Proposal quotes one script only |
-| 11 | Value claim used a different model from the tool | Sean's walkthrough | Recomputed from repeated tests |
-| 12 | All model comparisons rested on one lucky split | Sean asked about the sampling | Repeated tests by building |
+| 11 | Value claim used a different model from the tool | Team walkthrough of the analysis | Recomputed from repeated tests |
+| 12 | All model comparisons rested on one lucky split | Team asked how the data was sampled | Repeated tests by building |
 | 13 | Result tables excluded from the repository | A commit was refused | Ignore rule narrowed to data files |
 | 14 | "Sealed" test reused an earlier seed, so it was not unseen | Review against Lecture 2 | Disclosed in the proposal |
 | 15 | Tool gave two opposite answers for the same unit | Browser test | One decision rule throughout |
 | 16 | Draft claimed every model beats the rule in every round | Re-read against results | Wording corrected |
-| 17 | Tool map tiles blocked when opened from a file | Sean opened it on his laptop | Esri tiles; test counts tiles loaded |
-| 18 | Chart labels clipped | Sean's screenshot | Labels moved inside the chart |
+| 17 | Tool map tiles blocked when opened from a file | Team opened it on a laptop | Esri tiles; test counts tiles loaded |
+| 18 | Chart labels clipped | Team screenshot | Labels moved inside the chart |
 | 19 | Rent range covered only 77% of rents in unseen buildings | Gap review | Calibrated by building: 80% coverage |
 | 20 | Slide repeated the overclaim in #16 | Slide review | Reworded |
 | 21 | Changing the Doc font removed all bold | Rendered PDF | Bold re-applied |
 | 22 | "Use this area" did nothing after a search | Automated browser test | Event handling fixed |
 | 23 | Numbers clipped on three slides; demo video out of date | Screenshot of every slide | Layout fixed; video re-recorded |
-| 24 | Current area could not be re-selected in the tool | Sean, using the tool | Every pin opens the confirm card |
+| 24 | Current area could not be re-selected in the tool | Team, using the tool | Every pin opens the confirm card |
 | 25 | Report overstated a partial-furnishing loss (RM 500) | Compared tool chart with report | Recomputed per unit |
-| 26 | Gain chart scaled against itself, so it showed nothing | Sean's screenshot | One shared scale |
+| 26 | Gain chart scaled against itself, so it showed nothing | Team screenshot | One shared scale |
 | 27 | Scenario presets overwrote the owner's furniture quote | Browser test | Presets leave the quote unchanged |
-| 28 | 56 buildings under two spellings leaked into the new-building test | Sean asked for a check of the shuffling | Names merged; all tests rerun |
+| 28 | 56 buildings under two spellings leaked into the new-building test | Team asked for a check of the shuffling | Names merged; all tests rerun |
 | 29 | Interval resampled single listings, so it was too narrow | Same check | Whole buildings resampled |
-| 30 | Early random forest lacked random input subsets | Sean asked about the shuffling | Setting matched to later tests |
+| 30 | Early random forest lacked random input subsets | Team asked about the shuffling | Setting matched to later tests |
 | 31 | 77 listings had a number as their area; 65 buildings sat in two areas | Re-check of the cleaning | Each building takes one real area |
 | 32 | Building rule mixed furnishing levels, inflating empty rents | Tool checked against one building | Rule built on empty-equivalent rents |
 | 33 | Reviewer agent wrongly claimed smaller AirROI markets had no figures, leaving 16 usable | Another agent opened the page | Claim corrected; vote changed |
@@ -171,5 +173,34 @@ All 41 mistakes made by the AI agent and caught during the project, in the order
 | 37 | Noisy AirROI bedroom factors inflated large units (up to 3.28×) | Top buildings all in two areas | Capped at 1.78; must rise with rooms |
 | 38 | Figures from search summaries not on the cited pages | Each source page opened | Removed; sources listed as checked |
 | 39 | Two named developments treated as place names, never YES | First run on the real file | Exceptions added |
-| 40 | No council check: 176 of 215 YES units in Petaling Jaya | Sean asked for a hand check | Council rule added; YES 215 → 40 |
+| 40 | No council check: 176 of 215 YES units in Petaling Jaya | Team asked for a hand check | Council rule added; YES 215 → 40 |
 | 41 | Single rooms listed as whole units ranked at the top | Same hand check | Low rents capped at close call; YES 40 → 37 |
+
+### E. References
+
+Data
+- Ariewijaya (2023). *Rent pricing Kuala Lumpur, Malaysia* (mudah.my listings), Kaggle, CC BY 4.0. https://www.kaggle.com/datasets/ariewijaya/rent-pricing-kuala-lumpur-malaysi
+- AirROI (2026). Airbnb market data, Kuala Lumpur and Selangor markets. https://www.airroi.com/airbnb-data/malaysia/wilayah-persekutuan-kuala-lumpur/kuala-lumpur and https://airroi.com/airbnb-data/malaysia/selangor
+- Department of Statistics Malaysia (2026). Consumer Price Index by subclass (04110, actual rentals). https://open.dosm.gov.my/data-catalogue/cpi_5d
+- OpenStreetMap contributors. Area centre points and rail lines, ODbL. https://www.openstreetmap.org
+- Inside Airbnb, data coverage (no Malaysian city). https://insideairbnb.com/get-the-data/
+
+Market and competitors
+- DOSM via Malay Mail (7 Jul 2026). Malaysia's holiday homes generated RM2.2b in 2025. https://www.malaymail.com/news/malaysia/2026/07/07/malaysias-holiday-homes-generated-rm22b-in-2025-first-official-dosm-data-shows/226686
+- Airbtics (2026). Short-term rental market report 2025, Malaysia. https://airbtics.com/short-term-rental-market-report-2025-malaysia
+- Airbtics (2026). Top Airbnb management companies in Kuala Lumpur. https://airbtics.com/top-airbnb-management-companies-in-kuala-lumpur-malaysia
+- Cross-checks of Kuala Lumpur figures: AirDNA, https://www.airdna.co/vacation-rental-data/app/my/default/kuala-lumpur/overview; Airbtics, https://airbtics.com/annual-airbnb-revenue-in-kuala-lumpur-malaysia/; bnbcalc, https://www.bnbcalc.com/markets/my/kuala-lumpur
+- Truvi. Airbnb arbitrage (income-to-lease rule of 2.5–3×). https://truvi.com/blog/airbnb-arbitrage/
+
+Costs
+- Airbnb Help Centre, article 1857: host service fee (15.5% single fee, 2026).
+- Airbtics. Starting an Airbnb in Malaysia (furnishing cost by bedroom count); SpeedHome and PropertyGuru tenancy guides (deposits, furnishing).
+- Malaysia4U. Airbnb Malaysia Review 2026 (cleaning fee per stay); Unifi fibre price list (internet).
+- US Small Business Administration guidance on marketing budgets (7–8% of revenue), as reported by Buildium.
+
+Regulation
+- Majlis Bandaraya Petaling Jaya (2024). Garis panduan rumah penginapan. https://www.mbpj.gov.my/sites/default/files/garis_panduan_rumah_penginapan_mbpj_2024.pdf
+- The Star (9 Jan 2026). Cap on short-term rental stays still under review in Selangor. https://www.thestar.com.my/metro/metro-news/2026/01/09/cap-on-short-term-rental-stays-still-under-review-in-sgor
+- The Star (26 Oct 2026). Guidelines to regulate short-term rental accommodation being finalised. https://www.thestar.com.my/news/nation/2026/10/26/guidelines-to-regulate-short-term-rental-accommodation-being-finalised
+- The Star (24 May 2026). KL's short-term rental crisis: looped and closed. https://www.thestar.com.my/news/focus/2026/05/24/kl039s-short-term-rental-crisis-looped-and-closed
+- AirROI. Selangor short-term rental regulations. https://www.airroi.com/airbnb-data/malaysia/selangor/regulations

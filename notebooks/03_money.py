@@ -282,7 +282,7 @@ def company(units, case, rng, pace=None, mkt=0.0, dm=1.0):
     parts["marketing"] = float(mk[:k + 1].sum())
     parts["operations"] = -cum[k] - sum(parts.values())   # rent and running costs minus guest income, exits, to month k
     return dict(end=cum[-1] + sum(r["tied"] for r in runs), need=-cum.min(), run_rate=float(cash[-3:].mean()),
-                exits=sum(r["exit"] is not None for r in runs), parts=parts, peak_month=k + 1)
+                exits=sum(r["exit"] is not None for r in runs), parts=parts, peak_month=k + 1, cum=cum)
 
 
 say("", f"## Sizing without a gate: best units first (added 10 Dec; {N_CURVE:,} runs per case and size)", "",
@@ -388,6 +388,31 @@ scale_out = dict(units=SCALE_UNITS, pace=SCALE_PACE, runs=N_SCALE, ask=ask_s,
                  plan_run_rate_p50=float(q([x["run_rate"] for x in res_s["plan"]], 50)),
                  base_run_rate_p50=float(q([x["run_rate"] for x in res_s["base"]], 50)),
                  marketing_share=ASSUME["marketing_share"], stress=stress_out)
+
+
+def payback_month(x):
+    """Month when cumulative operating cash (deposits and furniture still held) is back to zero after its low point.
+    Past month 24, extrapolated at the run rate of months 22-24 (assumption: leases renew on the same terms)."""
+    k = int(np.argmin(x["cum"]))
+    hit = np.where(x["cum"][k:] >= 0)[0]
+    if len(hit):
+        return float(k + hit[0] + 1)
+    return float(H + -x["cum"][-1] / x["run_rate"]) if x["run_rate"] > 0 else float("inf")
+
+
+pb = {c: [payback_month(x) for x in r] for c, r in res_s.items()}
+scale_out["payback"] = {c: dict(p50=float(np.median(v)), share_by_36=float(np.mean(np.array(v) <= 36)),
+                                share_by_48=float(np.mean(np.array(v) <= 48)), never=float(np.mean(np.isinf(v))))
+                        for c, v in pb.items()}
+scale_out["run_rate_p50"] = {c: float(q([x["run_rate"] for x in r], 50)) for c, r in res_s.items()}
+say("", "Payback of the money drawn from operating cash (month cumulative cash returns to zero; after month 24, extrapolated "
+    "at the months 22-24 run rate, leases assumed to renew on the same terms):", "",
+    "| Case | Median month | Paid back by month 36 | By month 48 | Never (run rate <= 0) | Run rate, months 22-24 (RM a month) |",
+    "|---|---|---|---|---|---|")
+for c in CURVE_CASES:
+    b = scale_out["payback"][c]
+    say(f"| {c} | {b['p50']:.0f} | {b['share_by_36']:.0%} | {b['share_by_48']:.0%} | {b['never']:.0%} | "
+        f"{scale_out['run_rate_p50'][c]:,.0f} |")
 say(f"Ask: RM {ask_s:,.0f}.", "", "| Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |",
     "|---|---|---|---|")
 for c in CURVE_CASES:
