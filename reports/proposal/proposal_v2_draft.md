@@ -96,7 +96,7 @@ We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 bui
 | Low (average host, lease at asking, high costs) | 0.72× | 98% |
 
 **How the money is released.** The RM 20 million is committed at the start and paid out in stages:
-- **Stage 1, RM 0.14 m: 2 units.** At month 7, both units must break even in months 4–6 (season-adjusted). Chance of passing: 30% for an average host, 62% for a top-quarter host. If they fail, we wind down (worst case above).
+- **Stage 1, RM 0.14 m: 2 units** (serviced residences first, §5). At month 7, both units must break even in months 4–6 (season-adjusted). Chance of passing: 30% for an average host, 62% for a top-quarter host. If they fail, we wind down (worst case above).
 - **Stage 2, RM 0.46 m: 10 units,** the best-ranked first. The next stage is paid only if they break even.
 - **Stage 3, the rest of the RM 12.5 m + RM 0.9 m contingency: up to 430 units** (stages 1–2 are its first units), paid as new listing files yield new YES units. Today's file has 37. At today's YES rate (37 of 13,534 listings), 430 units need about 157,000 listings screened.
 - **Stage 4, RM 6.6 m: new cities,** only after stage 3 units earn at least the base case.
@@ -109,7 +109,7 @@ We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 bui
 
 - **Our data:** the rents are asking rents, not agreed rents; the listings are from 2023, raised to today by a national index; Airbnb figures are area averages, not our units; we have no data on floor, view or condition.
 - **Rules:**
-  - Councils differ. Petaling Jaya bans most residential units (built into the screen). Subang Jaya needs a licence. KL's rules are disputed. Selayang's are unpublished.
+  - Councils differ. Petaling Jaya bans most residential units (built into the screen). Subang Jaya may need a licence. KL's rules are disputed. Selayang's are unpublished.
   - A building's management can lawfully ban short stays. Selangor has studied a 180-night yearly cap since 2025; national guidelines were still being finalised in October 2026.
   - **Response:** before any lease we confirm the council rule and get the building's written consent. Serviced residences are the safest type, but only 7 of the 37 YES units are one; the pilot starts with those.
 - **Demand:** a weak season or new supply in the building. Response: a unit 3 months in a row below break-even, after month 3, leaves its lease.
@@ -152,7 +152,7 @@ Short form, in the order we built the analysis; the full log is in our repositor
 
 ### C. Work of each member (equal contribution)
 
-- **Zane Lau (CEO):** the business and proposal idea, with Kaiden.
-- **Kaiden See (COO):** data-analysis decisions with Sean, and the business and proposal idea with Zane.
-- **Sean Foong (CTO):** data-analysis decisions, with Kaiden.
-- **Zakri Cockrell (CMO):** presentation, report structure and design.
+- **Zane Lau (CEO):** shaped the business idea and proposal with Kaiden: the arbitrage model, the customer and competitor case, and the staged funding ask.
+- **Kaiden See (COO):** shaped the business idea with Zane and the data-analysis decisions with Sean: the selective-leasing model, market sizing and the rule behind each YES or NO.
+- **Sean Foong (CTO):** led the data-analysis decisions with Kaiden: cleaning, the split by building, model choice against simple rules, and the hand checks that caught the agent's largest mistakes.
+- **Zakri Cockrell (CMO):** structured and designed the report and the pitch: the order of the argument, the slide design and visuals, and plain wording of every number for investors.
