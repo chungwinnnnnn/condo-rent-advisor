@@ -74,7 +74,7 @@ plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND
 FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup: house-rules check, stamping"),
              ("overheads", "Staff, software, insurance"), ("operations", "Rent and running costs, less guest income"),
              ("buffer", "Buffer (20% + rounding)")]
-if pick:
+if pick and "funds" in pick:  # curves made before 10 Dec have no use of funds: rerun notebook 03
     f = pick["funds"]
     sgn = lambda v: ("−" if v < 0 else "") + f"RM {abs(v):,.0f}"
     funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{sgn(f[k])}</td><td style="text-align:right">{f[k] / pick["ask"] * 100:.0f}%</td></tr>'
@@ -89,7 +89,7 @@ mistakes = len(re.findall(r"^\| \d+ \|", (ROOT / "docs" / "agent_mistakes_log.md
 
 fill = {
     "RUN_NOTE": "screen numbers from the run after fixes F1–F6" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F6",
-    "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.0f}',
+    "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.1f}',
     "N": str(cnt["n"]), "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
     "CK_ALL": str(LC["ck_listings"]), "CK_ALL_S": c(LC["ck_listings"]),
     "CK_STRATA": c(LC["ck_strata"]), "CK_BLD": c(LC["ck_buildings"]),
