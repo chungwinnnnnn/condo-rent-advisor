@@ -14,7 +14,6 @@ const CURSOR = `(() => {
   addEventListener('mousemove', e => { c.style.transform = 'translate(' + (e.clientX - 4) + 'px,' + (e.clientY - 2) + 'px)'; }, true);
   addEventListener('mousedown', e => { r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; r.style.transition = 'none'; r.style.opacity = 1; r.style.transform = 'translate(-50%,-50%) scale(.4)'; requestAnimationFrame(() => { r.style.transition = 'opacity .45s, transform .45s'; r.style.opacity = 0; r.style.transform = 'translate(-50%,-50%) scale(1.4)'; }); }, true);
 })()`;
-const LISTING = "Fully furnished 3 bedroom condo in Cheras, Kuala Lumpur. 900 sq ft. RM 1,500 per month.";
 
 (async () => {
   const b = await chromium.launch();
@@ -27,19 +26,21 @@ const LISTING = "Fully furnished 3 bedroom condo in Cheras, Kuala Lumpur. 900 sq
   await p.evaluate(CURSOR);
   await p.mouse.move(640, 400); await p.waitForTimeout(1000);
 
-  mark("Paste a Cheras listing from any portal");
-  await clickOn("#paste"); await p.keyboard.type(LISTING, { delay: 22 }); await p.waitForTimeout(800);
-  mark("Verdict: NO, and the most we would pay");
-  const h = await (await p.$("#h1")).boundingBox(); await p.mouse.move(h.x + 200, h.y + h.height / 2, { steps: 30 }); await p.waitForTimeout(3200);
-  mark("Where the money goes, month by month");
-  await p.evaluate(() => document.getElementById("wf").scrollIntoView({ behavior: "smooth", block: "center" })); await p.waitForTimeout(3200);
-  await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await p.waitForTimeout(1000);
+  mark("Type the area, bedrooms and asking rent");
+  await clickOn("#where"); await p.fill("#where", ""); await p.keyboard.type("Cheras (Kuala Lumpur)", { delay: 45 });
+  await clickOn("#ask"); await p.fill("#ask", ""); await p.keyboard.type("1500", { delay: 120 }); await p.waitForTimeout(600);
+  mark("Answer: NO, and the most we would pay");
+  const h = await (await p.$("#h1")).boundingBox(); await p.mouse.move(h.x + 200, h.y + h.height / 2, { steps: 30 }); await p.waitForTimeout(3500);
+  mark("Where the money goes");
+  await clickOn("#more summary"); await p.waitForTimeout(600);
+  await p.evaluate(() => document.getElementById("wf").scrollIntoView({ behavior: "smooth", block: "center" })); await p.waitForTimeout(3000);
+  await clickOn("#more summary"); await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await p.waitForTimeout(800);
   mark("Only a top-quarter host makes it pay: the pilot must prove that");
+  await clickOn("#assume summary"); await p.waitForTimeout(500);
   await clickOn("#skill button[data-v=top]"); await p.waitForTimeout(3200);
-  await clickOn("#skill button[data-v=avg]"); await p.waitForTimeout(600);
+  await clickOn("#skill button[data-v=avg]"); await clickOn("#assume summary"); await p.waitForTimeout(500);
   mark("The deal list: the few buildings worth a viewing");
-  await clickOn(".tabs button[data-p=deals]"); await p.waitForTimeout(1000);
-  await clickOn("#dv"); await p.selectOption("#dv", "YES"); await p.waitForTimeout(3500);
+  await clickOn(".tabs button[data-p=deals]"); await p.waitForTimeout(3800);
   mark("end");
   const vid = p.video(); await ctx.close(); await b.close();
   const webm = await vid.path();

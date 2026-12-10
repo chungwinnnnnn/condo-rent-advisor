@@ -1,4 +1,4 @@
-// Playwright check of tool/arbitrage.html (checkpoint 3 design).
+// Playwright check of tool/arbitrage.html (checkpoint 3 design, simplified 10 Dec).
 // Run from repo root after notebook 14 and tool/build_arbitrage.py:  node tests/test_arbitrage_tool.cjs
 // Needs reports/arbitrage_screen.csv (built by notebook 14; not committed).
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
@@ -40,7 +40,7 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   const sample = Array.from({ length: 200 }, () => rows[Math.floor(rnd() * rows.length)]);
   const res = await page.evaluate(S => S.map(r => {
     const a = window.__arb.findArea(r.area, r.region);
-    const d = window.__arb.decide({ a, rooms: +r.rooms, lease: +r.lease, skill: "avg", disc: 0, furn: 15000, bname: r.prop_name });
+    const d = window.__arb.decide({ a, rooms: +r.rooms, lease: +r.lease, skill: "avg", disc: 0, furn: 15000, bname: r.prop_name, btype: r.property_type, size: +r.size_sqft });
     return { p: d.p, cut: d.cut, bp: d.bp, v: d.v };
   }), sample);
   let worstP = 0, worstC = 0, worstB = 0, same = 0;
@@ -55,31 +55,42 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   if (yesRow) { const v = await page.evaluate(r => window.__arb.decide({ a: window.__arb.findArea(r.area, r.region), rooms: +r.rooms, lease: +r.lease, skill: "avg" }).v, yesRow);
     check(v === "YES", `a YES listing from the screen is YES in the tool (${yesRow.prop_name})`); }
 
-  // 3. three pasted listings
-  const pastes = [
-    ["cheras", "Fully furnished 3 bedroom condo in Cheras, Kuala Lumpur. 900 sq ft. RM 1,500 per month."],
-    ["pj", `Unit at ${(rows.find(r => r.verdict === "YES" && r.area !== "Cheras") || rows[0]).prop_name}. 2 bedrooms, 850 sqft, RM 1,300 / month`],
-    ["unknown", "Brand new Residensi Tiada Nama, Kajang. 3 rooms, 1,000 sq ft, asking RM 1,200"],
+  // 3. three units typed into the three inputs
+  const yesB = (rows.find(r => r.verdict === "YES" && r.area !== "Cheras") || rows[0]);
+  const units = [
+    ["cheras", "Cheras (Kuala Lumpur)", "3", "1500"],
+    ["pj", yesB.prop_name, String(Math.min(4, +yesB.rooms)), String(Math.round(+yesB.lease))],
+    ["unknown", "Kajang (Selangor)", "3", "1200"],
   ];
-  for (const [name, text] of pastes) {
-    await page.fill("#paste", text);
-    const h = await page.textContent("#h1"), wf = await page.$$eval("#wf tr", t => t.length);
-    check(/^(YES|NO|CLOSE CALL):/.test(h) && wf === 8, `paste "${name}": ${h.trim()}`);
+  for (const [name, where, rooms, ask] of units) {
+    await page.fill("#where", where); await page.selectOption("#rooms", rooms); await page.fill("#ask", ask);
+    const h = await page.textContent("#h1"), wf = await page.$$eval("#wf tr", t => t.length), k = await page.$$eval("#kp .k", t => t.length);
+    check(/^(YES|NO|Close call) /.test(h) && !(/^YES/.test(h) && /any price/.test(h)) && wf === 8 && k === 3, `unit "${name}": ${h.trim()}`);
     await page.screenshot({ path: path.join(OUT, `arbitrage_tool_check_${name}.png`), fullPage: true });
   }
+  // the pj building is a YES in the screen, so it must not read NO here
+  await page.fill("#where", units[1][1]); await page.selectOption("#rooms", units[1][2]); await page.fill("#ask", units[1][3]);
+  check(!/^NO/.test(await page.textContent("#h1")), `a YES building from the screen is not NO in the page (${units[1][1]})`);
+  // an area without its own market page is never YES, however low the lease (checkpoint 3 cap)
+  const capped = await page.evaluate(() => { const a = window.__arb.areas.find(x => !x.own_page && x.n > 50);
+    return [a.key, window.__arb.decide({ a, rooms: 3, lease: 1, skill: "top", disc: 0, furn: 15000 }).v]; });
+  check(capped[1] !== "YES", `no-market-page area capped at close call (${capped[0]}: ${capped[1]})`);
   // host-skill switch changes the result
-  await page.fill("#paste", pastes[0][1]);
-  const before = await page.textContent("#h2");
+  await page.fill("#where", units[0][1]); await page.selectOption("#rooms", "3"); await page.fill("#ask", "1500");
+  const before = await page.textContent("#kp");
+  await page.click("#assume summary");
   await page.click("#skill button[data-v=top]");
-  check(before !== await page.textContent("#h2"), "top-quarter switch changes the profit");
+  check(before !== await page.textContent("#kp"), "top-quarter switch changes the profit");
   await page.click("#skill button[data-v=avg]");
+  // only 3 inputs visible before "Assumptions" is opened
+  await page.reload();
+  const vis = await page.$$eval("input,select", e => e.filter(x => x.checkVisibility() && !x.closest("#p-deals")).length);
+  check(vis === 3, `3 visible inputs on first load (${vis})`);
 
-  // 4. deal list and lease ceilings
+  // 4. deal list
   await page.click(".tabs button[data-p=deals]");
   check(await page.$$eval("#dt tr", t => t.length) > 1, "deal list has rows");
   await page.screenshot({ path: path.join(OUT, "arbitrage_tool_deal_list.png") });
-  await page.click(".tabs button[data-p=ceil]");
-  check(await page.$$eval("#ct tr", t => t.length) > 1, "lease ceiling table has rows");
   await page.click(".tabs button[data-p=check]");
 
   // 5. dark mode, print, offline

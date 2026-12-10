@@ -64,12 +64,12 @@ fill = {
     "C_R": grab("airbnb_demand.md", r"leave-one-out MAE RM (\d+)"),
     # deal screen
     "YES": c(cnt["All listings"]["YES"]), "BLD": c(A["yes_units"]["buildings"]),
-    "YES_PCT": f'{cnt["All listings"]["YES"] / cnt["All listings"]["n"] * 100:.0f}',
+    "YES_PM": f'{cnt["All listings"]["YES"] / cnt["All listings"]["n"] * 1000:.0f}',
     "YP": c(A["yes_units"]["profit"]),
     "PB": grab(ana, r"Months to repay furnishing \(RM [\d,]+\) at base: median (\d+)"),
     "CK_YES": str(ck_yes),
     "TOP_PCT": f'{num(grab(ana, r"Top-quarter host \(p75 demand\) \| ([\d.]+)")):.0f}',
-    "ROT": c(A["rule_of_thumb"]["take_but_tool_no"]),
+    "R3_REJ": c(A["rule_3x"]["rejected"]), "R3_LOSS": pct(A["rule_3x"]["loss_share"]),
     # money
     "ASK": f'{M["ask_rm"] / 1000:.0f}', "LATER": f'{M["later_round_rm"] / 1000:.0f}',
     "T1_LOW": k(M["t1_low_p50"]), "T1_BASE": k(M["t1_base_p50"]), "T1_HIGH": k(M["t1_high_p50"]),

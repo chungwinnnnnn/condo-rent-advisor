@@ -2,7 +2,7 @@
 
 **ASB · Data, Models and Decisions · Final Project 3: "What rent can I ask for my condo?"**
 
-**Current pitch (since 9 Dec): selective Airbnb rental arbitrage.** Our company leases condos long-term,
+**Current pitch (since 9 Dec): ZZKS, a selective Airbnb rental arbitrage company.** ZZKS leases condos long-term,
 furnishes them and lets them on Airbnb. The one decision per listing: *lease this unit at RM X: YES, close call or NO,
 and what is the most rent we would pay?* The deal screen combines a lease-rent model (~20,000 mudah.my listings),
 Airbnb income by market (AirROI) and cited costs. It says NO to about 98 in 100 listings. The ask is RM 140,000 for a
