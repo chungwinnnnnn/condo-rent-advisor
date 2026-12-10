@@ -1,0 +1,123 @@
+region,area,n,market,rule,km_to_klcc,p50,p25,p75,adr,demand_source,stagec_p50,kl_city_p50
+Kuala Lumpur,Cheras,1011,Cheras,1 exact name,7.1,1830.0,810.0,3320.0,213.0,market page,1621.8076923076924,
+Selangor,Shah Alam,707,Shah Alam,1 exact name,23.4,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Selangor,Kajang,688,Kajang,1 exact name,20.1,1490.0,684.0,2890.0,295.0,market page,1621.8076923076924,
+Kuala Lumpur,Setapak,633,Kuala Lumpur,KL city average,4.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Cyberjaya,608,Cyberjaya,1 exact name,26.0,1190.0,511.0,2220.0,178.0,market page,1621.8076923076924,
+Selangor,Puchong,596,Puchong,1 exact name,17.3,2090.0,1000.0,4010.0,377.0,market page,1621.8076923076924,
+Selangor,Seri Kembangan,523,Seri Kembangan,1 exact name,13.8,1570.0,783.0,2700.0,189.0,market page,1621.8076923076924,
+Kuala Lumpur,Sentul,466,Kuala Lumpur,KL city average,3.7,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Petaling Jaya,455,Petaling Jaya,1 exact name,9.9,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Kuala Lumpur,Kepong,434,Kuala Lumpur,KL city average,10.6,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Cheras,415,Cheras,1 exact name,11.0,1690.0,737.0,3030.0,194.0,market page,1621.8076923076924,
+Kuala Lumpur,Bukit Jalil,357,Kuala Lumpur,KL city average,12.1,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Wangsa Maju,308,Kuala Lumpur,KL city average,5.8,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Ampang,254,Ampang Jaya,2 nearest town <= 8 km,5.5,1760.0,999.0,2780.0,234.0,market page,1621.8076923076924,
+Selangor,Klang,235,Klang,1 exact name,32.2,2040.0,1090.0,3970.0,467.0,market page,1621.8076923076924,
+Kuala Lumpur,Old Klang Road,234,Kuala Lumpur,KL city average,7.7,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Semenyih,217,Semenyih,1 exact name,27.8,816.0,518.0,1580.0,174.0,market page,1621.8076923076924,
+Kuala Lumpur,Ampang,216,Ampang,1 exact name,2.7,1610.0,763.0,2820.0,205.0,market page,1621.8076923076924,
+Kuala Lumpur,Keramat,204,Kuala Lumpur,KL city average,2.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Taman Desa,203,Kuala Lumpur,KL city average,6.8,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Subang Jaya,198,Subang Jaya,1 exact name,18.6,2120.0,945.0,3950.0,286.0,market page,1621.8076923076924,
+Kuala Lumpur,Mont Kiara,192,Kuala Lumpur,KL city average,6.7,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,KLCC,184,Kuala Lumpur,KL city average,0.2,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Setia Alam,180,Shah Alam,1b same city council (hand-checked),28.3,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Kuala Lumpur,KL City,179,Kuala Lumpur,KL city average,11.9,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Damansara Perdana,174,Petaling Jaya,1b same city council (hand-checked),11.9,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Selangor,Damansara Damai,149,Petaling Jaya,1b same city council (hand-checked),14.0,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Kuala Lumpur,Jalan Ipoh,146,Kuala Lumpur,KL city average,4.9,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Bangi,143,Bandar Baru Bangi,2 nearest town <= 8 km,29.4,1470.0,674.0,2690.0,265.0,market page,1621.8076923076924,
+Selangor,Batu Caves,132,Batu Caves,1 exact name,9.5,1690.0,810.0,2910.0,226.0,market page,1621.8076923076924,
+Kuala Lumpur,Kuchai Lama,130,Kuala Lumpur,KL city average,8.2,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Segambut,126,Kuala Lumpur,KL city average,6.1,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Kota Damansara,118,Petaling Jaya,1b same city council (hand-checked),13.1,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Kuala Lumpur,Sungai Besi,118,Kuala Lumpur,KL city average,10.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Bangsar South,109,Kuala Lumpur,KL city average,7.1,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Rawang,108,Rawang,1 exact name,23.5,1730.0,714.0,4230.0,432.0,market page,1621.8076923076924,
+Kuala Lumpur,Jalan Kuching,107,Kuala Lumpur,KL city average,2.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Desa Pandan,107,Kuala Lumpur,KL city average,3.1,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Sepang,99,Sepang,1 exact name,39.7,1120.0,481.0,2320.0,209.0,market page,1621.8076923076924,
+Selangor,Selayang,94,Batu Caves,2 nearest town <= 8 km,12.4,1690.0,810.0,2910.0,226.0,market page,1621.8076923076924,
+Kuala Lumpur,Sri Petaling,90,Kuala Lumpur,KL city average,11.1,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Dengkil,77,Dengkil,1 exact name,32.5,961.0,476.0,1820.0,208.0,market page,1621.8076923076924,
+Selangor,Bandar Sunway,75,Subang Jaya,2 nearest town <= 8 km,14.9,2120.0,945.0,3950.0,286.0,market page,1621.8076923076924,
+Kuala Lumpur,Taman Melawati,68,Kuala Lumpur,KL city average,6.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Ara Damansara,62,Petaling Jaya,1b same city council (hand-checked),14.9,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Kuala Lumpur,Ampang Hilir,60,Kuala Lumpur,KL city average,3.2,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Bukit Bintang,58,Kuala Lumpur,KL city average,1.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Desa Petaling,56,Kuala Lumpur,KL city average,8.2,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Pantai,56,Kuala Lumpur,KL city average,8.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Alam Impian,54,Shah Alam,1b same city council (hand-checked),26.7,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Selangor,Balakong,53,Seri Kembangan,2 nearest town <= 8 km,14.9,1570.0,783.0,2700.0,189.0,market page,1621.8076923076924,
+Selangor,Port Klang,53,Klang,2 nearest town <= 8 km,39.7,2040.0,1090.0,3970.0,467.0,market page,1621.8076923076924,
+Selangor,Puncak Alam,51,,4 estimated (Stage C),32.8,1621.8076923076924,722.9284288824383,3140.2648944193065,265.0,estimated: average of the other markets,1621.8076923076924,
+Selangor,Kota Kemuning,49,Shah Alam,1b same city council (hand-checked),25.9,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Kuala Lumpur,Sri Hartamas,49,Kuala Lumpur,KL city average,7.1,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Solaris Dutamas,46,Kuala Lumpur,KL city average,5.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Bandar Saujana Putra,46,Cyberjaya,2 nearest town <= 8 km,27.2,1190.0,511.0,2220.0,178.0,market page,1621.8076923076924,
+Selangor,Sungai Buloh,45,,4 estimated (Stage C),15.4,1621.8076923076924,722.9284288824383,3140.2648944193065,265.0,estimated: average of the other markets,1621.8076923076924,
+Kuala Lumpur,Titiwangsa,43,Kuala Lumpur,KL city average,2.5,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Gombak,43,Kuala Lumpur,KL city average,8.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Bandar Mahkota Cheras,42,Cheras,2 nearest town <= 8 km,14.2,1690.0,737.0,3030.0,194.0,market page,1621.8076923076924,
+Selangor,Bandar Sri Damansara,40,Petaling Jaya,1b same city council (hand-checked),11.7,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Kuala Lumpur,Setiawangsa,38,Kuala Lumpur,KL city average,4.6,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Bangsar,37,Kuala Lumpur,KL city average,4.9,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Bandar Menjalara,36,Kuala Lumpur,KL city average,10.2,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Gombak,36,Batu Caves,2 nearest town <= 8 km,15.9,1690.0,810.0,2910.0,226.0,market page,1621.8076923076924,
+Kuala Lumpur,OUG,36,Kuala Lumpur,KL city average,10.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Kuala Langat,34,Banting,2 nearest town <= 8 km,43.0,1190.0,549.0,2490.0,313.0,market page,1621.8076923076924,
+Kuala Lumpur,Jalan Sultan Ismail,33,Kuala Lumpur,KL city average,1.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Sri Damansara,32,Kuala Lumpur,KL city average,10.8,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,I-City,30,Shah Alam,1b same city council (hand-checked),27.4,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Kuala Lumpur,Desa ParkCity,29,Kuala Lumpur,KL city average,9.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Seputeh,28,Kuala Lumpur,KL city average,5.9,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Bandar Sungai Long,24,Cheras,2 nearest town <= 8 km,16.0,1690.0,737.0,3030.0,194.0,market page,1621.8076923076924,
+Kuala Lumpur,Brickfields,24,Kuala Lumpur,KL city average,4.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Puchong,24,Kuala Lumpur,KL city average,12.5,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Pandan Perdana,23,Kuala Lumpur,KL city average,5.9,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Bandar Kinrara,23,Puchong,2 nearest town <= 8 km,14.4,2090.0,1000.0,4010.0,377.0,market page,1621.8076923076924,
+Kuala Lumpur,Pandan Jaya,22,Kuala Lumpur,KL city average,4.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Kelana Jaya,21,Petaling Jaya,1b same city council (hand-checked),14.1,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Selangor,USJ,21,Subang Jaya,2 nearest town <= 8 km,18.4,2120.0,945.0,3950.0,286.0,market page,1621.8076923076924,
+Kuala Lumpur,Pandan Indah,20,Kuala Lumpur,KL city average,4.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Pudu,18,Kuala Lumpur,KL city average,2.6,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,City Centre,17,Kuala Lumpur,KL city average,2.0,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Damansara Heights,17,Kuala Lumpur,KL city average,5.9,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Bukit Jelutong,16,Shah Alam,1b same city council (hand-checked),20.4,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Selangor,Glenmarie,15,Shah Alam,1b same city council (hand-checked),15.1,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Kuala Lumpur,Taman Tun Dr Ismail,14,Kuala Lumpur,KL city average,9.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Bandar Tasik Selatan,13,Kuala Lumpur,KL city average,9.1,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Bandar Bukit Raja,10,Klang,2 nearest town <= 8 km,31.5,2040.0,1090.0,3970.0,467.0,market page,1621.8076923076924,
+Selangor,Putra Heights,10,Subang Jaya,2 nearest town <= 8 km,23.5,2120.0,945.0,3950.0,286.0,market page,1621.8076923076924,
+Selangor,Subang Bestari,9,Shah Alam,1b same city council (hand-checked),18.8,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Kuala Lumpur,Mid Valley City,9,Kuala Lumpur,KL city average,5.9,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Kapar,8,,4 estimated (Stage C),37.6,1621.8076923076924,722.9284288824383,3140.2648944193065,265.0,estimated: average of the other markets,1621.8076923076924,
+Selangor,Jenjarom,8,Telok Panglima Garang,2 nearest town <= 8 km,39.2,1690.0,750.0,3220.0,281.0,market page,1621.8076923076924,
+Kuala Lumpur,Jinjang,7,Kuala Lumpur,KL city average,8.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Puchong South,7,Cyberjaya,2 nearest town <= 8 km,19.7,1190.0,511.0,2220.0,178.0,market page,1621.8076923076924,
+Selangor,Bandar Utama,7,Petaling Jaya,1b same city council (hand-checked),10.4,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Kuala Lumpur,Bandar Damai Perdana,6,Kuala Lumpur,KL city average,12.6,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Others,5,Kuala Lumpur,KL city average,20.4,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Salak Selatan,4,Kuala Lumpur,KL city average,6.7,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Beranang,4,,4 estimated (Stage C),36.2,1621.8076923076924,722.9284288824383,3140.2648944193065,265.0,estimated: average of the other markets,1621.8076923076924,
+Kuala Lumpur,KL Sentral,4,Kuala Lumpur,KL city average,3.8,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Damansara,3,Kuala Lumpur,KL city average,8.3,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Bukit Subang,3,Shah Alam,1b same city council (hand-checked),21.4,1290.0,572.0,2500.0,243.0,market page,1621.8076923076924,
+Selangor,Hulu Langat,3,Cheras,2 nearest town <= 8 km,15.9,1690.0,737.0,3030.0,194.0,market page,1621.8076923076924,
+Selangor,Serdang,3,Seri Kembangan,2 nearest town <= 8 km,13.8,1570.0,783.0,2700.0,189.0,market page,1621.8076923076924,
+Selangor,Serendah,3,Rawang,2 nearest town <= 8 km,26.5,1730.0,714.0,4230.0,432.0,market page,1621.8076923076924,
+Selangor,Saujana Utama,3,,4 estimated (Stage C),25.6,1621.8076923076924,722.9284288824383,3140.2648944193065,265.0,estimated: average of the other markets,1621.8076923076924,
+Selangor,Kuala Selangor,3,Kuala Selangor,1 exact name,46.6,1700.0,641.0,3990.0,459.0,market page,1621.8076923076924,
+Selangor,Ulu Klang,3,Ampang Jaya,2 nearest town <= 8 km,8.0,1760.0,999.0,2780.0,234.0,market page,1621.8076923076924,
+Kuala Lumpur,Serdang,2,Kuala Lumpur,KL city average,12.0,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,Bukit Tunku,2,Kuala Lumpur,KL city average,3.9,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Kuala Lumpur,KL Eco City,2,Kuala Lumpur,KL city average,6.1,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Mutiara Damansara,2,Petaling Jaya,1b same city council (hand-checked),11.4,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Selangor,Banting,2,Banting,1 exact name,46.2,1190.0,549.0,2490.0,313.0,market page,1621.8076923076924,
+Kuala Lumpur,Sungai Penchala,1,Kuala Lumpur,KL city average,9.5,1621.8076923076924,722.9284288824383,3140.2648944193065,324.0,estimated: average of the other markets (KL city median as a ceiling),1621.8076923076924,2440.0
+Selangor,Damansara Jaya,1,Petaling Jaya,1b same city council (hand-checked),11.0,1600.0,661.0,3240.0,231.0,market page,1621.8076923076924,
+Selangor,Puncak Jalil,1,Seri Kembangan,2 nearest town <= 8 km,15.9,1570.0,783.0,2700.0,189.0,market page,1621.8076923076924,
+Selangor,Pulau Indah (Pulau Lumut),1,,4 estimated (Stage C),46.2,1621.8076923076924,722.9284288824383,3140.2648944193065,265.0,estimated: average of the other markets,1621.8076923076924,
+Selangor,Salak Tinggi,1,Sepang,2 nearest town <= 8 km,36.9,1120.0,481.0,2320.0,209.0,market page,1621.8076923076924,
+Selangor,Telok Panglima Garang,1,Telok Panglima Garang,1 exact name,39.8,1690.0,750.0,3220.0,281.0,market page,1621.8076923076924,

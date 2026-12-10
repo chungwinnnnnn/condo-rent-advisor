@@ -80,7 +80,7 @@ FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furnitu
 if pick and "funds" in pick:  # curves made before 10 Dec have no use of funds: rerun notebook 03
     f = pick["funds"]
     sgn = lambda v: ("−" if v < 0 else "") + f"RM {abs(v):,.0f}"
-    funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{sgn(f[k])}</td><td style="text-align:right">{f[k] / pick["ask"] * 100:.0f}%</td></tr>'
+    funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{sgn(f[k])}</td><td style="text-align:right">{("−" if f[k] < 0 else "") + f"{abs(f[k]) / pick["ask"] * 100:.0f}"}%</td></tr>'
                       for k, lab in FUND_ROWS)
     funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right"><b>RM {pick["ask"]:,.0f}</b></td><td style="text-align:right">100%</td></tr>'
     assert abs(sum(f[k] for k, _ in FUND_ROWS) - pick["ask"]) < 1, "use of funds must add up to the ask"
@@ -90,7 +90,7 @@ else:
 
 
 fill = {
-    "RUN_NOTE": "screen numbers from the run after fixes F1–F6" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F6",
+    "RUN_NOTE": "screen numbers after fixes F1–F8" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F8",
     "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.1f}',
     "N": str(cnt["n"]), "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
     "CK_ALL": str(LC["ck_listings"]), "CK_ALL_S": c(LC["ck_listings"]),
