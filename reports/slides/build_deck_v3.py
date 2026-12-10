@@ -5,7 +5,6 @@ Every number is read from analysis outputs, as in build_deck.py:
 - tool/sewatepat_params.json, reports/sealed_test.md, reports/price_edge.md, reports/airbnb_demand.md: model tests
 - reports/money_summary.json (notebooks/03_money.py): pricing plan case, the sizing curve for the ask and its use of funds
 - reports/listing_checks.json (notebooks/15_listing_checks.py): Cheras/Kajang counts
-- docs/agent_mistakes_log.md: number of logged mistakes
 Market and competitor figures are fixed text with the source on the slide (docs/ideation/arbitrage/market_and_competitors.md).
 A value that only exists after the rerun of notebooks 14 and 03 is shown as an amber "after rerun" box, never guessed.
 ASK_UNITS: set it after the rerun to the size the team picks from the sizing curve in reports/money_summary.txt.
@@ -85,7 +84,6 @@ else:
     funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{PEND}</td></tr>' for _, lab in FUND_ROWS)
     funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right">{PEND}</td></tr>'
 
-mistakes = len(re.findall(r"^\| \d+ \|", (ROOT / "docs" / "agent_mistakes_log.md").read_text(), re.M))
 
 fill = {
     "RUN_NOTE": "screen numbers from the run after fixes F1–F6" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F6",
@@ -104,7 +102,6 @@ fill = {
     "C_M": grab("airbnb_demand.md", r"best model RM (\d+)"),
     "C_R": grab("airbnb_demand.md", r"leave-one-out MAE RM (\d+)"),
     "DRAWS": c(A["n_draws"]),
-    "MISTAKES": str(mistakes),
     "ML_ASK": ml.group(1), "ML_MAX": ml.group(2),
     "YP": c(A["yes_units"]["profit"]),
     "PB": grab(ana, r"Months to repay furnishing \(RM [\d,]+\) at base: median (\d+)"),
