@@ -1,0 +1,125 @@
+"""Build reports/slides/deck_v3.html (ZZKS angel pitch, outline v3) from deck_v3_src.html.
+
+Every number is read from analysis outputs, as in build_deck.py:
+- tool/arbitrage_params.json, reports/arbitrage_analysis.md (notebooks/14_arbitrage_screen.py): deal screen
+- tool/sewatepat_params.json, reports/sealed_test.md, reports/price_edge.md, reports/airbnb_demand.md: model tests
+- reports/money_summary.json (notebooks/03_money.py): pricing plan case and the sizing curve for the ask
+- reports/listing_checks.json (notebooks/15_listing_checks.py): Cheras/Kajang counts
+- docs/agent_mistakes_log.md: number of logged mistakes
+Market and competitor figures are fixed text with the source on the slide (docs/ideation/arbitrage/market_and_competitors.md).
+A value that only exists after the rerun of notebooks 14 and 03 is shown as an amber "after rerun" box, never guessed.
+ASK_UNITS: set it after the rerun to the size the team picks from the sizing curve in reports/money_summary.txt.
+Run from repo root:  python reports/slides/build_deck_v3.py"""
+import base64
+import json
+import re
+from pathlib import Path
+
+ASK_UNITS = None  # e.g. 10, once the team has read the curve
+
+ROOT = Path(__file__).resolve().parents[2]
+D, R = ROOT / "reports" / "slides", ROOT / "reports"
+A = json.loads((ROOT / "tool" / "arbitrage_params.json").read_text())
+S = json.loads((ROOT / "tool" / "sewatepat_params.json").read_text())
+M = json.loads((R / "money_summary.json").read_text())
+LC = json.loads((R / "listing_checks.json").read_text())
+
+
+def grab(file, pattern, flags=0):
+    m = re.search(pattern, (R / file).read_text(), flags)
+    assert m, f"{pattern!r} not found in {file}"
+    return m.group(1)
+
+
+num = lambda s: float(s.replace(",", ""))
+c = lambda v: f"{v:,.0f}"
+PEND = '<span class="pend">after rerun</span>'
+ana = "arbitrage_analysis.md"
+ana_txt = (R / ana).read_text()
+rerun = "## F Pipeline fixes" in ana_txt
+
+cnt = A["counts"]["All listings"]
+new = S["test"]["New building (sealed 20% of buildings)"]
+raw = num(grab("prelim_findings.md", r"([\d,]+) listings → "))
+steps = json.loads((D / "tool_demo_steps.json").read_text())
+
+# Stage A ladder: cross-validation table in sealed_test.md (error learned / hidden)
+lad = re.findall(r"^\| ([^|]+?) \| RM ([\d,]+) \| RM ([\d,]+) \| \d+ \| [+-]\d+% \| RM [\d,]+ \|$", (R / "sealed_test.md").read_text(), re.M)
+assert len(lad) == 9, lad
+short = {"Rule: area x furnishing median": "Rule: area median", "Rule: building RM/sqft x size": "Rule: building RM/sq ft",
+         "Extra trees (bagging, more random)": "Extra trees", "Random forest (bagging)": "Random forest",
+         "LightGBM (boosting)": "LightGBM (chosen)", "XGBoost (boosting + row/column sampling)": "XGBoost",
+         "Multiple linear (log rent)": "Multiple linear", "Simple linear (size only)": "Simple linear"}
+lad_max = max(num(h) for _, _, h in lad)
+rows = []
+for name, learned, hidden in lad:
+    col = "var(--green)" if "LightGBM" in name else "var(--amber)" if name.startswith("Rule") else "var(--blue)"
+    rows.append(f'    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>{short.get(name, name)}</div>'
+                f'<div><div class="tr" style="height:22px"><i style="background:{col}" data-w="{num(hidden):.0f}"></i></div>'
+                f'<div class="tr" style="height:8px"><i class="ghost" data-w="{num(learned):.0f}"></i></div></div><div class="v" style="font-size:28px">{hidden}</div></div>')
+
+seal = re.search(r"Development data: ([\d,]+) listings in ([\d,]+) buildings\. \*\*Sealed: ([\d,]+) listings in ([\d,]+) buildings",
+                 (R / "sealed_test.md").read_text())
+w200 = lambda name: grab("sealed_test.md", rf"\| {re.escape(name)} \| RM [\d,]+ \| RM [\d,]+ \| (\d+)% \|")
+
+# max lease example: Cheras KL 3-room, median demand (E2 table)
+ml = re.search(r"\| Cheras \(Kuala Lumpur\) \| 3BR \| [\d,]+ \| ([\d,]+) \| (-?[\d,]+) \|", ana_txt)
+
+# money: plan case and sizing curve exist only after the rerun of notebook 03
+curve = M.get("curve")
+pick = curve.get(str(ASK_UNITS)) if (curve and ASK_UNITS) else None
+mult = lambda case: f'{pick[f"{case}_mult_p50"]:.2f}×' if pick else PEND
+plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND)
+
+mistakes = len(re.findall(r"^\| \d+ \|", (ROOT / "docs" / "agent_mistakes_log.md").read_text(), re.M))
+hc_lease, hc_be = num(grab(ana, r"lease RM ([\d,]+), median gross")), num(grab(ana, r"Break-even gross RM ([\d,]+)"))
+
+fill = {
+    "RUN_NOTE": "screen numbers from the run after fixes F1–F6" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F6",
+    "HC_LOSS": c(-num(grab(ana, r"Formula here: RM (-[\d,]+) a month"))),
+    "HC_LEASE": c(hc_lease), "HC_GROSS": grab(ana, r"median gross RM ([\d,]*\d)"), "HC_BE": c(hc_be),
+    "HC_MULT": f"{hc_be / hc_lease:.1f}",
+    "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.0f}',
+    "N": str(cnt["n"]), "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
+    "CK_ALL": str(LC["ck_listings"]), "CK_ALL_S": c(LC["ck_listings"]),
+    "CK_STRATA": c(LC["ck_strata"]), "CK_BLD": c(LC["ck_buildings"]),
+    "MED_F": grab("prelim_findings.md", r"RM ([\d,]+) fully furnished"),
+    "MED_E": grab("prelim_findings.md", r"RM ([\d,]+) not furnished"),
+    "DEV_N": seal.group(1), "DEV_B": seal.group(2), "SEAL_N": seal.group(3), "SEAL_B": seal.group(4),
+    "LADDER": "\n".join(rows), "LAD_MAX": f"{lad_max:.0f}",
+    "A_M": c(new["err_ck"]), "A_R": c(new["rule_ck"]),
+    "A_W200": w200("LightGBM (boosting)"), "A_RW200": w200("Rule: building RM/sqft x size"),
+    "B_M": f'{num(grab("price_edge.md", r"AUC ([\d.]+) vs area base rate")):.2f}',
+    "B_R": f'{num(grab("price_edge.md", r"vs area base rate ([\d.]+)")):.2f}',
+    "C_M": grab("airbnb_demand.md", r"best model RM (\d+)"),
+    "C_R": grab("airbnb_demand.md", r"leave-one-out MAE RM (\d+)"),
+    "DRAWS": c(A["n_draws"]),
+    "MISTAKES": str(mistakes),
+    "ML_ASK": ml.group(1), "ML_MAX": ml.group(2),
+    "YP": c(A["yes_units"]["profit"]),
+    "PB": grab(ana, r"Months to repay furnishing \(RM [\d,]+\) at base: median (\d+)"),
+    "PLAN_UNIT": plan_unit,
+    "YES": c(cnt["YES"]), "YES_RAW": str(cnt["YES"]),
+    "BLD": c(A["yes_units"]["buildings"]),
+    "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
+    "ASK_H": (f'RM {c(pick["ask"])} buys {ASK_UNITS} units and the first building-level data in Cheras and Kajang.' if pick
+              else f'RM {PEND} buys {PEND} units and the first building-level data in Cheras and Kajang.'),
+    "ASK_UNITS": str(ASK_UNITS) if pick else PEND,
+    "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
+    "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
+}
+assert fill["HC_LEASE"] == "1,341", fill["HC_LEASE"]
+
+b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
+html = (D / "deck_v3_src.html").read_text()
+for key, v in fill.items():
+    tok = f"__{key}__"
+    assert tok in html, tok
+    html = html.replace(tok, v)
+html = (html.replace("__VIDEO__", "data:video/mp4;base64," + b64(D / "tool_demo.mp4"))
+        .replace("__POSTER__", "data:image/jpeg;base64," + b64(D / "tool_demo_poster.jpg")))
+left = re.findall(r"__[A-Z0-9_]+__", html)
+assert not left, f"unfilled placeholders: {left}"
+(D / "deck_v3.html").write_text(html)
+print(f"wrote deck_v3.html ({len(html) / 1024:.0f} KB); rerun outputs present: {rerun}; ask picked: {bool(pick)}")
+print({k: v for k, v in fill.items() if k not in ("STEPS", "LADDER")})

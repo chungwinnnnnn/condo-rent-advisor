@@ -43,6 +43,6 @@ Then read, in `reports/arbitrage_analysis.md`: section **F** (YES count after ea
 | Clean listings / building names / keys | 13,592 / 2,742 / 2,720 (19 keys merge 2–3 names) |
 | F2 unit types dropped | 58 ("Others"); kept: condo 5,542, apartment 3,771, service residence 3,501, flat 502, studio 130, duplex 58, townhouse condo 30 |
 | F3 place-name listings | 20 (Pandan Perdana 11, Bukit Subang 2, 7 single listings) after the i-City / Solaris Dutamas exception (mistakes log #39) |
-| Cheras / Kajang | 2,156 listings (Cheras 1,426, Kajang 688, Bandar Mahkota Cheras 42); 2,146 after F2; 395 buildings |
+| Cheras / Kajang | 2,156 listings (Cheras 1,426, Kajang 688, Bandar Mahkota Cheras 42); 2,146 after F2; 395 buildings (387 after F2) |
 
 Notebook 14 and the money run still need `data/external/` from Sean.

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZZKS: pitch deck (draft)</title>
+<style>
+/* VOICE  investor pitch for a big room: one claim per slide, numbers huge, proof under them
+   IDEA   a Klang Valley condo district: most windows are units we turn down; a few are lit
+   PICTURE a still skyline along the bottom of every slide; bars and the tool demo move, nothing else does
+   COLOUR light ground, near-black ink; green = pays / YES, amber = close / caution, red = loses / NO, blue = data
+   TYPE   system sans (works offline); LAYOUT fixed 1920x1080 stage scaled to the screen */
+:root{--f:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--bg:#f6f7f9;--ink:#141a24;--ink2:#5a6476;--line:#dde2ea;--card:#ffffff;--blue:#2563eb;--amber:#c27c00;--green:#0a9a5c;--red:#d63a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#e7ebf1;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);color:var(--ink);font:600 30px/1.4 var(--f);overflow:hidden}
+#sky{position:absolute;left:0;right:0;bottom:0;height:250px;z-index:0;opacity:.75}
+.top{position:absolute;left:96px;right:96px;top:34px;z-index:5;display:flex;gap:10px}
+.sec{flex:1;font:700 20px var(--f);color:var(--ink2)}
+.sec i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:10px;overflow:hidden}
+.sec i b{display:block;height:100%;width:0;background:var(--ink);transition:width .5s ease}
+.sec.cur{color:var(--ink)}
+.pg{position:absolute;right:96px;bottom:34px;z-index:5;font:800 24px var(--f);color:var(--ink2)}
+.nav{position:absolute;left:96px;bottom:28px;z-index:5;display:flex;gap:12px}
+.nav button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 24px var(--f);cursor:pointer}
+.s{position:absolute;left:96px;right:96px;top:110px;bottom:110px;z-index:2;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(20px);transition:opacity .5s,transform .5s,visibility 0s .5s}
+.s.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s,transform .5s}
+.kick{font:800 28px var(--f);color:var(--amber);margin-bottom:14px}
+h1{font:800 112px/1.02 var(--f);letter-spacing:-.03em;margin:0 0 30px;max-width:1500px}
+h2{font:800 66px/1.06 var(--f);letter-spacing:-.025em;margin:0 0 34px;max-width:1650px}
+.sub{color:var(--ink2);font-size:34px;max-width:1500px;margin:0}
+.grid{display:grid;gap:36px}
+.card{background:color-mix(in srgb,var(--card) 92%,transparent);border:2px solid var(--line);border-radius:28px;padding:34px 38px}
+.n{font:800 96px/1 var(--f);letter-spacing:-.035em;white-space:nowrap}
+.n.xl{font-size:164px}
+.t{color:var(--ink2);font-size:30px;margin-top:14px;line-height:1.3}
+.t b{color:var(--ink)}
+.fade{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.s.on .fade{opacity:1;transform:none}
+.s.on .d1{transition-delay:.3s}.s.on .d2{transition-delay:.6s}.s.on .d3{transition-delay:.9s}.s.on .d4{transition-delay:1.2s}.s.on .d5{transition-delay:1.5s}
+.bars{display:flex;flex-direction:column;gap:20px}
+.br{display:grid;grid-template-columns:560px minmax(0,1fr) 210px;gap:28px;align-items:center;font-size:32px}
+.br .tr{height:52px;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:8px;overflow:hidden}
+.br .tr i{display:block;height:100%;width:0;border-radius:0 8px 8px 0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.br .v{font:800 40px var(--f);text-align:right;white-space:nowrap}
+.pair .tr{height:30px;margin:4px 0}
+.legend{display:flex;gap:40px;color:var(--ink2);font-size:28px;margin-top:8px}.legend span::before{content:"";display:inline-block;width:26px;height:26px;border-radius:6px;margin-right:12px;vertical-align:-4px;background:var(--c)}
+.fig{position:relative;height:620px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.draw{stroke-dasharray:3000;stroke-dashoffset:3000;transition:stroke-dashoffset 2s ease .3s}.s.on .draw{stroke-dashoffset:0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;gap:18px;align-items:center;font-size:28px;line-height:1.25;color:var(--ink2);padding:12px 18px;border-radius:20px;border:2px solid transparent;transition:all .35s}
+.steps li b{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font:800 28px var(--f);transition:background .35s}
+.steps li.on{color:var(--ink);border-color:var(--line);background:var(--card)}.steps li.on b{background:var(--green);color:#fff}
+video{width:100%;border-radius:22px;border:2px solid var(--line);box-shadow:0 24px 60px #1a243a26;display:block;background:#fff}
+.formula{font:800 40px/1.25 var(--f);background:var(--card);border:2px solid var(--line);border-radius:24px;padding:30px 34px}
+ul.big{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}
+ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:var(--ink2)}ul.big li b{color:var(--ink)}
+.pill{display:inline-block;font:800 40px var(--f);padding:20px 34px;border-radius:999px;background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--green)}
+@media(prefers-reduced-motion:reduce){.s,.fade,.br .tr i,.draw,.sec i b{transition:none!important}}
+.pend{display:inline-block;background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);border:2px dashed var(--amber);border-radius:12px;padding:0 14px;font-size:.62em;vertical-align:middle;letter-spacing:0}
+.draft{position:absolute;right:96px;top:96px;z-index:6;font:800 17px var(--f);color:var(--amber)}
+.tag{display:inline-block;font:700 20px var(--f);color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:999px;padding:6px 16px;margin:0 8px 8px 0}
+.tags{position:absolute;left:150px;bottom:-70px}
+.src{position:absolute;left:150px;bottom:-66px;font:600 18px var(--f);color:var(--ink2);max-width:880px;line-height:1.3}
+table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2 th{padding:14px 16px;border-top:2px solid var(--line);text-align:left;vertical-align:top}table.t2 th{color:var(--ink2);font-size:22px}
+.ghost{background:repeating-linear-gradient(45deg,#c9d1dd 0 6px,#e3e8ef 6px 12px)!important}
+.q{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px;height:560px;position:relative}
+.q .card{display:flex;flex-direction:column;justify-content:center}
+.loop{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.loop .card{padding:24px;font-size:26px}.loop .card b{display:block;font-size:30px;margin-bottom:6px}
+</style></head><body>
+<div id="stage">
+<svg id="sky" viewBox="0 0 1920 330" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <pattern id="w" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="5" y="6" width="10" height="12" rx="1" fill="#cfd7e3"/></pattern>
+  <linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f7f9" stop-opacity="1"/><stop offset=".35" stop-color="#f6f7f9" stop-opacity="0"/></linearGradient>
+ </defs>
+ <g id="towers"></g>
+ <rect width="1920" height="330" fill="url(#fadeTop)"/>
+</svg>
+<div class="top" id="top"></div>
+
+<div class="draft">DRAFT · __RUN_NOTE__</div>
+
+<section class="s" data-sec="Problem">
+ <div class="kick">ZZKS · condo rental arbitrage in the Klang Valley</div>
+ <h1>A typical Cheras Airbnb loses RM __HC_LOSS__ a month.</h1>
+ <p class="sub">A 900 sq ft unit leased at RM __HC_LEASE__. The area's median Airbnb earns RM __HC_GROSS__. After the host fee, cleaning, bills and furniture, it needs <b style="color:var(--ink)">RM __HC_BE__</b> to break even: <b style="color:var(--ink)">__HC_MULT__× the lease</b>.</p>
+ <p class="sub" style="margin-top:60px;color:var(--ink)">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
+ <div class="src">Source: our deal screen, hand check of one unit (notebook 14, D4). Costs from Malaysian quotes; income from AirROI, accessed Dec 2026.</div>
+</section>
+
+<section class="s" data-sec="Problem">
+ <div class="kick">The problem</div>
+ <h2>More Airbnbs, the same income: the average unit gets worse every year.</h2>
+ <div class="grid" style="grid-template-columns:1.3fr 1fr 1fr;align-items:stretch">
+  <div class="card fade d1"><div class="n xl" style="color:var(--red)">__NO_PER100__</div><div class="t">in 100 KL and Selangor condo listings <b>lose money</b> on Airbnb at average demand, once the lease is paid</div></div>
+  <div class="card fade d2"><div class="n" style="color:var(--ink)">+24.8%</div><div class="t">Airbnb supply in 2025</div></div>
+  <div class="card fade d3"><div class="n" style="color:var(--ink2)">+2.05%</div><div class="t">Airbnb revenue in 2025</div></div>
+ </div>
+ <p class="sub fade d4" style="margin-top:34px">Two choices cause the loss: <b style="color:var(--ink)">the wrong unit</b> and <b style="color:var(--ink)">too much rent</b>.</p>
+ <div class="src">Sources: our screen of __N_S__ listings (notebook 14, E1); Airbtics (2025 figures).</div>
+</section>
+
+<section class="s" data-sec="Solution">
+ <div class="kick">The solution · one decision, for every listing</div>
+ <h2>ZZKS leases only the units that pay back, and never above our walk-away rent.</h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card fade d1"><div class="n" style="font-size:68px">1 · Lease</div><div class="t">a fixed rent to the owner, <b>at a price we set</b></div></div>
+  <div class="card fade d2"><div class="n" style="font-size:68px">2 · Furnish</div><div class="t">at our cost, <b>repaid from nightly stays</b></div></div>
+  <div class="card fade d3"><div class="n" style="font-size:68px">3 · Host</div><div class="t">on Airbnb and Booking.com; <b>we carry the loss</b>, so we must refuse</div></div>
+ </div>
+ <div class="formula fade d4" style="margin-top:34px">Lease this unit at RM X? <span style="color:var(--green)">YES</span> · <span style="color:var(--amber)">close call</span> · <span style="color:var(--red)">NO</span>, and the most rent we would pay.</div>
+</section>
+
+<section class="s" data-sec="Technology">
+ <div class="kick">Technology 1 · the data and a fair test</div>
+ <h2>We tested every model on whole buildings it had never seen.</h2>
+ <div class="grid" style="grid-template-columns:1.2fr 1fr;align-items:center">
+  <div class="bars" data-max="__RAW__">
+   <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>Raw listings (2023)</div><div class="tr"><i style="background:var(--ink2)" data-w="__RAW__"></i></div><div class="v">__RAW_S__</div></div>
+   <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>After cleaning</div><div class="tr"><i style="background:var(--blue)" data-w="__N__"></i></div><div class="v">__N_S__</div></div>
+   <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>Cheras + Kajang</div><div class="tr"><i style="background:var(--green)" data-w="__CK_ALL__"></i></div><div class="v">__CK_ALL_S__</div></div>
+   <p class="sub" style="font-size:26px;margin-top:6px">Re-posts removed <b style="color:var(--ink)">before</b> any split. First benchmark: the brief's medians reproduced, RM __MED_F__ furnished and RM __MED_E__ empty.</p>
+  </div>
+  <div class="grid" style="gap:18px">
+   <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0"><b>Build and compare</b></div><div class="t" style="margin-top:4px">__DEV_N__ listings in __DEV_B__ buildings, 5 rounds, each building hidden once</div></div>
+   <div class="card fade d2" style="padding:22px 30px"><div class="t" style="margin:0"><b>Sealed</b></div><div class="t" style="margin-top:4px">__SEAL_N__ listings in __SEAL_B__ buildings, opened once at the end</div></div>
+   <div class="card fade d3" style="padding:22px 30px"><div class="t" style="margin:0"><b>Error</b></div><div class="t" style="margin-top:4px">always in RM a month, the unit an owner knows</div></div>
+  </div>
+ </div>
+ <div class="tags"><span class="tag">DMD: garbage in, garbage out</span><span class="tag">build your own benchmark</span><span class="tag">seal the test</span><span class="tag">split by building</span></div>
+</section>
+
+<section class="s" data-sec="Technology">
+ <div class="kick">Technology 2 · nine methods, one choice rule</div>
+ <h2 style="font-size:56px">Boosting won the lease rent. The rule owners use broke down on new buildings.</h2>
+ <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:44px;align-items:start">
+  <div>
+   <div class="bars" data-max="__LAD_MAX__">
+__LADDER__
+   </div>
+   <div class="legend" style="font-size:22px"><span style="--c:var(--blue)">hidden buildings (RM a month)</span><span style="--c:#c9d1dd">buildings it learned from</span></div>
+  </div>
+  <div class="grid" style="gap:16px">
+   <div class="card fade d1" style="padding:20px 26px"><div class="t" style="margin:0"><b>Choice:</b> lowest error, then the simplest within one standard error. Tuning 5 families changed nothing.</div></div>
+   <div class="card fade d2" style="padding:20px 26px"><div class="t" style="margin:0"><b>Sealed, Cheras + Kajang:</b> RM __A_M__ vs RM __A_R__ for the rule; __A_W200__% vs __A_RW200__% within ±RM 200</div></div>
+   <div class="card fade d3" style="padding:20px 26px"><div class="t" style="margin:0"><b>Where to hunt:</b> random forest, AUC __B_M__ vs __B_R__</div></div>
+   <div class="card fade d4" style="padding:20px 26px"><div class="t" style="margin:0"><b>Airbnb income:</b> no model beat the rule (RM __C_M__ vs __C_R__), <b>so we kept the rule</b></div></div>
+  </div>
+ </div>
+ <div class="tags"><span class="tag">DMD: method ladder vs a simple rule</span><span class="tag">overfitting</span><span class="tag">cross-validation</span><span class="tag">AUC</span><span class="tag">leave-one-out</span></div>
+</section>
+
+<section class="s" data-sec="Technology">
+ <div class="kick">Technology 3 · from a probability to a decision</div>
+ <h2>We sign only when the chance of paying back beats the cost of being wrong.</h2>
+ <div class="grid" style="grid-template-columns:1fr 1fr;align-items:center">
+  <div class="formula fade d1">YES when<br>chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span></div>
+  <ul class="big fade d2">
+   <li><b>__DRAWS__ simulated years</b> per unit: demand, costs and rent, low to high</li>
+   <li><b>A loss at the base case is always NO</b></li>
+   <li><b>No Airbnb data of its own?</b> A close call at most</li>
+  </ul>
+ </div>
+ <div class="tags"><span class="tag">DMD: a probability is not a decision</span><span class="tag">draw the line by the cost of each mistake</span><span class="tag">simulation</span></div>
+</section>
+
+<section class="s" data-sec="Technology" id="demo">
+ <div class="grid" style="grid-template-columns:1.55fr 1fr;align-items:center;gap:56px">
+  <video id="vid" muted playsinline preload="auto" poster="__POSTER__" src="__VIDEO__"></video>
+  <div>
+   <div class="kick">Technology 4 · the deal screen, live</div>
+   <h2 style="font-size:54px;margin-bottom:28px">Paste a listing. Get a verdict and a walk-away rent in seconds.</h2>
+   <ol class="steps" id="steps">
+__STEPS__
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="s" data-sec="Technology">
+ <div class="kick">Technology 5 · why trust the numbers, and what we will own</div>
+ <h2>We checked the agent's work. The moat is data nobody sells.</h2>
+ <div class="grid" style="grid-template-columns:1fr 1.2fr;align-items:start">
+  <div class="card fade d1"><div class="n" style="color:var(--blue)">__MISTAKES__</div><div class="t">AI-agent mistakes caught and logged. Example: Puchong 4-room units got 3.28× the area's median Airbnb income, 3-room units only 0.67×. We found it while checking why the top buildings were all in Puchong or PJ, and capped it.</div></div>
+  <div>
+   <div class="loop fade d2">
+    <div class="card"><b>1 · Run a unit</b>real nightly rate and occupancy</div>
+    <div class="card"><b>2 · Record</b>cleaning cost and agreed lease, per building</div>
+    <div class="card"><b>3 · Update</b>the screen with our own results</div>
+    <div class="card"><b>4 · Pick better</b>and lease lower next time</div>
+   </div>
+   <p class="sub fade d3" style="font-size:28px;margin-top:22px">Public tools sell area averages. This loop gives results per building. <b style="color:var(--amber)">It starts with the pilot.</b></p>
+  </div>
+ </div>
+ <div class="tags"><span class="tag">DMD: check the AI before sign-off</span><span class="tag">capture is the moat</span></div>
+</section>
+
+<section class="s" data-sec="Pricing">
+ <div class="kick">Pricing strategy</div>
+ <h2>We win on the price we pay, not the price we charge.</h2>
+ <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>What we pay the owner</b></div><div class="n" style="font-size:72px;color:var(--green)">RM __ML_MAX__</div><div class="t">our walk-away rent for a Cheras 3-room. The owner asks <b>RM __ML_ASK__</b>: we walk away</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>What guests pay</b></div><div class="n" style="font-size:72px">Market rate</div><div class="t">for the area and room count. <b>We claim no better nightly price.</b></div></div>
+  <div class="card fade d3"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="font-size:72px;color:var(--green)">+RM __YP__</div><div class="t">a month; furniture repaid in <b>__PB__ months</b>. Our cost plan: <b>__PLAN_UNIT__</b> a month</div></div>
+ </div>
+ <p class="sub fade d4" style="margin-top:30px">Our cost plan: lease 15% below asking, furnishing RM 9,000, cleaning RM 69 a stay. Low and high cases on the ask slide.</p>
+ <div class="src">Sources: notebook 14 (max lease table); notebook 03 (plan case). Cleaning cost: AirROI, to be checked by hand.</div>
+</section>
+
+<section class="s" data-sec="Market">
+ <div class="kick">Market size</div>
+ <h2>A RM 2.2 bn market. We want the best 2 in 100 units, not the most.</h2>
+ <div class="bars" data-max="71101">
+  <div class="br" style="grid-template-columns:520px minmax(0,1fr) 190px"><div>Holiday homes in Malaysia, RM 2.2 bn</div><div class="tr"><i style="background:var(--ink2)" data-w="71101"></i></div><div class="v">71,101</div></div>
+  <div class="br" style="grid-template-columns:520px minmax(0,1fr) 190px"><div>In KL + Selangor</div><div class="tr"><i style="background:var(--blue)" data-w="27302"></i></div><div class="v">27,302</div></div>
+  <div class="br" style="grid-template-columns:520px minmax(0,1fr) 190px"><div>Condo listings that pass our screen</div><div class="tr"><i style="background:var(--green)" data-w="__YES_RAW__"></i></div><div class="v">__YES__</div></div>
+ </div>
+ <p class="sub fade d3" style="margin-top:30px">Demand: <b style="color:var(--ink)">42.2 m visitors</b> to Malaysia in 2025, <b style="color:var(--ink)">+11.2%</b>.</p>
+ <div class="src">Sources: DOSM 2025 via RinggitPlus and EdgeProp; SAYS; our screen of __N_S__ listings (notebook 14).</div>
+</section>
+
+<section class="s" data-sec="Market">
+ <div class="kick">Market size · competition</div>
+ <h2>We are built to say no. Fee-based managers are built to say yes.</h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Managers</b> · take what owners offer</div><div class="n" style="font-size:64px">145 firms</div><div class="t">run 6,277 KL listings for a fee. The owner carries the loss. Largest: Awesome Stay 589, Guestonic 326, Cobnb 301</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>Individual hosts</b> · one rule</div><div class="n" style="font-size:64px">2.5–3×</div><div class="t">"income must be 2.5 to 3 times the rent". One multiple for every unit</div></div>
+  <div class="card fade d3" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>ZZKS</b> · priced per unit</div><div class="n" style="font-size:64px;color:var(--green)">We carry it</div><div class="t">so every unit gets a verdict and a walk-away rent <b>before we sign</b></div></div>
+ </div>
+ <div class="src">Sources: Airbtics (KL managers and listings, 2025); Truvi (rental arbitrage guide).</div>
+</section>
+
+<section class="s" data-sec="GTM">
+ <div class="kick">Go-to-market</div>
+ <h2>Start where we have the data: Cheras and Kajang, best building first.</h2>
+ <div class="grid" style="grid-template-columns:1.2fr 1fr 1fr">
+  <div class="card fade d1" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Phase 1 · Cheras + Kajang</b></div><div class="n" style="font-size:64px">__CK_STRATA__</div><div class="t">condo listings in <b>__CK_BLD__ buildings</b>. Top-ranked YES units first, one per building</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>Phase 2 · KL + Selangor</b></div><div class="n" style="font-size:64px">__BLD__</div><div class="t">buildings with a YES unit</div></div>
+  <div class="card fade d3"><div class="t" style="margin:0 0 8px"><b>Phase 3 · next city</b></div><div class="n" style="font-size:64px">Penang · JB</div><div class="t">the same pipeline on a new listing file</div></div>
+ </div>
+ <p class="sub fade d4" style="margin-top:30px"><b style="color:var(--ink)">Units:</b> owners of empty units and their agents. Fixed rent, no empty months, furnishing at our cost. <b style="color:var(--ink)">Guests:</b> Airbnb and Booking.com. <b style="color:var(--ink)">Pace:</b> 2 units signed a month (assumption).</p>
+</section>
+
+<section class="s" data-sec="Risks">
+ <div class="kick">What can go wrong</div>
+ <h2>Five things our data cannot show, and how we cap each one.</h2>
+ <table class="t2 fade d1">
+  <tr><th>What the data cannot show</th><th>How we cap it</th></tr>
+  <tr><td>Asking rents, not agreed rents</td><td>We negotiate to the walk-away rent, or walk away</td></tr>
+  <tr><td>Listings from 2023</td><td>Rents raised by the price index (+__CPI__%); our own leases replace them</td></tr>
+  <tr><td>Airbnb income by area, not by building</td><td>Hand check of real Airbnb listings in each building before signing</td></tr>
+  <tr><td>Building bans and the owner's consent to sublet</td><td>Checked in writing before signing</td></tr>
+  <tr><td>Our hosting may be average, not top-quarter</td><td>Stop rule: 3 months in a row below break-even, we leave the lease</td></tr>
+ </table>
+ <div class="tags"><span class="tag">DMD: interpolation vs extrapolation</span><span class="tag">garbage in, garbage out</span></div>
+</section>
+
+<section class="s" data-sec="Team">
+ <div class="kick">The team</div>
+ <h2><span class="pend">team claim: after profiles arrive</span></h2>
+ <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+  <div class="card fade d1"><div class="n" style="font-size:48px">Kaiden See</div><div class="t"><span class="pend">role · experience</span></div></div>
+  <div class="card fade d2"><div class="n" style="font-size:48px">Sean Foong</div><div class="t"><span class="pend">role · experience</span></div></div>
+  <div class="card fade d3"><div class="n" style="font-size:48px">Zakri Cockrell</div><div class="t"><span class="pend">role · experience</span></div></div>
+  <div class="card fade d4"><div class="n" style="font-size:48px">Zane Lau</div><div class="t"><span class="pend">role · experience</span></div></div>
+ </div>
+</section>
+
+<section class="s" data-sec="Ask">
+ <div class="kick">The ask</div>
+ <h2>__ASK_H__</h2>
+ <div class="grid" style="grid-template-columns:1fr 1.3fr;align-items:start">
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>What you buy</b></div><div class="t">__ASK_UNITS__ YES units, best first, in Cheras and Kajang. The first building-level results: <b>data no portal has</b>.</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>When you get it back · multiple at month 24</b></div>
+   <table class="t2" style="font-size:30px"><tr><th>Low</th><th>Base</th><th>Our plan</th><th>High</th></tr><tr><td>__M_LOW__</td><td>__M_BASE__</td><td>__M_PLAN__</td><td>__M_HIGH__</td></tr></table>
+   <div class="t">Stop rule on every unit caps the loss.</div></div>
+ </div>
+ <div class="fade d3" style="margin-top:34px"><span class="pill">ZZKS leases only the condos that pay back.</span></div>
+</section>
+<div class="nav"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>
+<div class="pg" id="pg"></div>
+</div>
+<script>{
+const stage=document.getElementById("stage"),S=[...document.querySelectorAll(".s")],secs=[...new Set(S.map(s=>s.dataset.sec))];
+let cur=0;
+// fit the 1920x1080 stage to the window
+function fitStage(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${k})`;stage.style.left=(innerWidth-1920*k)/2+"px";stage.style.top=(innerHeight-1080*k)/2+"px"}
+addEventListener("resize",fitStage);fitStage();
+// static skyline: condo towers with a few lit windows (seeded, so it never changes)
+{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;let x=-20,g="";const shades=["#e6eaf0","#e0e5ec","#d9dfe8"];
+ while(x<1940){const w=70+r()*120,h=70+r()*200,c=shades[Math.floor(r()*3)],y=330-h;
+  g+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${c}"/><rect x="${(x+8).toFixed(0)}" y="${(y+12).toFixed(0)}" width="${(w-16).toFixed(0)}" height="${(h-12).toFixed(0)}" fill="url(#w)"/>`;
+  for(let i=0;i<4;i++){if(r()<.55){const wx=x+8+Math.floor(r()*((w-16)/22))*22+5,wy=y+12+Math.floor(r()*((h-20)/26))*26+6;g+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="10" height="12" rx="1" fill="#f2c14e" opacity=".7"/>`}}
+  x+=w+6+r()*18}
+ document.getElementById("towers").innerHTML=g}
+document.getElementById("top").innerHTML=secs.map(n=>`<div class="sec"><i><b></b></i>${n}</div>`).join("");
+function bars(s,on){s.querySelectorAll(".bars").forEach(g=>{const m=+g.dataset.max;g.querySelectorAll("i[data-w]").forEach((i,k)=>{i.style.transitionDelay=on?(.2+k*Math.min(.15,1.4/g.querySelectorAll("i[data-w]").length))+"s":"0s";i.style.width=on?Math.max(.6,+i.dataset.w/m*100)+"%":"0"})})}
+function counts(s){s.querySelectorAll(".cnt").forEach(e=>{const to=+e.dataset.to,dec=+(e.dataset.dec||0);e.textContent=(e.dataset.pre||"")+(dec?to.toFixed(dec):Math.round(to).toLocaleString("en-MY"))+(e.dataset.suf||"")})}  // static values, no count-up
+
+const vid=document.getElementById("vid"),steps=[...document.querySelectorAll("#steps li")];
+vid.addEventListener("timeupdate",()=>{let k=0;steps.forEach((li,i)=>{if(vid.currentTime>=+li.dataset.t)k=i});steps.forEach((li,i)=>li.classList.toggle("on",i===k))});
+vid.addEventListener("ended",()=>{setTimeout(()=>{if(S[cur].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}},1500)});
+function go(n){n=Math.max(0,Math.min(S.length-1,n));S.forEach((s,i)=>{const on=i===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);bars(s,on)});cur=n;
+ const si=secs.indexOf(S[n].dataset.sec);document.querySelectorAll(".sec").forEach((e,i)=>{const inS=S.filter(s=>s.dataset.sec===secs[i]),done=inS.filter(s=>S.indexOf(s)<=n).length;e.classList.toggle("cur",i===si);e.querySelector("b").style.width=(done/inS.length*100)+"%"});
+ document.getElementById("pg").textContent=(n+1)+" / "+S.length;counts(S[n]);
+ if(S[n].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}else vid.pause();
+ history.replaceState(null,"","#s"+(n+1))}
+document.getElementById("next").onclick=()=>go(cur+1);document.getElementById("prev").onclick=()=>go(cur-1);
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," ","Enter"].includes(e.key)){e.preventDefault();go(cur+1)}if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){e.preventDefault();go(cur-1)}if(e.key==="Home")go(0);if(e.key==="End")go(S.length-1)});
+let tx=null;addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));tx=null});
+const h=/^#s(\d+)$/.exec(location.hash);go(h?+h[1]-1:0);
+}</script>
+</body></html>

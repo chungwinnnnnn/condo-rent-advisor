@@ -19,3 +19,10 @@ ow=d.owner_area
 print("\nCheras/Kajang listings", ow.sum(), "| after F2", (ow&ok).sum(), "| buildings", d[ow].bkey.nunique())
 print(d[ow].area.value_counts().to_string())
 print("\nall areas, listings after F2 and place-name filter:", (ok&~ao).sum())
+
+# for the deck (reports/slides/build_deck_v3.py)
+import json
+out = {"clean": int(len(d)), "ck_listings": int(ow.sum()), "ck_strata": int((ow & ok).sum()),
+       "ck_buildings": int(d[ow & ok].bkey.nunique()), "f2_dropped": int((~ok).sum()), "place_names": int(ao.sum())}
+(Path(__file__).resolve().parents[1] / "reports" / "listing_checks.json").write_text(json.dumps(out, indent=1))
+print(out)
