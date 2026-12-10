@@ -93,11 +93,11 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   await page.screenshot({ path: path.join(OUT, "arbitrage_tool_deal_list.png") });
   await page.click(".tabs button[data-p=check]");
 
-  // 5. dark mode, print, offline
-  await page.click("#theme");
-  check(await page.evaluate(() => document.documentElement.dataset.theme) === "dark", "dark mode switches");
-  await page.screenshot({ path: path.join(OUT, "arbitrage_tool_dark.png") });
-  await page.click("#theme");
+  // 5. light mode only, location map, print, offline
+  check(await page.$("#theme") === null && await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme) === "light", "light mode only (no theme switch)");
+  await page.fill("#where", "Cheras (Kuala Lumpur)");
+  check(await page.$$eval("#gl path", p => p.length) >= 8 && await page.$$eval("#gs circle", c => c.length) > 0 && /Nearest rail/.test(await page.textContent("#transit")),
+    "map draws rail lines and stations, and names the nearest station");
   await page.emulateMedia({ media: "print" });
   check(await page.$eval(".tabs", e => getComputedStyle(e).display) === "none", "print layout hides the tabs");
   await page.emulateMedia({ media: "screen" });
