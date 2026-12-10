@@ -61,6 +61,10 @@ ASSUME = {
     "plan_cleaning": 69,                       # AirROI median cleaning fee, company-run listings (search result; to check)
     "sign_per_month": 2,                       # assumption: units signed and live per month
     "units_per_coordinator": 25,               # vendor heuristic: 20-35 units per coordinator (Smoobu, Hostfully)
+    "marketing_share": 0.07,                   # scale run: marketing at 7% of guest income (SBA 7-8% for firms under $5m, via Buildium)
+    "marketing_share_stress": 0.10,            # stress: 10% of revenue, "best practice" for a short-term rental company (The Lodge newsletter)
+    "demand_stress": 1.0205 / 1.248,           # stress: income per listing if supply +24.8% and revenue +2.05% repeat (Airbtics 2025)
+    "pace_stress": 18,                         # stress: leases signed a month, all 430 live by month 24 (assumption)
 }
 PLAN = dict(demand="p50", lease=(ASSUME["plan_lease"], ASSUME["plan_lease"]), costs="plan", ramp=False, founders=False)
 CASES = {
@@ -137,7 +141,8 @@ def run_unit(x, start, stop_at=None):
             break
     tied = 0.0 if exit_m is not None else ASSUME["deposit_months"] * x["lease"] + ASSUME["furniture_resale"] * x["furn"]
     up = dict(deposits=ASSUME["deposit_months"] * x["lease"], furniture=x["furn"], setup=ASSUME["setup_per_unit"])
-    return dict(cash=cash, tied=tied, exit=exit_m, start=start, up=up, adj=np.array(adj), raw=np.array(raw), fc=np.array(fc),
+    gross_m = np.zeros(H); gross_m[start:start + len(raw)] = raw
+    return dict(cash=cash, gross_m=gross_m, tied=tied, exit=exit_m, start=start, up=up, adj=np.array(adj), raw=np.array(raw), fc=np.array(fc),
                 lo=np.array(lo), hi=np.array(hi))
 
 
@@ -253,22 +258,28 @@ SIZES = [n for n in (5, 10, 20, 40) if n <= len(best)]
 CURVE_CASES = {"low": CASES["low"], "base": CASES["base"], "plan": PLAN, "high": CASES["high"]}
 
 
-def company(units, case, rng):
-    """No gate: units start 2 a month, best first; stop rule per unit; overheads for the whole 24 months."""
+def company(units, case, rng, pace=None, mkt=0.0, dm=1.0):
+    """No gate: units start 2 a month (or `pace`), in the order given; stop rule per unit; overheads for the whole 24 months.
+    `mkt`: marketing as a share of guest income (scale run only); `dm`: demand multiple on every unit (stress only)."""
     runs = []
     for i in range(len(units)):
-        start = i // ASSUME["sign_per_month"]
+        start = i // (pace or ASSUME["sign_per_month"])
         if start < H:
-            runs.append(run_unit(draw_unit(units.iloc[i], case, rng), start))
+            x = draw_unit(units.iloc[i], case, rng)
+            if dm != 1.0:
+                x["gross"] = x["gross"] * dm
+            runs.append(run_unit(x, start))
     cash = sum(r["cash"] for r in runs)
     staff = ASSUME["staff_per_month"] * int(np.ceil(len(units) / ASSUME["units_per_coordinator"]))
     over = staff + ASSUME["software_insurance_per_month"] + (ASSUME["founders_time_low"] if case["founders"] else 0)
-    cash = cash - over
+    mk = mkt * sum(r["gross_m"] for r in runs) if mkt else np.zeros(H)
+    cash = cash - over - mk
     cum = np.cumsum(cash)
     # Use of funds: what the cash need at its lowest month (k) was spent on. The lines add up to the need exactly.
     k = int(np.argmin(cum))
     parts = {c: sum(r["up"][c] for r in runs if r["start"] <= k) for c in ("deposits", "furniture", "setup")}
     parts["overheads"] = over * (k + 1)
+    parts["marketing"] = float(mk[:k + 1].sum())
     parts["operations"] = -cum[k] - sum(parts.values())   # rent and running costs minus guest income, exits, to month k
     return dict(end=cum[-1] + sum(r["tied"] for r in runs), need=-cum.min(), run_rate=float(cash[-3:].mean()),
                 exits=sum(r["exit"] is not None for r in runs), parts=parts, peak_month=k + 1)
@@ -340,6 +351,58 @@ ax.set_xlabel("Month of the pilot"); ax.set_ylabel("Cumulative cash, RM thousand
 ax.set_title("Pilot cash: 5 units in two tranches (excludes deposits and furniture coming back)", fontsize=10)
 ax.legend(fontsize=8, frameon=False); ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "pilot_cumulative_cash.png")
+# ------------------------------------------------------------------ scale run: 430 units (added 10 Dec, team decision)
+# The team raises RM 20 m, about 430 units at the 10-unit model's cash per unit. Today's screen has only 37 YES units, so
+# each run draws 430 units WITH REPLACEMENT from them: it assumes that the YES units found in future listing files look
+# like today's YES units (all 37, not only the best). Units sign at SCALE_PACE a month (assumption), so all are live by
+# month 18. Staff grow with units (1 coordinator per 25). Own generator, so every number above stays the same.
+SCALE_UNITS, SCALE_PACE = 430, 24
+N_SCALE = 30 if FAST else 300
+rng_s = np.random.default_rng(SEED + SCALE_UNITS)
+say("", f"## Scale run: {SCALE_UNITS} units (added 10 Dec; {N_SCALE:,} runs per case)", "",
+    f"Units drawn with replacement from the {len(Y)} YES units (future YES units assumed to look like today's); "
+    f"{SCALE_PACE} signed a month, all live by month {int(np.ceil(SCALE_UNITS / SCALE_PACE))}; 1 coordinator per "
+    f"{ASSUME['units_per_coordinator']} units; marketing {ASSUME['marketing_share']:.0%} of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.", "")
+res_s = {c: [company(Y.iloc[rng_s.integers(0, len(Y), SCALE_UNITS)].reset_index(drop=True), case, rng_s, pace=SCALE_PACE,
+                     mkt=ASSUME["marketing_share"])
+             for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
+ask_s = float(np.ceil(q([x["need"] for x in res_s["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 100_000) * 100_000)
+mult_s = {c: [(ask_s + x["end"]) / ask_s for x in r] for c, r in res_s.items()}
+need90_s = q([x["need"] for x in res_s["low"]], 90)
+rep_s = min(res_s["low"], key=lambda x: abs(x["need"] - need90_s))
+# Stress (real-estate and market risk): low case, plus income per listing down as in 2025 (supply +24.8%, revenue
+# +2.05%), marketing at 10%, slower signing, and units drawn only from the weaker half of today's YES units.
+weak = Y.sort_values("profit_shrunk").head(len(Y) // 2).reset_index(drop=True)
+res_x = [company(weak.iloc[rng_s.integers(0, len(weak), SCALE_UNITS)].reset_index(drop=True), CURVE_CASES["low"], rng_s,
+                 pace=ASSUME["pace_stress"], mkt=ASSUME["marketing_share_stress"], dm=ASSUME["demand_stress"]) for _ in range(N_SCALE)]
+need_x90 = q([x["need"] for x in res_x], 90)
+ask_x = float(np.ceil(need_x90 * (1 + ASSUME["seed_buffer"]) / 100_000) * 100_000)
+stress_out = dict(ask=ask_x, need_p90=float(need_x90), contingency=max(ask_x - ask_s, 0.0),
+                  end_p50=float(q([x["end"] for x in res_x], 50)), loss_share=float(np.mean([x["end"] < 0 for x in res_x])),
+                  weak_units=len(weak))
+scale_out = dict(units=SCALE_UNITS, pace=SCALE_PACE, runs=N_SCALE, ask=ask_s,
+                 funds={c: float(v) for c, v in rep_s["parts"].items()} | {"buffer": ask_s - float(rep_s["need"]), "peak_month": rep_s["peak_month"]},
+                 **{f"{c}_mult_p{p}": float(q(mult_s[c], p)) for c in CURVE_CASES for p in (10, 50, 90)},
+                 **{f"{c}_end_p50": float(q([x["end"] for x in res_s[c]], 50)) for c in CURVE_CASES},
+                 **{f"{c}_loss_share": float(np.mean([x["end"] < 0 for x in res_s[c]])) for c in CURVE_CASES},
+                 plan_run_rate_p50=float(q([x["run_rate"] for x in res_s["plan"]], 50)),
+                 base_run_rate_p50=float(q([x["run_rate"] for x in res_s["base"]], 50)),
+                 marketing_share=ASSUME["marketing_share"], stress=stress_out)
+say(f"Ask: RM {ask_s:,.0f}.", "", "| Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |",
+    "|---|---|---|---|")
+for c in CURVE_CASES:
+    say(f"| {c} | {q(mult_s[c], 50):.2f}x ({q(mult_s[c], 10):.2f}-{q(mult_s[c], 90):.2f}) | "
+        f"{scale_out[f'{c}_end_p50']:,.0f} | {scale_out[f'{c}_loss_share']:.0%} |")
+say("", f"Stress (low case; income per listing x{ASSUME['demand_stress']:.3f}; marketing {ASSUME['marketing_share_stress']:.0%}; "
+    f"{ASSUME['pace_stress']} leases a month; units from the weaker {len(weak)} of {len(Y)} YES): 90th-percentile need RM {need_x90:,.0f}; "
+    f"with +20%: RM {ask_x:,.0f}. Contingency over the scale ask: RM {stress_out['contingency']:,.0f}. "
+    f"Cash at month 24, median: RM {stress_out['end_p50']:,.0f}; runs that lose money: {stress_out['loss_share']:.0%}.")
+say("", "Use of funds (low-case run at the 90th-percentile need): " + ", ".join(
+    f"{k} {v:,.0f}" for k, v in scale_out["funds"].items()) + ".",
+    "Limits: 430 YES units do not exist in today's data (37 do); drawing with replacement repeats them and ignores that "
+    "each new unit tends to be worse than the last; 24 leases signed a month is untested; one market's demand is assumed "
+    "not to fall when ZZKS adds 430 listings to it.")
+
 summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),
            "pool_yes": len(Y), "pool_buildings": int(Y.prop_name.nunique())} | {
     f"{n}_end_p{p}": float(q([x["end"] for x in R[n]], p)) for n in CASES for p in (10, 50, 90)} | {
@@ -351,6 +414,6 @@ summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all
     f"plan_end_p{p}": float(q(ep, p)) for p in (10, 50, 90)} | {
     f"t1_plan_p{p}": float(q([x["end"] for x in T1_plan], p)) for p in (10, 50, 90)} | {
     "plan_gate": float(np.mean([x["go"] for x in R_plan])),
-    "curve": {str(n): v for n, v in curve.items()}, "fast_run": FAST}
+    "curve": {str(n): v for n, v in curve.items()}, "scale": scale_out, "fast_run": FAST}
 (ROOT / "reports" / "money_summary.json").write_text(json.dumps(summary, indent=1))
 (ROOT / "reports" / "money_summary.txt").write_text("\n".join(out) + "\n")
