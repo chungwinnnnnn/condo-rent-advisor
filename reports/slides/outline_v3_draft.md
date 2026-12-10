@@ -12,6 +12,7 @@ All other figures are in `docs/ideation/arbitrage/market_and_competitors.md` or 
 - **Not "market share capture".** A selective model cannot be a share story: our screen passes about 2 in 100 listings ⛔. The ambition is to own the best units, not the most units. This is the uniqueness, so the deck says it openly.
 - **The moat is built, not owned.** The data loop starts with the pilot. The technology section labels it as the plan.
 
+Small headings above each title name the section only (e.g. "Technology · Model Selection"): no numbering, no "the", no slogans. Competition and Go-to-market Strategy are headed as such.
 Sections follow the format: problem → solution → technology → pricing strategy → market size → GTM → team → ask (the ask closes).
 Two additions the brief forces: competition sits in **Market size** (slide 11); **What can go wrong** (slide 13) is its own short slide, because the brief lists it in the proposal and as an investor question, and judgement (limits) is 20% of the grade.
 15 slides in 8 minutes: about 32 seconds each. The technology section gets the most time, because the analysis is 25% of the grade.
@@ -33,6 +34,7 @@ Two additions the brief forces: competition sits in **Market size** (slide 11); 
 
 | # | Section | Time | Title (the claim) | Content | DMD concept shown (small tag on the slide) | Layout | Source |
 |---|---|---|---|---|---|---|---|
+| 0 | Cover | (on screen while the speaker starts) | **ZZKS** | Placeholder logo (replace later); "Condo rental arbitrage · Klang Valley"; team names; course, school, 14 December 2026 | — | Logo + name | — |
 | 1 | Problem | 0:00–0:25 | **A typical Cheras Airbnb loses RM 1,059 a month** | 900 sq ft, lease RM 1,341; median Airbnb income RM 1,830; break-even RM 3,518, 2.6× the lease. "ZZKS" + team names | — | One big number | `arbitrage_analysis.md` D4 ⛔ |
 | 2 | Problem | 0:25–0:55 | **More Airbnbs, the same income: the average unit gets worse every year** | Supply +24.8% in 2025, revenue +2.05% (Airbtics). 97.7 in 100 KL/Selangor listings lose money at average demand ⛔. Two causes: the wrong unit and too much rent | — | Big stat + 2 trend tiles | Airbtics; E1 ⛔ |
 | 3 | Solution | 0:55–1:25 | **ZZKS leases only the units that pay back, and never above our walk-away rent** | The owner is our own company; the one decision for each listing: lease it at RM X, YES / close call / NO, and the most rent we would pay. Lease → furnish → host. We carry the loss, so we must refuse. The landlord gets a fixed rent with no empty months | — | 3-step flow + decision card | `plan.md` |
