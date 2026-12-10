@@ -109,7 +109,10 @@ fill = {
     "YP": c(A["yes_units"]["profit"]),
     "PB": grab(ana, r"Months to repay furnishing \(RM [\d,]+\) at base: median (\d+)"),
     "PLAN_UNIT": plan_unit,
-    "YES": c(cnt["YES"]), "YES_RAW": str(cnt["YES"]),
+    "YES": c(cnt["YES"]),
+    # TAM RM 2.2 bn and 71,101 homes, SAM 27,302 homes in KL + Selangor (DOSM); SAM revenue pro rata by homes
+    "SAM_RM": f"{2.2e9 * 27302 / 71101 / 1e9:.2f} bn",
+    "SOM_RM": (f'RM {A["yes_units"]["gross_sum"] * 12 / 1e6:,.1f} m' if "gross_sum" in A["yes_units"] else PEND),
     "BLD": c(A["yes_units"]["buildings"]),
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
     "ASK_H": (f'RM {c(pick["ask"])} buys {ASK_UNITS} units and the first building-level data in Cheras and Kajang.' if pick
