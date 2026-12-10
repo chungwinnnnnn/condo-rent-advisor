@@ -92,7 +92,7 @@ Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so 
 
 ---
 
-## Appendix (outside the 5 pages): AI use, main prompts and the work of each member
+## Appendix (outside the 5 pages): AI use, main prompts, the work of each member and agent mistakes
 
 ### A. AI disclosure
 
@@ -128,3 +128,48 @@ Short form, in the order the analysis was built; the full log is in the project 
 - **Sean Foong:** led the data-analysis decisions with Kaiden: cleaning, the split by building, model choice against simple rules, and the hand checks that caught the agent's largest mistakes.
 - **Zakri Cockrell:** structured and designed the report and the pitch: the order of the argument, the slide design and visuals, and plain wording of every number for investors.
 - **Zane Lau:** shaped the business idea and proposal with Kaiden: the arbitrage model, the customer and competitor case, and the staged funding ask.
+
+### D. Agent mistakes identified
+
+All 41 mistakes made by the AI agent and caught during the project, in the order found. The full log, with the effect of each, is in docs/agent_mistakes_log.md.
+
+| # | Mistake | How it was found | Fix |
+|---|---|---|---|
+| 1 | Size parser read "850 sq.ft." as "850..", dropping all 19,991 rows | Cleaning log showed 0 clean rows | Parser takes the first number |
+| 2 | Price-index series labelled from memory after a failed download | Downloaded file was 310 bytes | Label confirmed in DOSM's dictionary |
+| 3 | Plan presented team choices as brief requirements; agent was to fill this log itself | Independent review against the brief | Brief vs team choices labelled; team fills the log |
+| 4 | Repeated the brief's "~20,000 listings" | Kaggle page checked | File counted: 19,991 rows |
+| 5–8 | Four coding errors (date types, label slicing, type clash, name clash) | Crashes and printed output | Fixed in code |
+| 9 | Tool used furnished rent as the empty rent, about 37% too high | Compared with actual empty Cheras rents | Reference level set explicitly |
+| 10 | Two scripts gave different boosting errors (RM 235 vs RM 258) | Reports disagreed | Proposal quotes one script only |
+| 11 | Value claim used a different model from the tool | Sean's walkthrough | Recomputed from repeated tests |
+| 12 | All model comparisons rested on one lucky split | Sean asked about the sampling | Repeated tests by building |
+| 13 | Result tables excluded from the repository | A commit was refused | Ignore rule narrowed to data files |
+| 14 | "Sealed" test reused an earlier seed, so it was not unseen | Review against Lecture 2 | Disclosed in the proposal |
+| 15 | Tool gave two opposite answers for the same unit | Browser test | One decision rule throughout |
+| 16 | Draft claimed every model beats the rule in every round | Re-read against results | Wording corrected |
+| 17 | Tool map tiles blocked when opened from a file | Sean opened it on his laptop | Esri tiles; test counts tiles loaded |
+| 18 | Chart labels clipped | Sean's screenshot | Labels moved inside the chart |
+| 19 | Rent range covered only 77% of rents in unseen buildings | Gap review | Calibrated by building: 80% coverage |
+| 20 | Slide repeated the overclaim in #16 | Slide review | Reworded |
+| 21 | Changing the Doc font removed all bold | Rendered PDF | Bold re-applied |
+| 22 | "Use this area" did nothing after a search | Automated browser test | Event handling fixed |
+| 23 | Numbers clipped on three slides; demo video out of date | Screenshot of every slide | Layout fixed; video re-recorded |
+| 24 | Current area could not be re-selected in the tool | Sean, using the tool | Every pin opens the confirm card |
+| 25 | Report overstated a partial-furnishing loss (RM 500) | Compared tool chart with report | Recomputed per unit |
+| 26 | Gain chart scaled against itself, so it showed nothing | Sean's screenshot | One shared scale |
+| 27 | Scenario presets overwrote the owner's furniture quote | Browser test | Presets leave the quote unchanged |
+| 28 | 56 buildings under two spellings leaked into the new-building test | Sean asked for a check of the shuffling | Names merged; all tests rerun |
+| 29 | Interval resampled single listings, so it was too narrow | Same check | Whole buildings resampled |
+| 30 | Early random forest lacked random input subsets | Sean asked about the shuffling | Setting matched to later tests |
+| 31 | 77 listings had a number as their area; 65 buildings sat in two areas | Re-check of the cleaning | Each building takes one real area |
+| 32 | Building rule mixed furnishing levels, inflating empty rents | Tool checked against one building | Rule built on empty-equivalent rents |
+| 33 | Reviewer agent wrongly claimed smaller AirROI markets had no figures, leaving 16 usable | Another agent opened the page | Claim corrected; vote changed |
+| 34 | Units losing money could show as a close call | Tool demo screenshot | A loss at base case is always NO |
+| 35 | Cap on areas without a market page never ran (inside a comment) | Agent re-read the tool code | Code fixed; test extended |
+| 36 | Screen compared with an invented "1.5 × lease" rule | Market research | Published 3× rule used |
+| 37 | Noisy AirROI bedroom factors inflated large units (up to 3.28×) | Top buildings all in two areas | Capped at 1.78; must rise with rooms |
+| 38 | Figures from search summaries not on the cited pages | Each source page opened | Removed; sources listed as checked |
+| 39 | Two named developments treated as place names, never YES | First run on the real file | Exceptions added |
+| 40 | No council check: 176 of 215 YES units in Petaling Jaya | Sean asked for a hand check | Council rule added; YES 215 → 40 |
+| 41 | Single rooms listed as whole units ranked at the top | Same hand check | Low rents capped at close call; YES 40 → 37 |
