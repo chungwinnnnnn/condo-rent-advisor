@@ -135,7 +135,7 @@ We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 bui
 
 ### B. Main prompts
 
-**Main prompts** (short form; the full list is in docs/prompts_log.md):
+Short form, in the order we built the analysis; the full log is in our repository (docs/prompts_log.md).
 
 | # | Prompt | What it produced |
 |---|---|---|
