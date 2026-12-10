@@ -117,10 +117,13 @@ def building_key(name) -> str:
 
 
 PLACE_EXTRA = {"kuala lumpur", "selangor", "kl"}
+# Area labels that are also one named development, so a listing with this name IS a building (checked on the real
+# listings, 10 Dec: i-City 10 listings, all service residence/studio; Solaris Dutamas 6, listed under Mont Kiara).
+PLACE_NOT = {"i-city", "solaris dutamas"}
 
 
 def area_only_name(prop_name: pd.Series, areas) -> pd.Series:
     """True when the 'building' is only a place name ("Puchong"): the listing has no real building. Same rule as the
     tool's PLACE set (tool/build_arbitrage.py)."""
-    place = {str(a).lower().strip() for a in areas} | PLACE_EXTRA
+    place = ({str(a).lower().strip() for a in areas} | PLACE_EXTRA) - PLACE_NOT
     return prop_name.astype(str).str.lower().str.strip().isin(place)
