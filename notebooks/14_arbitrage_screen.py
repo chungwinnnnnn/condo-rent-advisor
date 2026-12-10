@@ -522,7 +522,9 @@ if not FAST:
         council=dict(source="MBPJ guideline (approved 27 Nov 2019), pp. 5-6", areas=sorted(MBPJ_AREAS),
                      types_ok=sorted(MBPJ_TYPES_OK), barred=int(bar.sum())),
         yes_units=dict(n=int((d.verdict == "YES").sum()), buildings=int(d[d.verdict == "YES"].bkey.nunique()),
-                       profit=float(d[d.verdict == "YES"].base_profit.median())),
+                       profit=float(d[d.verdict == "YES"].base_profit.median()),
+                       # for the deck's SOM: median-demand gross a month of the YES units (sum and median)
+                       gross_sum=float(d[d.verdict == "YES"].g50.sum()), gross_p50=float(d[d.verdict == "YES"].g50.median())),
         bregion=d.groupby("prop_name").region.agg(lambda s_: s_.mode().iloc[0]).to_dict(),
         btype=d.groupby("prop_name").property_type.agg(lambda s_: s_.astype(str).mode().iloc[0]).to_dict())
     (ROOT / "tool" / "arbitrage_params.json").write_text(json.dumps(params, separators=(",", ":"), allow_nan=False))

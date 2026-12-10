@@ -136,7 +136,8 @@ def run_unit(x, start, stop_at=None):
                 + ASSUME["furniture_resale"] * x["furn"]
             break
     tied = 0.0 if exit_m is not None else ASSUME["deposit_months"] * x["lease"] + ASSUME["furniture_resale"] * x["furn"]
-    return dict(cash=cash, tied=tied, exit=exit_m, adj=np.array(adj), raw=np.array(raw), fc=np.array(fc),
+    up = dict(deposits=ASSUME["deposit_months"] * x["lease"], furniture=x["furn"], setup=ASSUME["setup_per_unit"])
+    return dict(cash=cash, tied=tied, exit=exit_m, start=start, up=up, adj=np.array(adj), raw=np.array(raw), fc=np.array(fc),
                 lo=np.array(lo), hi=np.array(hi))
 
 
@@ -261,10 +262,16 @@ def company(units, case, rng):
             runs.append(run_unit(draw_unit(units.iloc[i], case, rng), start))
     cash = sum(r["cash"] for r in runs)
     staff = ASSUME["staff_per_month"] * int(np.ceil(len(units) / ASSUME["units_per_coordinator"]))
-    cash = cash - (staff + ASSUME["software_insurance_per_month"] + (ASSUME["founders_time_low"] if case["founders"] else 0))
+    over = staff + ASSUME["software_insurance_per_month"] + (ASSUME["founders_time_low"] if case["founders"] else 0)
+    cash = cash - over
     cum = np.cumsum(cash)
+    # Use of funds: what the cash need at its lowest month (k) was spent on. The lines add up to the need exactly.
+    k = int(np.argmin(cum))
+    parts = {c: sum(r["up"][c] for r in runs if r["start"] <= k) for c in ("deposits", "furniture", "setup")}
+    parts["overheads"] = over * (k + 1)
+    parts["operations"] = -cum[k] - sum(parts.values())   # rent and running costs minus guest income, exits, to month k
     return dict(end=cum[-1] + sum(r["tied"] for r in runs), need=-cum.min(), run_rate=float(cash[-3:].mean()),
-                exits=sum(r["exit"] is not None for r in runs))
+                exits=sum(r["exit"] is not None for r in runs), parts=parts, peak_month=k + 1)
 
 
 say("", f"## Sizing without a gate: best units first (added 10 Dec; {N_CURVE:,} runs per case and size)", "",
@@ -281,11 +288,23 @@ for n in SIZES:
     res = {c: [company(units, case, rng) for _ in range(N_CURVE)] for c, case in CURVE_CASES.items()}
     ask = float(np.ceil(q([x["need"] for x in res["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 10_000) * 10_000)
     mult = {c: [(ask + x["end"]) / ask for x in r] for c, r in res.items()}
-    curve[n] = dict(ask=ask, **{f"{c}_mult_p{p}": float(q(mult[c], p)) for c in CURVE_CASES for p in (10, 50, 90)},
+    need90 = q([x["need"] for x in res["low"]], 90)
+    rep = min(res["low"], key=lambda x: abs(x["need"] - need90))   # the low-case run at the 90th-percentile need
+    funds = {c: float(v) for c, v in rep["parts"].items()} | {"buffer": ask - float(rep["need"]), "peak_month": rep["peak_month"]}
+    curve[n] = dict(ask=ask, funds=funds, **{f"{c}_mult_p{p}": float(q(mult[c], p)) for c in CURVE_CASES for p in (10, 50, 90)},
                     plan_run_rate_p50=float(q([x["run_rate"] for x in res["plan"]], 50)),
                     base_run_rate_p50=float(q([x["run_rate"] for x in res["base"]], 50)))
     say(f"| {n} | {ask:,.0f} | " + " | ".join(f"{q(mult[c], 50):.2f}x ({q(mult[c], 10):.2f}-{q(mult[c], 90):.2f})"
                                                for c in CURVE_CASES) + f" | {curve[n]['plan_run_rate_p50']:,.0f} |")
+say("", "Use of funds (the low-case run at the 90th-percentile need; lines add up to the ask): deposits, furniture and "
+    "setup for units started by the month of peak need; staff, software and insurance (and founders' time, low case) "
+    "to that month; unit operations = rent and running costs minus guest income and exit refunds to that month; "
+    "buffer = ask minus that need.", "",
+    "| Units | Deposits | Furniture | Setup | Overheads | Unit operations | Buffer | Peak month |", "|---" * 8 + "|")
+for n, v in curve.items():
+    f = v["funds"]
+    say(f"| {n} | " + " | ".join(f"{f[c]:,.0f}" for c in ("deposits", "furniture", "setup", "overheads", "operations", "buffer"))
+        + f" | {f['peak_month']} |")
 say("", "Read: pick the size where the plan and base multiples stop rising. Limits: the best units are ranked on area-level "
     "demand; the top-20 hand check (docs/ideation/arbitrage/hand_check_top20.csv) must clear them first; owners must "
     "accept the lease offer; signing 2 units a month is an assumption.")
