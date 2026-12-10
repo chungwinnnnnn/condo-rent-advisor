@@ -87,10 +87,14 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 
 <section class="s" data-sec="" id="cover">
- <h1 style="font-size:180px;margin:0">ZZKS</h1>
- <p class="sub" style="font-size:44px;color:var(--ink)">A selective Airbnb rental arbitrage company</p>
- <p class="sub" style="margin-top:80px;color:var(--ink)">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
- <p class="sub" style="font-size:28px;margin-top:12px">Data, Models and Decisions · Asia School of Business · 14 December 2026</p>
+ <img src="__LOGO__" alt="ZZKS" style="width:330px;height:auto;margin:0 0 30px -6px">
+ <div class="kick">Investor pitch · 14 December 2026</div>
+ <h2 style="font-size:84px;max-width:1500px">A selective Airbnb rental arbitrage company.</h2>
+ <p class="sub">ZZKS leases only the Kuala Lumpur and Selangor condos that make money on Airbnb.</p>
+ <div class="grid fade d1" style="grid-template-columns:1.4fr 1fr;margin-top:56px;gap:30px">
+  <div class="card" style="padding:26px 34px"><div class="t" style="margin:0;font-size:22px;font-weight:700;color:var(--amber)">Team</div><div class="t" style="margin-top:8px;color:var(--ink);font-weight:700">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</div></div>
+  <div class="card" style="padding:26px 34px"><div class="t" style="margin:0;font-size:22px;font-weight:700;color:var(--amber)">Course</div><div class="t" style="margin-top:8px;color:var(--ink);font-weight:700">Data, Models and Decisions · Asia School of Business</div></div>
+ </div>
 </section>
 
 <section class="s" data-sec="Problem">
@@ -315,6 +319,38 @@ __FUNDS__</div>
  </div>
  <div class="src">Notebook 03, __RAISE_UNITS__ units, __SC_RUNS__ runs a case, drawn with repeats from today's __YES__ YES units; __SC_PACE__ leases a month; marketing 7% of income. Need: RM __SC_ASK__ m (low case + 20%). Stress test (income per listing −18%, marketing 10%, slower signing, weaker units): RM __SC_CONT__ m more. Multiples on RM __RAISE_M__ m, median; low case: __SC_LOWLOSS__% of runs lose money. 430 units need about __LISTINGS_NEED__ listings screened at today's YES rate.</div>
 </section>
+<section class="s" data-sec="" id="qa">
+ <div class="kick">Questions</div>
+ <h2 style="font-size:120px;margin-bottom:46px">Questions?</h2>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr);align-items:stretch">
+  <div class="card fade d1"><div class="n" style="font-size:80px;color:var(--ink)">RM __RAISE_M__ m</div><div class="t">raised in stages; a <b>RM 0.14 m, 2-unit pilot</b> comes first</div></div>
+  <div class="card fade d2"><div class="n" style="font-size:80px;color:var(--green)">Month __PB_BASE__</div><div class="t">capital drawn repaid from operating cash, average host (month __PB_PLAN__ in our plan)</div></div>
+  <div class="card fade d3"><div class="n" style="font-size:80px;color:var(--ink)">__YES__ of __N_S__</div><div class="t">listings pass the screen: the edge is the units we turn down</div></div>
+ </div>
+ <div class="src">Notebook 03 (__RAISE_UNITS__ units, __SC_RUNS__ runs a case; payback extrapolated after month 24 at the months 22–24 run rate) and notebook 14 (deal screen).</div>
+</section>
+
+<section class="s" data-sec="" id="ai">
+ <div class="kick">AI disclosure and references</div>
+ <h2 style="font-size:58px;margin-bottom:28px">The agent wrote the code; the team owns every number.</h2>
+ <div class="grid" style="grid-template-columns:1fr 1fr;gap:30px;align-items:stretch">
+  <div class="card fade d1" style="padding:28px 34px"><div class="t" style="margin:0;font-size:24px;font-weight:800;color:var(--ink)">AI disclosure</div>
+   <div class="t" style="font-size:23px;line-height:1.4">We used <b>Claude Code</b>, an AI coding agent, to clean the data, write and run the analysis, build the Deal Desk tool and draft text and slides.</div>
+   <div class="t" style="font-size:23px;line-height:1.4">The team set the decision and chose the data, the test design and the decision rule, and approved each step.</div>
+   <div class="t" style="font-size:23px;line-height:1.4">Checks: the brief's medians reproduced, every number re-run from code (seed 42), top buildings hand-checked against Airbnb listings and council rules. <b>41 agent mistakes logged</b>; the largest cut YES units from 215 to __YES__.</div></div>
+  <div class="card fade d2" style="padding:28px 34px"><div class="t" style="margin:0;font-size:24px;font-weight:800;color:var(--ink)">Main sources</div>
+   <ul class="t" style="font-size:20px;line-height:1.45;padding-left:24px;margin-top:14px">
+    <li>mudah.my rental listings, March 2023 (Kaggle, CC BY 4.0)</li>
+    <li>AirROI Airbnb market data, 27 KL and Selangor markets (to Oct 2026)</li>
+    <li>DOSM: CPI rent subclass 04110; holiday-home revenue 2025</li>
+    <li>Airbtics: 2025 market report; KL management companies</li>
+    <li>AirDNA and bnbcalc (cross-checks); OpenStreetMap (locations)</li>
+    <li>MBPJ short-stay guideline (2024); The Star on Selangor and national rules (2026)</li>
+    <li>Cost sources: Airbnb host fee, Airbtics furnishing, tenancy and cleaning guides</li>
+   </ul>
+   <div class="t" style="font-size:19px;margin-top:6px">Full links, prompts and the mistakes log: proposal appendix.</div></div>
+ </div>
+</section>
 <div class="nav"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>
 <div class="pg" id="pg"></div>
 </div>
@@ -341,7 +377,7 @@ vid.addEventListener("timeupdate",()=>{let k=0;steps.forEach((li,i)=>{if(vid.cur
 vid.addEventListener("ended",()=>{setTimeout(()=>{if(S[cur].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}},1500)});
 function go(n){n=Math.max(0,Math.min(S.length-1,n));S.forEach((s,i)=>{const on=i===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);bars(s,on)});cur=n;
  const si=secs.indexOf(S[n].dataset.sec);document.querySelectorAll(".sec").forEach((e,i)=>{const inS=S.filter(s=>s.dataset.sec===secs[i]),done=inS.filter(s=>S.indexOf(s)<=n).length;e.classList.toggle("cur",i===si);e.querySelector("b").style.width=(done/inS.length*100)+"%"});
- document.getElementById("pg").textContent=(n+1)+" / "+S.length;{const cv=S[n].id==="cover";["top","pg","sky"].forEach(id=>document.getElementById(id).style.visibility=cv?"hidden":"visible");
+ document.getElementById("pg").textContent=(n+1)+" / "+S.length;{const cv=S[n].id==="cover";["top","pg"].forEach(id=>document.getElementById(id).style.visibility=cv?"hidden":"visible");
  document.querySelectorAll(".nav").forEach(e=>e.style.opacity=cv?"0":"1");
 }counts(S[n]);
  if(S[n].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}else vid.pause();

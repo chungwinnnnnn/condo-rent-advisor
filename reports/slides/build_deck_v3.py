@@ -152,6 +152,7 @@ fill = {
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
     "Y_CK": str(sum(_yes_area.get(a, 0) for a in ("Cheras", "Kajang"))),
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
+    "PB_BASE": f'{SC["payback"]["base"]["p50"]:.0f}', "PB_PLAN": f'{SC["payback"]["plan"]["p50"]:.0f}',
     "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
 }
 
@@ -165,6 +166,7 @@ html = (html.replace("__VIDEO__", "data:video/mp4;base64," + b64(D / "tool_demo.
         .replace("__POSTER__", "data:image/jpeg;base64," + b64(D / "tool_demo_poster.jpg")))
 for k in ("zane", "kaiden", "sean", "zakri"):  # photos from the class biotable, cropped to head and shoulders
     html = html.replace(f"__PH_{k.upper()}__", "data:image/jpeg;base64," + b64(D / "team" / f"{k}.jpg"))  # team's logo animation, audio removed
+html = html.replace("__LOGO__", "data:image/png;base64," + b64(ROOT / "tool" / "zzks_logo.png"))
 left = re.findall(r"__[A-Z0-9_]+__", html)
 assert not left, f"unfilled placeholders: {left}"
 (D / "deck_v3.html").write_text(html)
