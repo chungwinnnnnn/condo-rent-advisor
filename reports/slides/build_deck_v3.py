@@ -73,23 +73,27 @@ for _d in A["deals"]:  # deal_cols: prop_name, area, region, n, yes, ...
 assert sum(_yes_area.values()) == A["yes_units"]["n"], "YES units by area must add up to the YES count"
 pick = curve.get(str(ASK_UNITS)) if (curve and ASK_UNITS) else None
 SC = M.get("scale")  # notebook 03's scale run (430 units); returns are restated on the RAISE_RM raised
-assert SC is None or RAISE_RM >= SC["ask"], "the raise must cover the model's cash need for the scale run"
+assert SC is None or "stress" in SC, "rerun notebook 03: the scale run has no stress test"
 mult = lambda case: f'{(RAISE_RM + SC[f"{case}_end_p50"]) / RAISE_RM:.2f}×' if SC else PEND
 RAISE_UNITS = SC["units"] if SC else None
 plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND)
 
-FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup: house-rules check, stamping"),
-             ("overheads", "Staff, software, insurance"), ("operations", "Rent and running costs, less guest income"),
-             ("buffer", "Buffer (20% + rounding)")]
+FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup and stamping"),
+             ("overheads", "Staff, software, insurance"), ("marketing", "Marketing"),
+             ("operations", "Rent and running costs, less guest income"), ("buffer", "Buffer (20% + rounding)")]
 # Use of funds as a donut. A pie cannot show a negative part, so the slices are the gross uses of cash and the
-# guest income that offsets rent and running costs is shown under the chart, down to the ask.
-PIE = [("furniture", "Furniture", "#2563eb"), ("overheads", "Staff, software, insurance", "#c27c00"),
-       ("buffer", "Buffer (20% + rounding)", "#7c3aed"), ("deposits", "Deposits (refundable)", "#0891b2"),
-       ("setup", "Setup and stamping", "#db2777")]  # colours checked with the dataviz validator (light, CVD)
+# guest income that offsets rent and running costs is shown under the chart, down to the raise.
+PIE = [("furniture", "Furniture", "#2563eb"), ("marketing", "Marketing", "#0a9a5c"), ("buffer", "Buffer (20% + rounding)", "#7c3aed"),
+       ("overheads", "Staff, software, insurance", "#c27c00"), ("deposits", "Deposits (refundable)", "#0891b2"),
+       ("setup", "Setup and stamping", "#db2777")]  # colour order checked with the dataviz validator (light, CVD)
 if SC:
     f = SC["funds"]
     assert abs(sum(f[k] for k, _ in FUND_ROWS) - SC["ask"]) < 1, "use of funds must add up to the model's ask"
-    parts = [(f[k], lab, col) for k, lab, col in PIE] + [(RAISE_RM - SC["ask"], "Held for growth (beyond the model's need)", "#94a3b8")]
+    cont = SC["stress"]["contingency"]
+    held = RAISE_RM - SC["ask"] - cont
+    assert held >= -1, "the raise must cover the model's need plus the stress contingency"
+    parts = ([(f.get(k, 0.0), lab, col) for k, lab, col in PIE] + [(cont, "Contingency: stress test", "#334155")]
+             + ([(held, "Held for growth", "#94a3b8")] if held > 1 else []))
     gross = sum(v for v, _, _ in parts)
     assert abs(gross + f["operations"] - RAISE_RM) < 1
     arcs, legend, at = [], [], 0.0
