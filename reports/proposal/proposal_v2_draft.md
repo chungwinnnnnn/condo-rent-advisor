@@ -43,7 +43,7 @@ The decision has three parts. We tested each part against a simple rule an opera
 
 | Part | Our method | Simple rule | Result (error in RM a month) |
 |---|---|---|---|
-| What the lease costs | Boosted trees (LightGBM), tested on buildings it never saw | Building's RM/sq ft × size | **RM 223 vs RM 283** in Cheras + Kajang; 67% vs 50% within ±RM 200 [sealed_test.md] |
+| What the lease costs | Boosted trees (LightGBM; XGBoost ties), tested on buildings it never saw | Building's RM/sq ft × size | **RM 223 vs RM 283** in Cheras + Kajang; 67% vs 50% within ±RM 200 [sealed_test.md] |
 | Where to look for under-priced units | Classifier ranking listings | Area average | Ranking score 0.69 vs 0.49; cheaper viewings [price_edge.md] |
 | What Airbnb pays in an area | Regression on distance to KLCC | Average of the other markets | RM 343 vs RM 346: **no better, so we use the simple rule** [airbnb_demand.md] |
 
@@ -52,7 +52,7 @@ The decision has three parts. We tested each part against a simple rule an opera
   1. a random split, where the building is already known;
   2. a split by building, where the test buildings are new.
 - **Where the model helps:** when the building already has listings, the simple building rule is as good as any model (RM 224 vs RM 242 in Cheras + Kajang). The model helps for buildings with no history, so the tool blends both. [model_comparison.csv]
-- **Methods tried:** simple and multiple regression, random forest, boosting and a neural network. We kept the simplest method within one standard error of the best. We tuned only on development data and opened the sealed test once. [rent_tuning.md, sealed_test.md]
+- **Methods tried:** simple and multiple regression, random forest, boosting (XGBoost, as taught in class, and LightGBM) and a neural network. We kept the simplest method within one standard error of the best on cross-validation: LightGBM (RM 304 vs RM 310 for XGBoost). On the sealed test the two tie (Cheras + Kajang RM 223 vs RM 227), so we did not switch after seeing it. We tuned only on development data and opened the sealed test once. [rent_tuning.md, sealed_test.md]
 
 **The decision rule:**
 - **Inputs:** for each unit, we simulate 4,000 possible years (seed 42). Each year draws Airbnb income from the market's spread, the season pattern, costs within their low–high range, and the negotiated lease.
