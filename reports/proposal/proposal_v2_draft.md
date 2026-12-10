@@ -1,0 +1,156 @@
+# ZZKS: a selective Airbnb rental company (business proposal, draft v2, 11 Dec)
+
+> **Status:** draft.
+> - Section 1 is a fact base for Kaiden's brand and market framing (his pull request replaces the opening).
+> - Sections 2–5 are for the team to check and rewrite in their own words.
+> - Every number comes from a file in this repo, shown in [brackets]. Delete the brackets in the PDF.
+> - Target length: 5 pages at about 450 words a page.
+
+## 1. The problem and our proposal
+
+*[Kaiden: brand and market framing goes here. Facts the analysis supports:]*
+
+- **Who decides:** ZZKS, our own company. We lease condos from owners on 2-year leases, furnish them, and let them on Airbnb.
+- **The decision:** made for every listing we see. Lease this unit at RM X: **YES, close call or NO**, and the most rent we would pay.
+- **Why it needs a tool:**
+  - Most units lose money on Airbnb once the lease is paid.
+  - A typical 900 sq ft Cheras unit leased at RM 1,341 a month loses about RM 1,000 a month at a typical Airbnb's income.
+  - To break even it would have to out-earn 7 in 10 local Airbnbs. [arbitrage_analysis.md D4, E1]
+- **What we ask for:**
+  - RM 140,000 to run 2 units for 7 months.
+  - Then a gate decides whether we raise RM 140,000 more for 3 more units. [money_summary.json]
+
+## 2. The data
+
+**Long-term rents (our cost).** We used 19,991 rental listings from mudah.my for KL and Selangor, March 2023 (Kaggle, CC BY 4.0).
+- **Cleaning:**
+  - We fixed rents and sizes stored as text.
+  - We removed placeholder and extreme values.
+  - We removed 5,225 re-posts of the same unit **before** any test, so a copy of a unit could not sit in both training and test data.
+- **Check:** our cleaned data gives the brief's medians exactly: RM 1,800 fully furnished and RM 1,000 not furnished.
+- **Result:** 13,534 high-rise listings in about 2,700 buildings. Cheras and Kajang have 2,104, enough to test there separately. [prelim_findings.md, arbitrage_analysis.md F]
+
+**Airbnb income (our revenue).** We used AirROI market pages for 27 Airbnb markets in KL and Selangor, up to September 2026: nightly rate, occupancy, season pattern and income by bedrooms.
+- **Why it fits:** no open dataset of Malaysian Airbnb results exists (Inside Airbnb has no Malaysian city).
+- **Coverage:** areas without their own market page borrow the nearest market or the city council's market. Those areas can never get a YES, only a close call. [secondary_data.md]
+
+**Bringing 2023 rents to today.** The DOSM rent price index rose 6.2% from March 2023 to October 2026, so every lease is raised by 6.2%. [secondary_data.md]
+
+**Costs, each from a cited source** [costs.md]:
+- Airbnb host fee 15.5%;
+- cleaning per stay;
+- utilities and internet;
+- maintenance 3% of income;
+- furnishing RM 9,000–25,000;
+- a deposit of 3.5 months.
+
+## 3. The analysis and its test
+
+The decision has three parts. We tested each part against a simple rule an operator can use today, on data the model never saw.
+
+| Part | Our method | Simple rule | Result (error in RM a month) |
+|---|---|---|---|
+| What the lease costs | Boosted trees (LightGBM), tested on buildings it never saw | Building's RM/sq ft × size | **RM 223 vs RM 283** in Cheras + Kajang; 67% vs 50% within ±RM 200 [sealed_test.md] |
+| Where to look for under-priced units | Classifier ranking listings | Area average | Ranking score 0.69 vs 0.49; cheaper viewings [price_edge.md] |
+| What Airbnb pays in an area | Regression on distance to KLCC | Average of the other markets | RM 343 vs RM 346: **no better, so we use the simple rule** [airbnb_demand.md] |
+
+**How we tested the lease model:**
+- **Two test designs**, as the brief asks:
+  1. a random split, where the building is already known;
+  2. a split by building, where the test buildings are new.
+- **Where the model helps:** when the building already has listings, the simple building rule is as good as any model (RM 224 vs RM 242 in Cheras + Kajang). The model helps for buildings with no history, so the tool blends both. [model_comparison.csv]
+- **Methods tried:** simple and multiple regression, random forest, boosting and a neural network. We kept the simplest method within one standard error of the best. We tuned only on development data and opened the sealed test once. [rent_tuning.md, sealed_test.md]
+
+**The decision rule:**
+- **Inputs:** for each unit, we simulate 4,000 possible years (seed 42). Each year draws Airbnb income from the market's spread, the season pattern, costs within their low–high range, and the negotiated lease.
+- **YES** needs both:
+  - a profit in a normal month;
+  - a chance of repaying the furniture within 12 months that is high enough for the risk. The bar is loss if wrong ÷ (loss if wrong + gain if right). Loss if wrong = 70% of the furniture plus 2 months' lease to leave.
+
+**The decision tested in money.** No Airbnb results exist yet for these units, so we cannot test the verdict on outcomes; the pilot does that. What we can do is score each policy on the same simulated first years. [arbitrage_analysis.md G]
+
+| Policy | Units it would lease | Typical first year a unit | Chance of a loss |
+|---|---|---|---|
+| Our screen: YES | 37 | −RM 239 (about break-even) | 49% |
+| Published rule: income ≥ 3 × lease | 184 | −RM 3,609 | 57% |
+| Lease every listing | 12,752 | −RM 16,418 | 79% |
+
+- **Against the 3× rule:** the screen saves about RM 3,700 a unit a year. Its picks lose money less often.
+- **Stress test:** this stays true if cheaper units also earn less on Airbnb.
+
+**Our own checks found real errors.** We checked the top-ranked buildings by hand. [hand_check_10dec.md; mistakes log #40–41]
+- **Council licensing:** Petaling Jaya City Council licenses short stays only in serviced apartments and similar units, never in low-cost flats. 176 of our first 215 YES units were Petaling Jaya flats.
+- **Rooms listed as units:** some "cheap units" were single rooms advertised as whole units.
+
+We fixed both. **37 of 13,534 listings now pass** (3 in 1,000), in 25 buildings. Only 1 of the 2,104 in Cheras and Kajang passes.
+
+## 4. The money
+
+**Plan:**
+- RM 140,000 funds 2 units for 7 months: deposits, furniture, leases and running costs.
+- **Gate (months 4–6):** both units must reach break-even, adjusted for season.
+- **If the gate fails:** we wind down at month 7. Deposits come back, the furniture sells at 30% of cost, and we pay 2 months' lease to leave.
+- **If it passes:** we raise RM 140,000 more for 3 more units.
+
+**Cases (10,000 simulated pilots each):**
+
+| Case (assumptions) | Value of the RM 140k at month 7, median | Gate passes |
+|---|---|---|
+| Low (average host, lease at asking, high costs) | −RM 97k | 29% |
+| Base (average host, lease 0–5% below asking) | −RM 36k | 30% |
+| High (top-quarter host, lease 15% below asking) | +RM 21k | 62% |
+
+[money_summary.json]
+
+- **Worst case:** the worst 1 in 100 pilots loses RM 119k of the RM 140k.
+- **If the gate passes and all 5 units run for 24 months:**
+  - high case: median cash +RM 264k;
+  - base case: −RM 36k.
+
+**What this means:**
+- With average-host income the business loses money, and we say so.
+- It works only if ZZKS earns like a top-quarter host. At that income, 20 in 100 listings pass instead of 3 in 1,000.
+- The RM 140,000 buys a capped, early answer to that one question.
+- *[Kaiden: why ZZKS can beat the average host goes here.]*
+
+## 5. What can go wrong
+
+- **Our data:**
+  - The rents are asking rents, not agreed rents.
+  - The listings are from 2023, raised to today by a national index.
+  - Airbnb figures are area averages, not our units.
+  - We have no data on floor, view or condition.
+- **Rules:**
+  - Councils differ. Petaling Jaya bans most residential units (built into the screen). Subang Jaya needs a licence. KL's rules are disputed. Selayang's are unpublished.
+  - A building's management can lawfully ban short stays.
+  - Selangor has studied a 180-night yearly cap since 2025.
+  - National guidelines were still being finalised in October 2026.
+  - **Response:** before any lease we confirm the council rule and get the building's written consent. The pilot targets serviced residences, the safest type.
+- **Demand:** a weak season or new supply in the building. Response: a unit 3 months in a row below break-even, after month 3, leaves its lease.
+- **Execution:** owners may refuse our maximum rent; cleaning and furnishing may cost more. Response: the low case already uses high costs and the asking rent.
+- **Model:** the lease model misses by about RM 223 a month on new buildings. The tool shows a range (8 in 10 rents fall inside it), not one number.
+
+---
+
+## Appendix (outside the 5 pages): main prompts and the work of each member
+
+**Main prompts** (short form; the full list is in docs/prompts_log.md):
+
+| # | Date | Prompt | What it produced |
+|---|---|---|---|
+| 1 | 2 Dec | List every requirement in the brief; check our plan against it in a separate context | Requirements checklist; 6 gaps found |
+| 2 | 2 Dec | Download the Kaggle data, clean it, reproduce the brief's medians | Cleaned data; RM 1,800 / RM 1,000 reproduced |
+| 3 | 2 Dec | Compare simple, multiple, logistic, random forest, boosting and neural network against simple rules, in RM | Model comparison, random and by-building tests |
+| 4 | 2 Dec | Plant mistakes in the data and test whether our checks find them | Seeded-error test |
+| 5 | 9 Dec | Pivot to our own Airbnb company; find Airbnb demand data without scraping | AirROI market table; area-to-market mapping |
+| 6 | 9 Dec | Three agents (grader, investor, data scientist) propose and vote on each design checkpoint | Checkpoints 1–4; the decision rule and pilot size |
+| 7 | 9 Dec | Build the deal screen: YES / close call / NO and the most rent we would pay | Notebook 14; the screening tool |
+| 8 | 10 Dec | Review the whole pipeline, the tool and the slides as an outsider | Fixes F1–F6; review document |
+| 9 | 10 Dec | Hand-check the top YES buildings: real Airbnb activity, prices, bans | Council rule and room-let fixes (F7, F8); YES 215 → 37 |
+| 10 | 10 Dec | Test the decision in money against the rules operators use | Section G: screen vs 3× rule |
+
+**Work of each member** *(each member writes their own line)*:
+- Kaiden See:
+- Sean Foong:
+- Zakri Cockrell:
+- Zane Lau:
