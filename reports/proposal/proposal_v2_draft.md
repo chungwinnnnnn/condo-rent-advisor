@@ -4,14 +4,10 @@
 
 Airbnb rental arbitrage looks easy: lease a condo, furnish it, let it by the night, keep the difference. In KL and Selangor, it mostly does not work. ZZKS leases only the few units where it does.
 - **The ask:** RM 20 million to lease, furnish and run 430 condos, paid in stages (§4). The first RM 0.14 million funds a 2-unit pilot.
-- **The return:** the model draws RM 12.5 million. By month 24 the multiple on it is 2.00× in our plan, 1.49× for an average host and 0.72× in the low case, where 98% of runs lose money. (Multiple = money back at month 24 ÷ money put in. Money back counts lease deposits returned and furniture sold at 30% of cost.)
-- **The market:** holiday homes in Malaysia earned RM 2.2 billion in 2025 (71,101 homes; DOSM). Why now: Airbnb supply grew 24.83% in 2025 but revenue grew only 2.05% (Airbtics), so choosing the right unit matters more each year. 145 management firms run 6,277 KL listings (Airbtics). They take any unit an owner offers, for a fee. We lease only units that pass our screen.
-- **Who decides:** ZZKS, our own company. We lease condos from owners on 2-year leases, furnish them, and let them on Airbnb.
-- **The decision:** made for every listing we see. Lease this unit at RM X: **YES, close call or NO**, and the most rent we would pay.
-- **Why it needs a tool:**
-  - Most units lose money on Airbnb once the lease is paid.
-  - A typical 900 sq ft Cheras unit leased at RM 1,341 a month loses about RM 1,000 a month at a typical Airbnb's income.
-  - To break even it would have to out-earn 7 in 10 local Airbnbs.
+- **The return:** on the RM 12.5 million the model draws, the multiple at month 24 (money back ÷ money in) is 2.00× in our plan, 1.49× for an average host and 0.72× in the low case, where 98% of runs lose money.
+- **The market:** holiday homes in Malaysia earned RM 2.2 billion in 2025 (DOSM). Why now: Airbnb supply grew 24.83% in 2025 but revenue only 2.05% (Airbtics), so choosing the right unit matters more. 145 management firms run 6,277 KL listings (Airbtics). They take any unit for a fee; we lease only units that pass our screen.
+- **The decision:** for every listing we see, ZZKS decides: lease this unit on a 2-year lease at RM X, **YES, close call or NO**, and the most rent we would pay.
+- **Why it needs a tool:** most units lose money once the lease is paid. A typical 900 sq ft Cheras unit leased at RM 1,341 a month loses about RM 1,000 a month at a typical Airbnb's income. To break even, it would have to out-earn 7 in 10 local Airbnbs.
 
 ## 2. The data
 
@@ -44,10 +40,8 @@ The decision has three parts. We tested each part against a simple rule an opera
 
 **The decision rule:**
 - **Inputs:** for each unit, we simulate 4,000 possible years (seed 42). Each year draws Airbnb income from the market's spread, the season pattern, costs within their low–high range, and the negotiated lease.
-- **YES** needs both:
-  - a profit in a normal month;
-  - a chance of repaying the furniture within 12 months that is high enough for the risk. The bar is loss if wrong ÷ (loss if wrong + gain if right). Loss if wrong = 70% of the furniture plus 2 months' lease to leave.
-- **What YES means:** a typical YES unit makes RM 155 a month, has a 35% chance of repaying its furniture in year one, and pays it back in 26 months. It is a good bet on average with a capped downside, not a likely profit: one unit loses money in 49% of simulated years.
+- **YES** needs a profit in a normal month and a high enough chance of repaying the furniture within 12 months. The bar is loss if wrong ÷ (loss if wrong + gain if right); loss if wrong = 70% of the furniture plus 2 months' lease to leave.
+- **What YES means:** a typical YES unit makes RM 155 a month, has a 35% chance of repaying its furniture in year one, and pays it back in 26 months: a good bet on average, not a likely profit.
 
 **The decision tested in money.** No Airbnb results exist yet for these units, so we cannot test the verdict on outcomes; the pilot does that. What we can do is score each policy on the same simulated first years.
 
@@ -57,13 +51,11 @@ The decision has three parts. We tested each part against a simple rule an opera
 | Published rule: income ≥ 3 × lease | 184 | −RM 3,609 | 57% |
 | Lease every listing | 12,752 | −RM 16,418 | 79% |
 
-- **Against the 3× rule:** the 165 units the rule adds, which the screen rejects, lose RM 3,947 in a typical year (58% chance of a loss), against RM 239 for our picks: about RM 3,700 a unit a year saved.
-- **Stress test:** this stays true if cheaper units also earn less on Airbnb.
+- **Against the 3× rule:** the 165 units it adds lose RM 3,947 in a typical year, against RM 239 for ours: about RM 3,700 a unit saved. This holds if cheaper units also earn less on Airbnb.
 
 **Mistakes our AI agent made, and how the team caught them.**
-- **No council check:** Sean asked for a hand check of the top YES buildings. The agent's screen had never checked whether the council allows short stays: 176 of the first 215 YES units were in Petaling Jaya council areas, which license short stays only in serviced apartments and similar units.
-- **Rooms taken as whole units:** the same check found single rooms advertised as whole units at the top of the list.
-- **A leak in the "new building" test:** Sean's questions found 56 buildings under two spellings, so some test buildings had been seen in training. He also found that one lucky test split had flattered the simple rule. We merged the names and moved to repeated tests.
+- **No council check:** Sean asked for a hand check of the top YES buildings. 176 of the first 215 YES units were in Petaling Jaya council areas, where the council licenses short stays only in serviced apartments and similar units. The same check found single rooms advertised as whole units.
+- **A leak in the "new building" test:** Sean's questions found 56 buildings under two spellings (some test buildings had been seen in training) and one lucky test split that flattered the simple rule. We merged the names and moved to repeated tests.
 
 We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 buildings. Only 1 of the 2,104 in Cheras and Kajang passes.
 
@@ -103,7 +95,7 @@ We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 bui
 | Low (average host, lease at asking, high costs) | 0.72× | 0.82× | 98% |
 
 **How the money is released.** The RM 20 million is committed at the start and paid out in stages:
-- **Stage 1, RM 0.14 m: 2 units.** At month 7, both units must break even in months 4–6 (season-adjusted). Chance of passing: 30% for an average host, 62% for a top-quarter host. If they fail, we wind down, and the most we lose is RM 118,900.
+- **Stage 1, RM 0.14 m: 2 units.** At month 7, both units must break even in months 4–6 (season-adjusted). Chance of passing: 30% for an average host, 62% for a top-quarter host. If they fail, we wind down (worst case above).
 - **Stage 2, RM 0.46 m: 10 units,** the best-ranked first. The next stage is paid only if they break even.
 - **Stage 3, RM 12.5 m + RM 0.9 m contingency: up to 430 units,** paid as new listing files yield new YES units. Today's file has 37. At today's YES rate (37 of 13,534 listings), 430 units need about 157,000 listings screened.
 - **Stage 4, RM 6.6 m: new cities,** only after stage 3 units earn at least the base case.
