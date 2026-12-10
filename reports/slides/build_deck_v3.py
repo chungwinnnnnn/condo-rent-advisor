@@ -130,7 +130,8 @@ for key, v in fill.items():
     assert tok in html, tok
     html = html.replace(tok, v)
 html = (html.replace("__VIDEO__", "data:video/mp4;base64," + b64(D / "tool_demo.mp4"))
-        .replace("__POSTER__", "data:image/jpeg;base64," + b64(D / "tool_demo_poster.jpg")))
+        .replace("__POSTER__", "data:image/jpeg;base64," + b64(D / "tool_demo_poster.jpg"))
+        .replace("__COVER_VIDEO__", "data:video/mp4;base64," + b64(D / "cover_intro.mp4")))  # team's logo animation, audio removed
 left = re.findall(r"__[A-Z0-9_]+__", html)
 assert not left, f"unfilled placeholders: {left}"
 (D / "deck_v3.html").write_text(html)
