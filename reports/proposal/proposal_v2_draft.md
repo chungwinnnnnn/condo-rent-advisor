@@ -96,10 +96,7 @@ Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so 
 
 ### A. AI disclosure
 
-The team used Claude Code, an AI coding agent, throughout the project. The team chose the business question, made every design decision and is responsible for every number in this proposal.
-- **What the agent did:** downloaded and cleaned the data, wrote and ran the analysis code, built the screening tool, and drafted text and slides for the team to edit.
-- **What the team did:** set the owner and the decision; chose the data sources, the test design and the decision rule; and approved each step before the next began.
-- **How the team checked the agent:** the team reproduced the brief's medians, re-ran every number from code with a fixed seed, and hand-checked the top-ranked buildings against real Airbnb listings and council rules. It logged 41 agent mistakes; the largest (Petaling Jaya licensing and rooms listed as units) cut the result from 215 YES units to 37.
+The team used Claude Code, an AI coding agent, throughout the project. The agent downloaded and cleaned the data, wrote and ran the analysis code, built the screening tool, and drafted text and slides for the team to edit. The team set the owner and the decision; chose the data sources, the test design and the decision rule; approved each step before the next began; and is responsible for every number in this proposal. To check the agent's work, the team reproduced the brief's medians, re-ran every number from code with a fixed seed, and hand-checked the top-ranked buildings against real Airbnb listings and council rules. The team logged 41 agent mistakes; the largest (Petaling Jaya licensing and rooms listed as units) reduced the result from 215 YES units to 37.
 
 ### B. Main prompts
 
