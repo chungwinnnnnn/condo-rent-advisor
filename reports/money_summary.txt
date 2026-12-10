@@ -71,3 +71,19 @@ Read: pick the size where the plan and base multiples stop rising. Limits: the b
 - Each unit's demand is fixed for the pilot (which listing it turns out to be) times the month-of-year pattern; month-to-month noise beyond seasonality is not modelled. The gate and the stop rule use season-adjusted revenue.
 - If the gate fails, tranche 1 is wound down at month 7 (deposits back, furniture sold, 2 months' lease to leave) and overheads stop.
 - Pilot starts in January; tranche 2 starts in July. Asking rents are March 2023 raised by the CPI to Oct 2026.
+
+## Scale run: 430 units (added 10 Dec; 300 runs per case)
+
+Units drawn with replacement from the 37 YES units (future YES units assumed to look like today's); 24 signed a month, all live by month 18; 1 coordinator per 25 units. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
+
+Ask: RM 11,300,000.
+
+| Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |
+|---|---|---|---|
+| low | 0.89x (0.75-1.08) | -1,243,207 | 76% |
+| base | 1.76x (1.59-2.00) | 8,601,833 | 0% |
+| plan | 2.33x (2.09-2.61) | 15,041,194 | 0% |
+| high | 4.85x (4.35-5.37) | 43,483,211 | 0% |
+
+Use of funds (low-case run at the 90th-percentile need): deposits 1,593,673, furniture 10,200,000, setup 204,000, overheads 1,008,100, operations -3,628,213, buffer 1,922,440, peak_month 17.
+Limits: 430 YES units do not exist in today's data (37 do); drawing with replacement repeats them and ignores that each new unit tends to be worse than the last; 24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds 430 listings to it.
