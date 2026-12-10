@@ -174,7 +174,7 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
 .toolbar>div{width:240px}
 .toolbar .note{margin:0 0 8px auto}
 .tscroll{overflow:auto;max-height:65vh;padding:0 8px 8px}
-#ukp{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:16px}
+#ukp{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:16px}
 @media(max-width:900px){#ukp{grid-template-columns:1fr 1fr}}
 #p-deals table{font-size:12px}#p-deals th{white-space:normal;vertical-align:bottom;font-size:10px}
 #dt td.bn{min-width:190px}#dt td.rl{min-width:130px}
@@ -234,7 +234,6 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
 </div></div>
 
 <div class="pane" id="p-deals">
- <div class="counts" id="counts"></div>
  <div class="kp" id="ukp"></div>
  <div class="card">
   <div class="toolbar">
@@ -438,7 +437,7 @@ $("where").addEventListener("change",draw);
 // ---------------- deal list (precomputed by notebook 14; building summaries only)
 const DC=A.deal_cols,DL=A.deals.map(r=>Object.fromEntries(DC.map((c,i)=>[c,r[i]])));
 const cnt=A.counts;
-$("counts").innerHTML=Object.entries(cnt).map(([k,c])=>`<div class="k"><div class="t">${esc(k)}</div><div class="n"><span class="v-YES">${c.YES}</span><span style="color:var(--ink3);font-weight:400"> / ${c.n.toLocaleString()}</span></div><div class="s"><span class="v-CLOSE">${c["CLOSE CALL"]} close</span> · <span class="v-NO">${c.NO.toLocaleString()} no</span></div></div>`).join("");
+const ALLC=cnt["All listings"],allTile=`<div class="k"><div class="t">All listings screened</div><div class="n"><span class="v-YES">${ALLC.YES}</span><span style="color:var(--ink3);font-weight:400"> / ${ALLC.n.toLocaleString()}</span></div><div class="s"><span class="v-CLOSE">${ALLC["CLOSE CALL"]} close</span> · <span class="v-NO">${ALLC.NO.toLocaleString()} no</span></div></div>`;
 const UC=U.cols,UL=U.rows.map(r=>Object.fromEntries(UC.map((c,i)=>[c,r[i]])));
 const railOf=u=>{const y=MP.yes[u.prop_name],p=y&&y.exact?y.p:MP.areas[u.area+"|"+u.region];if(!p)return null;
  const s=MP.st.map(x=>({...x,d:km(x.p,p)})).sort((a,b)=>a.d-b.d)[0];return{n:s.n,d:s.d,approx:!(y&&y.exact)}};
@@ -446,8 +445,7 @@ UL.forEach(u=>{u.rail=railOf(u);u.pay=U.furn/(u.profit+U.furn/36)});
 const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):0};
 function drawUnits(f,q){const r=UL.filter(u=>f==="CLOSE CALL"||u.verdict==="YES").filter(u=>!q||(u.prop_name+" "+u.area+" "+u.market).toLowerCase().includes(q));
  const yes=r.filter(u=>u.verdict==="YES");
- $("ukp").style.display="";
- $("ukp").innerHTML=[["Units",r.length.toLocaleString(),`${new Set(r.map(u=>u.prop_name)).size} buildings`],
+ $("ukp").innerHTML=allTile+[["Units",r.length.toLocaleString(),`${new Set(r.map(u=>u.prop_name)).size} buildings`],
   ["Median profit / month",rm(med(r.map(u=>u.profit))),`${rm(med(r.map(u=>u.gross)))} typical income`],
   ["Furnishing to fund",rm(r.length*U.furn),`${rm(U.furn)} a unit (range RM 9k–25k)`],
   ["Median payback",`${Math.round(med(r.map(u=>u.pay)))} months`,"furnishing ÷ monthly cash"],
@@ -466,7 +464,7 @@ $("dt").addEventListener("click",e=>{const tr=e.target.closest("tr.u");if(!tr)re
  $("where").value=u.prop_name;$("rooms").value=String(Math.min(4,u.rooms));$("ask").value=$("askr").value=u.lease;$("size").value=u.size;
  document.querySelector('.tabs button[data-p="check"]').click();draw();window.scrollTo(0,0)});
 function drawDeals(){const f=$("dv").value,q=$("dq").value.trim().toLowerCase();
- if(f!=="ALL")return drawUnits(f,q);$("ukp").style.display="none";
+ if(f!=="ALL")return drawUnits(f,q);$("ukp").innerHTML=allTile;
  let r=DL.filter(d=>f==="ALL"||(f==="YES"?d.yes>0:d.yes+d.close>0)).filter(d=>!q||(d.prop_name+" "+d.area).toLowerCase().includes(q));
  r.sort((x,y)=>(y.profit??-1e9)-(x.profit??-1e9));const shown=r.slice(0,100);
  $("dealhead").textContent=`${r.length.toLocaleString()} buildings`;
