@@ -77,17 +77,34 @@ plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND
 FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup: house-rules check, stamping"),
              ("overheads", "Staff, software, insurance"), ("operations", "Rent and running costs, less guest income"),
              ("buffer", "Buffer (20% + rounding)")]
+# Use of funds as a donut. A pie cannot show a negative part, so the slices are the gross uses of cash and the
+# guest income that offsets rent and running costs is shown under the chart, down to the ask.
+PIE = [("furniture", "Furniture", "#2563eb"), ("overheads", "Staff, software, insurance", "#c27c00"),
+       ("buffer", "Buffer (20% + rounding)", "#7c3aed"), ("deposits", "Deposits (refundable)", "#0891b2"),
+       ("setup", "Setup and stamping", "#db2777")]  # colours checked with the dataviz validator (light, CVD)
 if pick and "funds" in pick:  # curves made before 10 Dec have no use of funds: rerun notebook 03
     f = pick["funds"]
-    sgn = lambda v: ("−" if v < 0 else "") + f"RM {abs(v):,.0f}"
-    funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{sgn(f[k])}</td><td style="text-align:right">{("−" if f[k] < 0 else "") + f"{abs(f[k]) / pick["ask"] * 100:.0f}"}%</td></tr>'
-                      for k, lab in FUND_ROWS)
-    funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right"><b>RM {pick["ask"]:,.0f}</b></td><td style="text-align:right">100%</td></tr>'
     assert abs(sum(f[k] for k, _ in FUND_ROWS) - pick["ask"]) < 1, "use of funds must add up to the ask"
+    gross = sum(f[k] for k, _, _ in PIE)
+    assert abs(gross + f["operations"] - pick["ask"]) < 1
+    arcs, legend, at = [], [], 0.0
+    for k, lab, col in PIE:
+        p = f[k] / gross * 100
+        arcs.append(f'<circle r="15.915" cx="21" cy="21" pathLength="100" stroke="{col}" style="--p:{max(p - .6, .3):.2f};'
+                    f'stroke-dashoffset:{-at:.2f}"><title>{lab}: RM {f[k]:,.0f} ({p:.0f}%)</title></circle>')
+        legend.append(f'<li><i style="background:{col}"></i><span>{lab}</span><b>RM {c(f[k])}</b><em>{p:.0f}%</em></li>')
+        at += p
+    net = f["operations"]
+    funds = (f'<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of funds, RM {c(gross)} gross">'
+             + "".join(arcs) + f'<text x="21" y="20.2" text-anchor="middle" class="pie-n">RM {gross / 1000:,.0f}k</text>'
+             f'<text x="21" y="25" text-anchor="middle" class="pie-l">used over 24 months</text></svg>'
+             f'<ul class="pie-leg">{"".join(legend)}</ul></div>'
+             f'<div class="pie-net"><span>{"Less guest income, net of rent and running costs" if net < 0 else "Rent and running costs, less guest income"}</span>'
+             f'<b>{"−" if net < 0 else "+"}RM {c(abs(net))}</b></div>'
+             f'<div class="pie-net tot"><span>Total ask</span><b>RM {c(pick["ask"])}</b></div>')
 else:
-    funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{PEND}</td></tr>' for _, lab in FUND_ROWS)
-    funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right"><b>{"RM " + c(pick["ask"]) if pick else PEND}</b></td></tr>'
-
+    funds = (f'<div class="pie-net tot"><span>Use of funds</span><b>{PEND}</b></div>'
+             f'<div class="pie-net tot"><span>Total ask</span><b>{"RM " + c(pick["ask"]) if pick else PEND}</b></div>')
 
 fill = {
     "RUN_NOTE": "screen numbers after fixes F1–F8" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F8",
