@@ -1,28 +1,48 @@
 # Money case: a 5-unit pilot in two tranches
 
-Pool: 279 YES listings in 110 buildings (deal screen, rule: a loss at the base case is always NO). Exact-name market: 133; same council: 140; nearest town: 6.
+Pool: 37 YES listings in 25 buildings (deal screen, rule: a loss at the base case is always NO). Exact-name market: 31; same council: 1; nearest town: 5.
 
 ## Results over 24 months (10,000 pilots per case; 10th / 50th / 90th percentile)
 
 | Case | What it assumes | Tranche 2 goes ahead | Units that hit the stop rule (avg) | Maximum cash needed (RM) | Cash at month 24, incl. deposits and furniture at 30% (RM) |
 |---|---|---|---|---|---|
-| Low | average host; lease at asking; high costs (cleaning RM 250, furnishing RM 25k); slow start; founders' time costed | 32% | 1.3 | 88,933 / 108,685 / 247,313 | -206,589 / -104,236 / -13,820 |
-| Base | average host; lease 0-5% below asking; costs drawn low-high; staff RM 3k a month | 32% | 1.3 | 30,523 / 54,566 / 84,775 | -60,032 / -32,663 / 314,699 |
-| High | top-quarter host; lease 15% below asking; low costs (furnishing RM 9k) | 63% | 0.8 | -5,782 / 19,310 / 38,764 | -28,528 / 333,389 / 1,408,348 |
+| Low | average host; lease at asking; high costs (cleaning RM 250, furnishing RM 25k); slow start; founders' time costed | 28% | 1.3 | 91,139 / 109,454 / 230,462 | -189,068 / -104,400 / -31,659 |
+| Base | average host; lease 0-5% below asking; costs drawn low-high; staff RM 3k a month | 30% | 1.3 | 33,492 / 56,648 / 85,670 | -60,765 / -35,982 / 226,045 |
+| High | top-quarter host; lease 15% below asking; low costs (furnishing RM 9k) | 62% | 0.8 | 1,433 / 21,493 / 40,778 | -29,846 / 264,294 / 1,094,979 |
 
-Tool forecast check on tranche-1 units, months 4-6 (reported, not a gate): low case: 14% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; base case: 14% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; high case: 12% within ±20% of the tool's median forecast, 42% inside its 25th-75th range.
+Tool forecast check on tranche-1 units, months 4-6 (reported, not a gate): low case: 15% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; base case: 15% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; high case: 12% within ±20% of the tool's median forecast, 41% inside its 25th-75th range.
 The ±20% test was planned as a gate (checkpoint 4, improvement 2). It cannot be one: the tool forecasts the market's median unit, and the market's own spread (25th-75th = 0.45x-1.94x the median) puts most units outside ±20% even when the tool is right. The pilot reports both measures; the gate uses break-even only.
 
-Sensitivity, base case with no paid staff (founders unpaid): cash at month 24 -37,692 / -7,745 / 382,409. Overheads decide the case at 5 units.
+Sensitivity, base case with no paid staff (founders unpaid): cash at month 24 -38,191 / -12,605 / 294,809. Overheads decide the case at 5 units.
 
 ## The ask (Sean, 9 Dec): the first 2 units only
 
 - **We ask for RM 140,000**: 2 units + 7 months of overheads = the low case's 90th-percentile cash need for tranche 1 + 20%, rounded up to RM 10,000.
-- **At month 7 we decide.** Gate: both units at or above break-even on season-adjusted revenue in months 4-6. Chance it passes: low 31% / base 32% / high 63%. If it passes we raise a later round (RM 160,000 for 3 more units); if not, we wind down.
-- **Value of the RM 140,000 at month 7**, as if wound down (deposits back, furniture at 30%), 10th / 50th / 90th: low -111,671 / -97,459 / -47,744; base -58,534 / -33,762 / 52,692; high -27,915 / 31,492 / 226,980.
-- **Maximum loss** (worst 1 in 100 low-case pilots): **RM 123,428** of the RM 140,000.
-- For reference, the full 5-unit plan over 24 months (both rounds, RM 300,000): table above; worst 1 in 100 low-case loss RM 303,438.
+- **At month 7 we decide.** Gate: both units at or above break-even on season-adjusted revenue in months 4-6. Chance it passes: low 29% / base 30% / high 62%. If it passes we raise a later round (RM 140,000 for 3 more units); if not, we wind down.
+- **Value of the RM 140,000 at month 7**, as if wound down (deposits back, furniture at 30%), 10th / 50th / 90th: low -112,184 / -97,096 / -51,537; base -59,109 / -35,624 / 35,693; high -29,612 / 21,094 / 175,594.
+- **Maximum loss** (worst 1 in 100 low-case pilots): **RM 118,900** of the RM 140,000.
+- For reference, the full 5-unit plan over 24 months (both rounds, RM 280,000): table above; worst 1 in 100 low-case loss RM 293,578.
 - What investors buy: proof of whether we can run like a top-quarter host, and the data no portal has: actual nightly rates, occupancy, cleaning cost and agreed leases per building, plus a live test of the tool's forecast.
+
+## Our plan: average demand, our cost levers (added 10 Dec)
+
+Lease 15% below asking (untested with owners), furnishing RM 9,000, cleaning RM 69 a stay (to be checked), utilities and internet at base. Demand stays at the market median.
+- 5-unit plan with the gate, cash at month 24 incl. deposits and furniture at 30%: -45,114 / -17,433 / 350,082; gate passes 32%.
+- First 2 units, value at month 7: -44,856 / -19,623 / 58,992.
+
+## Sizing without a gate: best units first (added 10 Dec; 2,000 runs per case and size)
+
+Shortlist: 25 buildings after one-per-building matching and dropping area-only names (from 25 YES building names; key and shrinkage from notebook 14). Shrunk base profit of the n-th best unit: n=5: RM 353, n=10: RM 183, n=20: RM 129.
+
+Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 10,000. Multiple = (ask + cash at month 24 incl. deposits and furniture at 30%) / ask, median.
+
+| Units | Ask (RM) | Low: multiple (10th-90th) | Base: multiple (10th-90th) | Plan: multiple (10th-90th) | High: multiple (10th-90th) | Plan: profit a month by months 22-24, median (RM) |
+|---|---|---|---|---|---|---|
+| 5 | 370,000 | 0.62x (0.25-1.51) | 1.30x (0.80-2.43) | 1.56x (0.96-2.80) | 2.72x (1.54-5.09) | 10,111 |
+| 10 | 460,000 | 0.75x (0.30-1.68) | 1.60x (0.96-2.76) | 1.97x (1.26-3.24) | 3.80x (2.35-6.35) | 21,899 |
+| 20 | 750,000 | 0.91x (0.49-1.64) | 1.74x (1.16-2.61) | 2.10x (1.49-3.13) | 4.20x (2.90-6.27) | 44,663 |
+
+Read: pick the size where the plan and base multiples stop rising. Limits: the best units are ranked on area-level demand; the top-20 hand check (docs/ideation/arbitrage/hand_check_top20.csv) must clear them first; owners must accept the lease offer; signing 2 units a month is an assumption.
 
 ## Assumptions
 
@@ -36,6 +56,10 @@ Sensitivity, base case with no paid staff (founders unpaid): cash at month 24 -3
 - ramp: (0.6, 3)
 - gate_band: 0.2
 - seed_buffer: 0.2
+- plan_lease: 0.85
+- plan_cleaning: 69
+- sign_per_month: 2
+- units_per_coordinator: 25
 - Each unit's demand is fixed for the pilot (which listing it turns out to be) times the month-of-year pattern; month-to-month noise beyond seasonality is not modelled. The gate and the stop rule use season-adjusted revenue.
 - If the gate fails, tranche 1 is wound down at month 7 (deposits back, furniture sold, 2 months' lease to leave) and overheads stop.
 - Pilot starts in January; tranche 2 starts in July. Asking rents are March 2023 raised by the CPI to Oct 2026.

@@ -1,21 +1,21 @@
-rank,building,area,region,listings,yes_units,median_lease_rm,max_lease_rm,median_profit_rm,market_rule,airbnb_listings_found,nightly_rate_5_listings_rm,calendar_booked_next_30d_pct,managers_seen,short_stay_ban_jmb,data_error_suspected,keep_on_shortlist,checked_by,date,notes
-1,Desaria Villa,Puchong,Selangor,6,5,1274,3992,2717,1 exact name,,,,,,,,,,
-2,Puchong,Puchong,Selangor,1,1,1911,3992,2080,1 exact name,,,,,,,,,,
-3,Pangsapuri Seri Setia,Petaling Jaya,Selangor,1,1,1381,2407,1026,1 exact name,,,,,,,,,,
-4,X2 Residency,Puchong,Selangor,1,1,3186,3992,806,1 exact name,,,,,,,,,,
-5,Vista Shop Apartment (Damansara Damai),Damansara Damai,Selangor,2,2,1004,1655,651,1b same city council (hand-checked),,,,,,,,,,
-6,Armanee,Damansara Damai,Selangor,1,1,2018,2407,389,1b same city council (hand-checked),,,,,,,,,,
-7,Apartmen Harmoni,Petaling Jaya,Selangor,3,3,531,903,372,1 exact name,,,,,,,,,,
-8,Harmoni Apartment,Damansara Damai,Selangor,8,8,717,903,356,1b same city council (hand-checked),,,,,,,,,,
-9,Idaman Apartment,Damansara Damai,Selangor,1,1,584,903,319,1b same city council (hand-checked),,,,,,,,,,
-10,Lestari Apartment,Petaling Jaya,Selangor,6,6,584,903,319,1 exact name,,,,,,,,,,
-11,"Saville @ D'Lake, Puchong",Puchong,Selangor,4,2,1752,2060,308,1 exact name,,,,,,,,,,
-12,TRiGON Luxury Residences @ SetiaWalk,Puchong,Selangor,1,1,3717,3992,275,1 exact name,,,,,,,,,,
-13,Camellia Residence,Bandar Sungai Long,Selangor,1,1,690,961,271,2 nearest town <= 8 km,,,,,,,,,,
-14,Apartment Harmoni,Damansara Damai,Selangor,9,9,690,903,265,1b same city council (hand-checked),,,,,,,,,,
-15,Gugusan Ixora,Kota Damansara,Selangor,1,1,690,903,212,1b same city council (hand-checked),,,,,,,,,,
-16,Suria Apartment (Damansara Damai),Damansara Damai,Selangor,7,5,690,903,212,1b same city council (hand-checked),,,,,,,,,,
-17,Vista Apartment,Petaling Jaya,Selangor,2,2,690,903,212,1 exact name,,,,,,,,,,
-18,Batu Caves Centerpoint,Batu Caves,Selangor,1,1,848,1048,200,1 exact name,,,,,,,,,,
-19,Apartment Idaman,Petaling Jaya,Selangor,6,6,717,903,186,1 exact name,,,,,,,,,,
-20,D'Aman Ria,Petaling Jaya,Selangor,5,3,2018,2407,176,1 exact name,,,,,,,,,,
+rank,building,area,region,property_type,listings,yes_units,median_lease_rm,max_lease_rm,median_profit_rm,market_rule,airbnb_listings_found,nightly_rate_5_listings_rm,calendar_booked_next_30d_pct,managers_seen,short_stay_ban_jmb,data_error_suspected,keep_on_shortlist,notes,checked_by,date
+1,Enggang Apartment,Puchong,Selangor,Apartment,10,1,743,130,-603,1 exact name,none found,,,,,,check on site,No Airbnb listing found in public search,agent (web search),2026-12-10
+2,Rista Villa Apartment,Puchong,Selangor,Apartment,12,1,717,130,-561,1 exact name,1 short-stay unit on Expedia/Hotels.com/Trip.com,,,,,,check on site,"Walk-up, 606 sq ft units, long-term rent about RM 750",agent (web search),2026-12-10
+3,Suriamas,Bandar Sunway,Selangor,Condominium,9,1,2230,1643,-587,2 nearest town <= 8 km,none found,,,,,likely room let,doubtful,YES listing is 5 rooms at RM 850; rooms in Suriamas let at RM 450-500: likely a room let just above the F8 cut,agent (web search),2026-12-10
+4,Desaria Villa,Puchong,Selangor,Condominium,6,5,1274,1765,490,1 exact name,none found,,,,not checked,possible: part leased to Limkokwing University for students,doubtful,Public search 10 Dec,agent (web search),2026-12-10
+5,The Wharf (Puchong),Puchong,Selangor,Service Residence,19,1,1274,130,-1144,1 exact name,yes: established operators; 1 suite with 147 reviews,"170-252 (guide, unverified)",,,not checked,,yes,Speedhome guide,agent (web search),2026-12-10
+6,Koi Tropika,Puchong,Selangor,Condominium,5,1,1487,130,-1304,1 exact name,,,,,,,,,,
+7,"Saville @ D'Lake, Puchong",Puchong,Selangor,Condominium,4,2,1752,947,-805,1 exact name,,,,,,,,,,
+8,Koi Legian,Puchong,Selangor,Condominium,3,1,1540,130,-1410,1 exact name,,,,,,,,,,
+9,Camellia Residence,Bandar Sungai Long,Selangor,Condominium,1,1,690,961,271,2 nearest town <= 8 km,,,,,,,,,,
+10,Prima Selayang,Batu Caves,Selangor,Flat,5,1,637,442,-89,1 exact name,,,,,,,,Likely low-cost flat: check council rule (MP Selayang) first,,
+11,Batu Caves Centerpoint,Batu Caves,Selangor,Apartment,1,1,848,1048,200,1 exact name,,,,,,,,,,
+12,Saville @  D'lake,Puchong,Selangor,Service Residence,3,1,1593,130,-1463,1 exact name,,,,,,,,,,
+13,Casa Subang,Subang Jaya,Selangor,Service Residence,11,5,1593,1643,-56,1 exact name,,,,,,,,,,
+14,Teratai Apartment (Taman Bunga Raya),Rawang,Selangor,Apartment,2,1,451,527,76,1 exact name,,,,,,,,,,
+15,Kenanga Apartment (Taman Bunga Raya) (Rawang),Rawang,Selangor,Apartment,1,1,425,527,102,1 exact name,,,,,,,,,,
+16,Rumah Pangsa Seri Ros,Rawang,Selangor,Flat,2,2,425,527,102,1 exact name,,,,,,,,Likely low-cost flat: check council rule (MP Selayang) first,,
+17,Sunway Court,Subang Jaya,Selangor,Apartment,1,1,1593,1643,50,1 exact name,,,,,,,,,,
+18,Taman Rawang Perdana,Rawang,Selangor,Flat,1,1,478,527,49,1 exact name,,,,,,,,Likely low-cost flat: check council rule (MP Selayang) first,,
+19,Seri Tanjung Apartment (Bukit Beruntung),Rawang,Selangor,Apartment,1,1,478,527,49,1 exact name,,,,,,,,,,
+20,Palma Apartment (Bandar Country Homes),Rawang,Selangor,Apartment,3,3,478,527,49,1 exact name,,,,,,,,,,

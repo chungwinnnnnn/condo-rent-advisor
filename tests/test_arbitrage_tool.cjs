@@ -40,7 +40,7 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   const sample = Array.from({ length: 200 }, () => rows[Math.floor(rnd() * rows.length)]);
   const res = await page.evaluate(S => S.map(r => {
     const a = window.__arb.findArea(r.area, r.region);
-    const d = window.__arb.decide({ a, rooms: +r.rooms, lease: +r.lease, skill: "avg", disc: 0, furn: 15000, bname: r.prop_name });
+    const d = window.__arb.decide({ a, rooms: +r.rooms, lease: +r.lease, skill: "avg", disc: 0, furn: 15000, bname: r.prop_name, btype: r.property_type, size: +r.size_sqft });
     return { p: d.p, cut: d.cut, bp: d.bp, v: d.v };
   }), sample);
   let worstP = 0, worstC = 0, worstB = 0, same = 0;
@@ -65,7 +65,7 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   for (const [name, where, rooms, ask] of units) {
     await page.fill("#where", where); await page.selectOption("#rooms", rooms); await page.fill("#ask", ask);
     const h = await page.textContent("#h1"), wf = await page.$$eval("#wf tr", t => t.length), k = await page.$$eval("#kp .k", t => t.length);
-    check(/^(YES|NO|Close call):/.test(h) && wf === 8 && k === 3, `unit "${name}": ${h.trim()}`);
+    check(/^(YES|NO|Close call) /.test(h) && !(/^YES/.test(h) && /any price/.test(h)) && wf === 8 && k === 3, `unit "${name}": ${h.trim()}`);
     await page.screenshot({ path: path.join(OUT, `arbitrage_tool_check_${name}.png`), fullPage: true });
   }
   // the pj building is a YES in the screen, so it must not read NO here

@@ -23,106 +23,147 @@ R = {k: S[k] for k in ["features", "cats", "trees", "w_building", "min_n", "q_kn
 
 HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deal screen: should we lease this unit for Airbnb?</title>
+<title>Deal Desk · lease screen</title>
 <style>
-/* VOICE  an operator's screen: three inputs, one answer, the most we would pay; detail only on request
-   COLOUR white ground, black ink; green = YES, amber = close call / caution, red = NO */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#121417,#eef0f3);--ink2:light-dark(#5d636c,#9aa1ab);
---line:light-dark(#e4e6ea,#262b33);--card:light-dark(#ffffff,#141920);--soft:light-dark(#f3f5f8,#1a2029);
---blue:#0a5cff;--green:#00a05a;--red:#e6261f;--amber:#c98800}
+/* VOICE  internal operator dashboard: inputs on the left, the answer on the right, detail on request
+   COLOUR neutral greys; status only in colour: green = YES, amber = close call / caution, red = NO; indigo = focus */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#0b0d10);--panel:light-dark(#ffffff,#121519);--ink:light-dark(#0f1115,#e9ecf1);--ink2:light-dark(#646b76,#8d95a1);
+--ink3:light-dark(#9aa1ab,#5d6570);--line:light-dark(#e7e9ee,#21262d);--soft:light-dark(#f2f4f7,#171b21);
+--acc:#4f5bd5;--green:light-dark(#0f8a4f,#35c07a);--red:light-dark(#d1352b,#ff6b5f);--amber:light-dark(#b07400,#f0b429)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{position:relative;max-width:880px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 40px}
-.themebtn{position:absolute;top:clamp(18px,3vw,36px);right:max(4vw,16px);width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
-h1{font-size:clamp(24px,3.2vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:0;padding-right:56px}
-.scope{color:var(--ink2);font-size:14px;margin:4px 0 0}
-.tabs{display:flex;gap:4px;margin:18px 0 16px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;background:none;color:var(--ink2);font:700 15px system-ui,sans-serif;padding:8px 12px;cursor:pointer;border-bottom:3px solid transparent}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+/* app bar */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;height:56px;padding:0 24px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--ink);display:grid;place-items:center;color:var(--panel);font:800 12px system-ui}
+.tag{font:600 11px system-ui;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.tabs{display:flex;gap:2px;background:var(--soft);border-radius:8px;padding:3px}
+.tabs button{border:0;background:none;color:var(--ink2);font:600 13px system-ui,sans-serif;padding:5px 12px;border-radius:6px;cursor:pointer}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stamp{margin-left:auto;font-size:12px;color:var(--ink3);white-space:nowrap}
+@media(max-width:720px){.stamp{display:none}}
+.themebtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);cursor:pointer;display:grid;place-items:center;padding:0}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
 .pane{display:none}.pane.on{display:block}
-.in{display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:12px;align-items:end}
-@media(max-width:640px){.in{grid-template-columns:1fr 1fr}.in .wide{grid-column:1/-1}}
-label.l,span.l{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
-.f{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:700 16px system-ui,sans-serif;background:var(--card);color:var(--ink)}
-.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);height:44px}
-.seg button{flex:1;border:0;background:none;color:var(--ink);font:700 14px system-ui,sans-serif;padding:0 8px;cursor:pointer;white-space:nowrap}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.f:focus-visible,.seg button:focus-visible,.themebtn:focus-visible,.tabs button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.match{font-size:13px;color:var(--ink2);margin:6px 0 0;min-height:20px}
-details{margin-top:10px}
-summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink2)}
-.adv{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin-top:10px;align-items:end}
-@media(max-width:640px){.adv{grid-template-columns:1fr 1fr}}
-.ans{margin-top:22px;border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--card)}
-.ans h2{font:800 clamp(24px,3.4vw,34px)/1.15 system-ui,sans-serif;letter-spacing:-.02em;margin:0}
-.ans h2 .ask{color:var(--ink2);font-weight:600;font-size:.6em;white-space:nowrap}
-.why{color:var(--ink2);margin:6px 0 0}
+/* screen a unit: inputs | answer */
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.side{padding:18px;position:sticky;top:76px}
+.h{font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 12px}
+.in{display:grid;gap:12px}
+label.l,span.l{display:block;font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:5px}
+.f{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:500 14px system-ui,sans-serif;background:var(--panel);color:var(--ink);transition:border-color .15s}
+.f:hover{border-color:var(--ink3)}
+input[type=range].f{height:20px;border:0;padding:0;accent-color:var(--acc)}
+.seg{display:flex;background:var(--soft);border-radius:8px;padding:3px;height:36px}
+.seg button{flex:1;border:0;background:none;color:var(--ink2);font:600 12px system-ui,sans-serif;border-radius:6px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.f:focus-visible,.seg button:focus-visible,.themebtn:focus-visible,.tabs button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.match{font-size:12px;color:var(--ink2);margin:10px 0 0;min-height:18px}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ink2);list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--ink3);font-weight:400}
+details[open]>summary::after{content:"−"}
+.adv{display:grid;gap:12px;margin-top:12px}
+.scope{font-size:12px;color:var(--ink3);margin:14px 0 0}
+/* answer */
+.main{display:grid;gap:16px}
+.ans{padding:22px 24px}
+.ans h2{font:650 clamp(20px,2.4vw,26px)/1.25 system-ui,sans-serif;letter-spacing:-.02em;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:700 12px system-ui;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ans h2 .ask{color:var(--ink3);font-weight:500;font-size:14px;margin-left:auto}
+.why{color:var(--ink2);margin:8px 0 0}
 .v-YES{color:var(--green)}.v-NO{color:var(--red)}.v-CLOSE{color:var(--amber)}
-.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 4px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media(max-width:640px){.kp{grid-template-columns:1fr}}
-.k{border:1px solid var(--line);border-radius:14px;padding:10px 14px}
-.k .t{font-size:13px;font-weight:600;color:var(--ink2)}
-.k .n{font:800 26px/1.15 system-ui,sans-serif;letter-spacing:-.02em;margin-top:2px;white-space:nowrap}
-.k .s{font-size:13px;color:var(--ink2)}
-.flag{margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--amber);background:color-mix(in srgb,var(--amber) 9%,transparent);border-radius:6px;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.k .t{font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.k .n{font:650 26px/1.2 system-ui,sans-serif;letter-spacing:-.02em;margin-top:6px;white-space:nowrap}
+.k .s{font-size:12px;color:var(--ink2);margin-top:2px}
+#flags:empty{display:none}
+#flags{padding:6px 0}
+.flag{margin:0;padding:10px 18px 10px 38px;position:relative;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--line)}
+.flag:last-child{border-bottom:0}
+.flag::before{content:"";position:absolute;left:18px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.det{padding:4px 18px 14px}
+.det details{border:0;margin:0;padding-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child,th.lft,td.lft{text-align:left;white-space:normal}
-th{font-size:12px;color:var(--ink2);font-weight:700}
-tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
-.note{font-size:14px;color:var(--ink2);margin:8px 0 0}
-.foot{font-size:13px;color:var(--ink2);margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
-.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
-@media(max-width:640px){.counts{grid-template-columns:1fr 1fr}}
-.tscroll{overflow-x:auto}
-@media print{.themebtn,.tabs,details:not([open]){display:none}
- :root{--bg:#fff;--ink:#000;--ink2:#444;--card:#fff;--soft:#eee;color-scheme:light}}
-</style></head><body><div class="wrap">
-<button class="themebtn" id="theme" type="button" aria-label="Switch to dark mode"></button>
-<h1>Should we lease this unit for Airbnb?</h1>
-<p class="scope">Condos, apartments and service residences in KL and Selangor. Landed houses are not covered: our rent data has almost none.</p>
-<div class="tabs" role="tablist">
- <button type="button" class="on" data-p="check">Check a unit</button>
- <button type="button" data-p="deals">Deal list</button>
-</div>
-
-<div class="pane on" id="p-check">
- <div class="in">
-  <div class="wide"><label class="l" for="where">Building or area</label><input class="f" id="where" list="wlist" autocomplete="off" placeholder="e.g. Cheras (Kuala Lumpur) or a building name"><datalist id="wlist"></datalist></div>
-  <div><label class="l" for="rooms">Bedrooms</label><select class="f" id="rooms"><option value="1">1 / studio</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4+</option></select></div>
-  <div><label class="l" for="ask">Asking rent, RM/month</label><input class="f" id="ask" type="number" min="300" step="50" value="1500" inputmode="numeric"></div>
- </div>
- <p class="match" id="match"></p>
- <details id="assume"><summary>Assumptions (base case unless changed)</summary>
-  <div class="adv">
-   <div><span class="l">How we run it</span><div class="seg" id="skill" role="group" aria-label="Host skill"><button type="button" data-v="avg" class="on">Average host</button><button type="button" data-v="top">Top-quarter host</button></div></div>
-   <div><label class="l" for="disc">Lease discount: <b id="discv">0%</b></label><input class="f" id="disc" type="range" min="0" max="20" step="1" value="0" style="padding:0"></div>
-   <div><label class="l" for="furn">Furnishing, RM</label><input class="f" id="furn" type="number" min="3000" max="60000" step="500" value="15000"></div>
-   <div><label class="l" for="size">Size, sq ft</label><input class="f" id="size" type="number" min="250" max="4000" step="10" value="900"></div>
+th{font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);background:var(--panel);position:sticky;top:0}
+tbody tr:hover td,#dt tr:hover td{background:var(--soft)}
+tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
+.note{font-size:12px;color:var(--ink2);margin:10px 0 0}
+.foot{font-size:12px;color:var(--ink3);margin-top:24px}
+/* pipeline */
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media(max-width:720px){.counts{grid-template-columns:1fr 1fr}}
+.toolbar{display:flex;gap:12px;align-items:end;padding:14px 18px;border-bottom:1px solid var(--line)}
+.toolbar>div{width:240px}
+.toolbar .note{margin:0 0 8px auto}
+.tscroll{overflow:auto;max-height:65vh;padding:0 8px 8px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
+@media print{.themebtn,.tabs,.bar,details:not([open]){display:none}.grid{grid-template-columns:1fr}.side{position:static}
+ :root{--bg:#fff;--panel:#fff;--ink:#000;--ink2:#444;--soft:#eee;color-scheme:light}}
+</style></head><body>
+<header class="bar">
+ <div class="brand"><span class="logo">D</span>Deal Desk <span class="tag">Internal</span></div>
+ <nav class="tabs" role="tablist">
+  <button type="button" class="on" data-p="check">Screen a unit</button>
+  <button type="button" data-p="deals">Pipeline</button>
+ </nav>
+ <span class="stamp" id="stamp"></span>
+ <button class="themebtn" id="theme" type="button" aria-label="Switch to dark mode"></button>
+</header>
+<div class="wrap">
+<div class="pane on" id="p-check"><div class="grid">
+ <aside class="card side">
+  <p class="h">Unit</p>
+  <div class="in">
+   <div><label class="l" for="where">Building or area</label><input class="f" id="where" list="wlist" autocomplete="off" placeholder="Building name or area"><datalist id="wlist"></datalist></div>
+   <div><label class="l" for="rooms">Bedrooms</label><select class="f" id="rooms"><option value="1">1 / studio</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4+</option></select></div>
+   <div><label class="l" for="ask">Asking rent (RM / month)</label><input class="f" id="ask" type="number" min="300" step="50" value="1500" inputmode="numeric"></div>
   </div>
- </details>
-
- <section class="ans" aria-live="polite">
-  <h2 id="h1"></h2>
-  <p class="why" id="why"></p>
+  <p class="match" id="match"></p>
+  <details id="assume"><summary>Assumptions</summary>
+   <div class="adv">
+    <div><span class="l">Operator level</span><div class="seg" id="skill" role="group" aria-label="Host skill"><button type="button" data-v="avg" class="on">Average</button><button type="button" data-v="top">Top quarter</button></div></div>
+    <div><label class="l" for="disc">Lease discount · <b id="discv">0%</b></label><input class="f" id="disc" type="range" min="0" max="20" step="1" value="0"></div>
+    <div><label class="l" for="furn">Furnishing (RM)</label><input class="f" id="furn" type="number" min="3000" max="60000" step="500" value="15000"></div>
+    <div><label class="l" for="size">Size (sq ft)</label><input class="f" id="size" type="number" min="250" max="4000" step="10" value="900"></div>
+   </div>
+  </details>
+  <p class="scope">High-rise only (condo, apartment, serviced residence) in KL and Selangor. No landed houses.</p>
+ </aside>
+ <div class="main">
+  <section class="card ans" aria-live="polite">
+   <h2 id="h1"></h2>
+   <p class="why" id="why"></p>
+  </section>
   <div class="kp" id="kp"></div>
-  <div id="flags"></div>
-  <details id="more"><summary>How the profit is worked out</summary>
+  <div class="card" id="flags"></div>
+  <div class="card det"><details id="more"><summary>Profit breakdown</summary>
    <table id="wf"></table>
    <p class="note" id="mnote"></p>
-  </details>
- </section>
-</div>
+  </details></div>
+ </div>
+</div></div>
 
 <div class="pane" id="p-deals">
- <p class="note" id="dealhead" style="margin:0 0 12px"></p>
  <div class="counts" id="counts"></div>
- <div class="in" style="grid-template-columns:1fr 1fr">
-  <div><label class="l" for="dv">Show</label><select class="f" id="dv"><option value="YES" selected>Buildings with a YES</option><option value="CLOSE CALL">YES or close call</option><option value="ALL">All buildings</option></select></div>
-  <div><label class="l" for="dq">Building or area contains</label><input class="f" id="dq" autocomplete="off"></div>
+ <div class="card">
+  <div class="toolbar">
+   <div><label class="l" for="dv">Status</label><select class="f" id="dv"><option value="YES" selected>YES</option><option value="CLOSE CALL">YES or close call</option><option value="ALL">All buildings</option></select></div>
+   <div><label class="l" for="dq">Search</label><input class="f" id="dq" autocomplete="off" placeholder="Building or area"></div>
+   <p class="note" id="dealhead"></p>
+  </div>
+  <div class="tscroll"><table id="dt"></table></div>
  </div>
- <div class="tscroll"><table id="dt"></table></div>
  <p class="note" id="dnote"></p>
 </div>
 <div class="foot" id="foot"></div>
@@ -147,7 +188,10 @@ const K=(1-A.fee)-A.maint,BASE={clean:A.cost.cleaning[1],util:A.cost.utilities[1
 const monthProfit=(g,lease,adr,c,furn)=>g*K-c.clean*g/adr/A.stay-c.util-c.net-furn/36-lease;
 // a building named only after a place is not a building (same exceptions as clean.PLACE_NOT)
 const PLACE=new Set(["kuala lumpur","selangor","kl",...A.areas.map(a=>a.area.toLowerCase())].filter(n=>!["i-city","solaris dutamas"].includes(n)));
-// u: {a: area row, rooms, lease, skill, disc, furn, bname}
+// F7: Petaling Jaya council licenses short stays only in serviced apartments / SOHO (and SOVO/SOFO or limited-commercial zones)
+const MBPJ=new Set(A.council.areas),TOK=new Set(A.council.types_ok);
+const inPJ=a=>a.region==="Selangor"&&MBPJ.has(a.area);
+// u: {a: area row, rooms, lease, skill, disc, furn, bname, btype}
 function decide(u){
  const a=u.a,bf=a.bed[Math.min(Math.max(Math.round(u.rooms),1),4)-1],med=u.skill==="top"?a.p50*(a.p75/a.p50):a.p50;
  const lease=u.lease*(1-(u.disc||0)),fs=(u.furn||15000)/15000,s=a.season;
@@ -160,9 +204,14 @@ function decide(u){
  let v=bp<0?"NO":p>cut?"YES":p>cut-A.close_band?"CLOSE CALL":"NO";  // checkpoint 4: a loss at the base case is always NO
  if(v==="YES"&&!a.own_page)v="CLOSE CALL";  // no market page of its own (mistakes log #35: this line sat inside the comment above)
  if(v==="YES"&&u.bname&&PLACE.has(u.bname.toLowerCase().trim()))v="CLOSE CALL";  // F3: a place name is not a building
- return{p,cut,gain,loss,bp,v,gm,bf,lease}}
+ const bb=u.bname?B.get(u.bname):null;  // F8: far below the building's usual rent = probably a single room
+ const room=!u.noroom&&!!(bb&&bb.n>=R.min_n&&u.size&&u.lease<A.room_ratio*bb.psf*u.size*R.cpi_uplift);
+ if(v==="YES"&&room)v="CLOSE CALL";
+ const council=inPJ(a)&&u.btype?!TOK.has(u.btype):false;  // F7: known unit type the council will not license
+ if(council)v="NO";else if(inPJ(a)&&!u.btype&&v==="YES")v="CLOSE CALL";  // PJ, type unknown: check before viewing
+ return{p,cut,gain,loss,bp,v,gm,bf,lease,council,room}}
 // the highest lease that still gives YES (verdict falls as the lease rises)
-function maxYesLease(u){if(!u.a.own_page)return null;const t=x=>decide({...u,lease:x,disc:0}).v==="YES";
+function maxYesLease(u){if(!u.a.own_page||(inPJ(u.a)&&!u.btype))return null;const t=x=>decide({...u,lease:x,disc:0,noroom:true}).v==="YES";  // F8 judges the asking rent, not our offer
  if(!t(0))return-1;let lo=0,hi=Math.max(20000,u.lease*3);for(let k=0;k<22;k++){const mid=(lo+hi)/2;t(mid)?lo=mid:hi=mid}return lo}
 const beLease=(gm,adr,furn)=>gm*(K-BASE.clean/adr/A.stay)-BASE.util-BASE.net-furn/36;
 function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
@@ -211,13 +260,13 @@ function draw(){
  const w=where();$("discv").textContent=$("disc").value+"%";
  if(!w){$("match").textContent="Pick an area or building from the list.";$("h1").textContent="";$("why").textContent="";$("kp").innerHTML="";$("flags").innerHTML="";$("wf").innerHTML="";$("mnote").textContent="";return}
  const a=w.a,b=w.b,furn=Math.max(1000,+$("furn").value||15000),size=Math.max(250,Math.min(4000,+$("size").value||900));
- const u={a,rooms:+$("rooms").value,lease:Math.max(0,+$("ask").value||0),skill,disc:(+$("disc").value||0)/100,furn,bname:b?b.prop_name:""};
+ const u={a,rooms:+$("rooms").value,lease:Math.max(0,+$("ask").value||0),skill,disc:(+$("disc").value||0)/100,furn,bname:b?b.prop_name:"",btype:b?b.type:"",size};
  const D=decide(u);
  $("match").textContent=b?`${b.prop_name}: ${a.key} · ${b.n} of our listings in this building`:`${a.key} · ${a.n} of our listings in this area`;
  // the answer
  const my=maxYesLease(u),be=beLease(D.gm,a.adr,furn);
- const offer=my===null?(be>0?`breaks even at ${rm(be)}`:"do not lease at any price"):my<0?"do not lease at any price":`offer up to ${rm(my)}`;
- $("h1").innerHTML=`<span class="${VC(D.v)}">${LABEL[D.v]}</span>: ${offer} <span class="ask">asking ${rm(u.lease)}</span>`;
+ const offer=D.council?"the council does not license short stays here":my===null?(be>0?`breaks even at ${rm(be)}`:"do not lease at any price"):my<0?"do not lease at any price":`offer up to ${rm(my)}`;
+ $("h1").innerHTML=`<span class="pill ${VC(D.v)}">${LABEL[D.v]}</span> <span>${offer.charAt(0).toUpperCase()+offer.slice(1)}</span> <span class="ask">Asking ${rm(u.lease)}</span>`;
  const beg=(D.lease+BASE.util+BASE.net+furn/36)/(K-BASE.clean/a.adr/A.stay),bpct=Phi((Math.log(beg/D.bf)-Math.log(a.p50))/a.sigma);
  const who=skill==="top"?"a top-quarter Airbnb":"a typical Airbnb";
  $("why").textContent=(D.bp<0?`At ${who} here it loses ${rm(-D.bp)} a month.`:`At ${who} here it makes ${rm(D.bp)} a month.`)
@@ -227,11 +276,15 @@ function draw(){
  const low=monthProfit(a.p25*ratio*D.bf,D.lease,a.adr,HI,furn*A.cost.furnishing[2]/15000),high=monthProfit(a.p75*ratio*D.bf,D.lease,a.adr,LO,furn*A.cost.furnishing[0]/15000);
  const cashm=D.bp+furn/36,pay=cashm>0?furn/cashm:Infinity;
  $("kp").innerHTML=`<div class="k"><div class="t">Profit a month</div><div class="n ${D.bp>=0?"v-YES":"v-NO"}">${rm(D.bp)}</div><div class="s">${rm(low)} to ${rm(high)} (bad to good case)</div></div>
-  <div class="k"><div class="t">Chance it repays the furniture in a year</div><div class="n">${pct(D.p)}</div><div class="s">needs more than ${pct(D.cut)} to be worth the risk</div></div>
-  <div class="k"><div class="t">Furniture repaid in</div><div class="n">${isFinite(pay)?Math.round(pay)+" months":"never"}</div><div class="s">${rm(furn)} of furniture, 24-month lease</div></div>`;
+  <div class="k"><div class="t">Repays furniture in 12 months</div><div class="n">${pct(D.p)}</div><div class="s">needs more than ${pct(D.cut)} to be worth the risk</div></div>
+  <div class="k"><div class="t">Payback</div><div class="n">${isFinite(pay)?Math.round(pay)+" months":"never"}</div><div class="s">${rm(furn)} of furniture, 24-month lease</div></div>`;
  // warnings only when they apply
  const fl=[];
  if(RULE[a.rule])fl.push(RULE[a.rule]);
+ if(D.room)fl.push(`The asking rent is less than half of what this building usually rents for at ${size} sq ft: probably a single room, not the whole unit. Check before viewing (size is under Assumptions).`);
+ if(inPJ(a))fl.push(D.council?`Petaling Jaya City Council licenses short stays only in serviced apartments, SOHO/SOVO/SOFO or units in limited-commercial zones, never in low-cost flats. This building is listed as ${b.type}.`
+  :b?`Petaling Jaya City Council licenses short stays here only with a yearly licence held by a registered company, with the building management's consent.`
+  :"Petaling Jaya City Council licenses short stays only in serviced apartments, SOHO/SOVO/SOFO or units in limited-commercial zones, never in low-cost flats. Pick the building to check.");
  if(skill==="top")fl.push("Assumes we earn like a top-quarter host. Use this only once the pilot proves it.");
  if(Math.abs(D.p-D.cut)<A.flip_band)fl.push("Borderline: a small change in costs could flip the answer.");
  if(isFinite(pay)&&pay>24&&D.v!=="NO")fl.push(`Repaying the furniture takes ${Math.round(pay)} months, longer than a 24-month lease: we would need a renewal.`);
@@ -252,16 +305,17 @@ $("where").addEventListener("change",draw);
 // ---------------- deal list (precomputed by notebook 14; building summaries only)
 const DC=A.deal_cols,DL=A.deals.map(r=>Object.fromEntries(DC.map((c,i)=>[c,r[i]])));
 const cnt=A.counts;
-$("dealhead").textContent=`Every listing run through the same check: ${cnt["All listings"].YES} YES in ${A.yes_units.buildings} buildings out of ${cnt["All listings"].n.toLocaleString()} listings.`;
-$("counts").innerHTML=Object.entries(cnt).map(([k,c])=>`<div class="k"><div class="t">${esc(k)}</div><div class="n" style="font-size:20px"><span class="v-YES">${c.YES}</span> / <span class="v-CLOSE">${c["CLOSE CALL"]}</span> / <span class="v-NO">${c.NO.toLocaleString()}</span></div><div class="s">YES / close / NO</div></div>`).join("");
+$("counts").innerHTML=Object.entries(cnt).map(([k,c])=>`<div class="k"><div class="t">${esc(k)}</div><div class="n"><span class="v-YES">${c.YES}</span><span style="color:var(--ink3);font-weight:400"> / ${c.n.toLocaleString()}</span></div><div class="s"><span class="v-CLOSE">${c["CLOSE CALL"]} close</span> · <span class="v-NO">${c.NO.toLocaleString()} no</span></div></div>`).join("");
 function drawDeals(){const f=$("dv").value,q=$("dq").value.trim().toLowerCase();
  let r=DL.filter(d=>f==="ALL"||(f==="YES"?d.yes>0:d.yes+d.close>0)).filter(d=>!q||(d.prop_name+" "+d.area).toLowerCase().includes(q));
  r.sort((x,y)=>(y.profit??-1e9)-(x.profit??-1e9));const shown=r.slice(0,100);
- $("dt").innerHTML=`<tr><th>Building</th><th class="lft">Area</th><th>YES</th><th>Asking rent</th><th>Break-even rent</th><th>Profit a month</th></tr>`+
-  shown.map(d=>`<tr><td>${esc(d.prop_name)}</td><td class="lft">${esc(d.area)}</td><td class="v-YES">${d.yes||""}</td><td>${rm(d.lease)}</td>
+ $("dealhead").textContent=`${r.length.toLocaleString()} buildings`;
+ $("dt").innerHTML=`<tr><th>Building</th><th class="lft">Area</th><th>YES</th><th>Asking rent</th><th>Break-even rent</th><th>Profit / month</th></tr>`+
+  shown.map(d=>`<tr><td><span class="dot ${VC(d.best)}"></span>${esc(d.prop_name)}</td><td class="lft">${esc(d.area)}</td><td class="v-YES">${d.yes||""}</td><td>${rm(d.lease)}</td>
    <td>${d.max_lease>0?rm(d.max_lease):"none"}</td><td class="${d.profit>=0?"v-YES":"v-NO"}">${rm(d.profit)}</td></tr>`).join("");
- $("dnote").textContent=`${r.length.toLocaleString()} buildings match${r.length>shown.length?`; top ${shown.length} by profit shown`:""}. Medians over each building's listings. Break-even rent: the most rent that still breaks even at a typical Airbnb.`}
+ $("dnote").textContent=`${r.length>shown.length?`Top ${shown.length} by profit shown. `:""}Medians over each building's listings. Break-even rent: the most rent that still breaks even at a typical Airbnb. Dot: best status in the building.`}
 $("dv").onchange=drawDeals;$("dq").oninput=drawDeals;drawDeals();
+$("stamp").textContent=`${cnt["All listings"].n.toLocaleString()} listings · ${N.toLocaleString()} draws · seed ${A.seed}`;
 $("foot").textContent=`Rents: mudah.my listings (Mar 2023) raised ${pct(A.cpi_uplift-1)} by the DOSM rent index. Airbnb figures: AirROI (Dec 2026). The answer uses the same ${N.toLocaleString()} simulated years (seed ${A.seed}) as the deal screen. Tested parts: reports/arbitrage_analysis.md.`;
 
 window.__arb={decide,maxYesLease,areas:AREAS,findArea,n:N,F,where};

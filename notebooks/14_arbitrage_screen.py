@@ -188,8 +188,11 @@ def make_draws(n_draw, seed=SEED):
     return z, costs, neg
 
 
-def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_city=False, bed="bed_factor"):
-    p, cut, gain, loss = (np.zeros(len(d)) for _ in range(4))
+def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_city=False, bed="bed_factor", gmult=None, extra=False):
+    """gmult: per-listing multiple on gross (G2 stress test). extra=True also returns the expected 12-month profit
+    (operating cash minus 12 months of furniture used up) and the chance that it is negative."""
+    p, cut, gain, loss, m12, plose, med12 = (np.zeros(len(d)) for _ in range(7))
+    gm_all = np.ones(len(d)) if gmult is None else np.asarray(gmult, float)
     z, costs, neg = make_draws(n_draw, seed)
     ramp_f = np.where(np.arange(MONTHS) < 3, 0.6, 1.0) if ramp else np.ones(MONTHS)
     for i, (r, bf) in enumerate(zip(d.itertuples(), d[bed].values)):
@@ -197,7 +200,7 @@ def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_cit
         if demand == "p75":
             med = med * (r.p75 / r.p50)
         s = season.get(r.mkey, season_pooled) if r.own_page else season_pooled
-        g0 = med * bf * np.exp(r.sigma * z)                         # which listing we turn out to be
+        g0 = med * bf * gm_all[i] * np.exp(r.sigma * z)             # which listing we turn out to be
         g = g0[:, None] * s[None, :] * ramp_f[None, :]                        # draws x months
         lease = r.lease * lease_mult * neg
         cash = (g * (1 - FEE - MAINT) - costs["cleaning"][:, None] * g / r.adr / STAY
@@ -209,15 +212,54 @@ def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_cit
         loss[i] = L.mean()
         gain[i] = G[win].mean() if win.any() else 0.0
         cut[i] = loss[i] / (loss[i] + gain[i]) if gain[i] > 0 else 1.0
-    return p, cut, gain, loss
+        if extra:
+            yr = cash - costs["furnishing"] * MONTHS / 36
+            m12[i], plose[i], med12[i] = yr.mean(), (yr < 0).mean(), np.median(yr)
+    return (p, cut, gain, loss, m12, plose, med12) if extra else (p, cut, gain, loss)
 
 
-def verdict(p, cut, base_profit, ok):
-    """ok: may be YES (own market page and a real building name, F3); otherwise YES is capped at CLOSE CALL."""
+# F7 (10 Dec hand check): Petaling Jaya City Council (MBPJ) licenses short stays ("rumah penginapan") only in
+# serviced apartments / SOHO, SOVO / SOFO, or residential units gazetted as limited-commercial zones; low-cost,
+# PPR, PR1MA, Rumah SelangorKu and affordable units are never allowed. Source: MBPJ "Garis panduan bagi menjalankan
+# aktiviti penginapan komersil di bangunan kediaman (rumah penginapan)", approved 27 Nov 2019,
+# https://www.mbpj.gov.my/sites/default/files/garis_panduan_rumah_penginapan_mbpj_2024.pdf (pp. 5-6).
+# Our data has no zoning, so in MBPJ areas only Service Residence and Studio listings may be YES or CLOSE CALL.
+MBPJ_AREAS = {"Petaling Jaya", "Kota Damansara", "Damansara Damai", "Ara Damansara", "Bandar Sri Damansara",
+              "Damansara Perdana", "Kelana Jaya", "Bandar Utama", "Mutiara Damansara", "Damansara Jaya"}
+MBPJ_TYPES_OK = {"Service Residence", "Studio"}
+
+
+# F8 (10 Dec hand check): the top "YES units" were rooms let in shared units but listed as whole units (e.g. 5 rooms,
+# 910 sq ft, fully furnished, RM 500). An asking rent below half of the building's usual RM/sq ft x size is treated
+# as a likely room let: YES is capped at CLOSE CALL ("check it is the whole unit"). Building RM/sq ft and the
+# minimum count are the ones the tool uses (tool/sewatepat_params.json, notebooks/09), so both apply the same rule.
+ROOM_RATIO = 0.5
+_S = json.loads((ROOT / "tool" / "sewatepat_params.json").read_text())
+_BPSF = {r[0]: (r[_S["building_cols"].index("psf")], r[_S["building_cols"].index("n")]) for r in _S["buildings"]}
+
+
+def room_let():
+    """True where the asking rent is below ROOM_RATIO x the building's usual rent for this size (F8)."""
+    ps = d.prop_name.map(lambda n: _BPSF.get(n, (np.nan, 0))[0]).astype(float)
+    nn = d.prop_name.map(lambda n: _BPSF.get(n, (np.nan, 0))[1]).astype(float)
+    return ((nn >= _S["min_n"]) & (d.rent < ROOM_RATIO * ps * d.size_sqft)).values
+
+
+def council_bar():
+    """True where the council rule bars short stays (F7)."""
+    return (d.area.isin(MBPJ_AREAS) & (d.region == "Selangor") & ~d.property_type.astype(str).isin(MBPJ_TYPES_OK)).values
+
+
+def verdict(p, cut, base_profit, ok, bar=None):
+    """ok: may be YES (own market page and a real building name, F3); otherwise YES is capped at CLOSE CALL.
+    bar: the council rule forbids short stays (F7) -> always NO. Default: council_bar() on the current rows."""
     # Checkpoint 4 (unanimous): a unit that loses money at the base case is always NO
     v = np.where((p > cut) & (base_profit >= 0), "YES",
                  np.where((p > cut - 0.10) & (base_profit >= 0), "CLOSE CALL", "NO"))
-    return np.where((v == "YES") & ~ok, "CLOSE CALL", v)
+    v = np.where((v == "YES") & ~ok, "CLOSE CALL", v)
+    if bar is None:
+        v = np.where((v == "YES") & room_let(), "CLOSE CALL", v)
+    return np.where(council_bar() if bar is None else bar, "NO", v)
 
 
 def ok_yes():
@@ -228,14 +270,17 @@ N = 1000 if FAST else 4000
 # Step-by-step YES counts (F1-F3), on all cleaned listings, before the type filter drops rows
 po, co, _, _ = simulate(N, bed="bed_factor_old")
 bp_old = month_profit(d.p50 * d.bed_factor_old, d.lease, d.adr)
-v_old = verdict(po, co, bp_old.values, d.own_page.values)
+NOBAR = np.zeros(len(d), bool)
+v_old = verdict(po, co, bp_old.values, d.own_page.values, NOBAR)
 p, cut, gain, loss = simulate(N)
-v_f1 = verdict(p, cut, d.base_profit.values, d.own_page.values)
-v_f3 = verdict(p, cut, d.base_profit.values, ok_yes())
+v_f1 = verdict(p, cut, d.base_profit.values, d.own_page.values, NOBAR)
+v_f3 = verdict(p, cut, d.base_profit.values, ok_yes(), NOBAR)
+v_f7 = verdict(p, cut, d.base_profit.values, ok_yes())
 steps = [("Before the fixes (as in the 9 Dec deck)", v_old, np.ones(len(d), bool)),
          ("+ F1 bedroom factor", v_f1, np.ones(len(d), bool)),
          ("+ F2 strata units only", v_f1, d.type_ok.values),
-         ("+ F3 place-name buildings capped", v_f3, d.type_ok.values)]
+         ("+ F3 place-name buildings capped", v_f3, d.type_ok.values),
+         ("+ F7 Petaling Jaya council rule and F8 likely room lets capped", v_f7, d.type_ok.values)]
 say("", "## F Pipeline fixes: YES count after each step (10 Dec)", "",
     "| Step | Listings screened | YES | YES per 100 | YES buildings |", "|---|---|---|---|---|")
 for name, v, keep in steps:
@@ -246,7 +291,7 @@ say("", "F2 property types: kept " + ", ".join(f"{k} {r.n:,}" for k, r in pt[pt.
     + "; dropped " + (", ".join(f"{k} {r.n:,}" for k, r in pt[~pt.kept].iterrows()) or "none") + ".",
     f"F3 listings with a place name as building: {d.area_only.sum():,}.")
 d["p_payback"], d["cutoff"], d["gain_if_right"], d["loss_if_wrong"] = p, cut, gain, loss
-d["verdict"] = v_f3
+d["verdict"] = v_f7
 d = d[d.type_ok].reset_index(drop=True)                 # F2: the screen continues with strata units only
 
 if not FAST:
@@ -308,7 +353,7 @@ y = d[d.verdict == "YES"]
 if len(y):
     pay = 15000 / np.maximum(y.base_profit + 15000 / 36, 1)
     say("", "## E3 YES units", "",
-        f"- {len(y):,} listings in {y.prop_name.nunique():,} buildings. Base profit: median RM {y.base_profit.median():,.0f} "
+        f"- {len(y):,} listings in {y.bkey.nunique():,} buildings. Base profit: median RM {y.base_profit.median():,.0f} "
         f"a month (10th-90th RM {y.base_profit.quantile(.1):,.0f}-{y.base_profit.quantile(.9):,.0f}).",
         f"- Months to repay furnishing (RM 15,000) at base: median {pay.median():.0f}.",
         f"- Chance of payback within 12 months: median {y.p_payback.median():.0%}; loss if wrong: median RM {y.loss_if_wrong.median():,.0f}.",
@@ -352,8 +397,59 @@ if not FAST:
         bp = month_profit(d.g50 * gm, d.lease * lm, d.adr)
         v = verdict(pp, cc, bp.values, ok_yes())
         say(f"| {name} | {(v == 'YES').mean() * 100:.1f} | {(v == 'CLOSE CALL').mean() * 100:.1f} |")
+    relr = (d.lease / d.groupby(["market", "beds"]).lease.transform("median")).values
+    for beta in (0.25, 0.5):
+        gmb = relr ** beta
+        pp, cc, _, _ = simulate(N, gmult=gmb)
+        v = verdict(pp, cc, month_profit(d.g50 * gmb, d.lease, d.adr).values, ok_yes())
+        say(f"| Income rises with relative rent (^{beta:g}; review A2) | {(v == 'YES').mean() * 100:.1f} | {(v == 'CLOSE CALL').mean() * 100:.1f} |")
     lowgate = month_profit(d.p25 * d.bed_factor, d.lease, d.adr) >= 0
     say(f"| Low-case gate (also profitable at the market's 25th percentile) | {((d.verdict == 'YES') & lowgate).mean() * 100:.1f} | |")
+
+# ------------------------------------------------------------------ G: the decision against simple rules, and in money
+# Gap found in the 10 Dec review: the verdict has no outcome data, so it cannot be scored on a test set. What can be
+# done now: (G1) compare the screen with the rules an operator would use today, in RM, under our income assumption;
+# (G2) repeat the comparison in a world where our income assumption is wrong, i.e. a unit's Airbnb income rises with
+# its rent relative to similar units in its market (income x (lease / market median lease for the same bedrooms)^beta).
+# Decisions are always made with the screen's own figures; only the "true" income used to score them changes, so G2
+# is a fair stress test of the screen, not a second fit. The pilot remains the only real outcome test.
+if not FAST:
+    rel = (d.lease / d.groupby(["market", "beds"]).lease.transform("median")).fillna(1.0)   # no market: neutral
+    bar = council_bar()
+    POL = [("Screen: YES", (d.verdict == "YES").values)] + [
+        (f"Rule: income ≥ {k:g} × lease", (d.g50 >= k * d.lease).values & ~bar) for k in (3.0, 2.5, 2.0, 1.5)] + [
+        ("Lease every listing", ~bar)]
+    say("", "## G The decision tested against simple rules, in RM (10 Dec)", "",
+        "Each policy leases the units it picks (all policies obey the Petaling Jaya council rule, F7). Year-1 result "
+        "= 12 months of operating cash minus 12 months of furniture used up (RM 15,000 over 36 months), over the same "
+        f"{N:,} simulated years per unit. 'Typical' = median year; 'average' includes the few very good years (the "
+        "income spread has a long upper tail). 'Loses money' = chance the year is negative, averaged over the picked "
+        "units. This is not an outcome test (no unit has run yet): it shows what each rule costs under the stated "
+        "income assumption.")
+    G = {}
+    for beta in (0.0, 0.25, 0.5):
+        gm = rel.values ** beta
+        _, _, _, _, m12, pl, md = simulate(N, gmult=gm, extra=True)
+        G[beta] = (m12, pl, md)
+        title = ("G1 Our income assumption (a unit earns its market's median for its size)" if beta == 0 else
+                 f"G2 Stress test: income × (relative rent)^{beta:g}")
+        say("", f"### {title}", "", "| Policy | Units picked | Loses money in year 1 (avg chance) | Typical year-1 "
+            "result a unit (RM) | Average year-1 result a unit (RM) |", "|---|---|---|---|---|")
+        for name, pick in POL:
+            if pick.sum():
+                say(f"| {name} | {pick.sum():,} | {pl[pick].mean():.0%} | {np.median(md[pick]):,.0f} | {m12[pick].mean():,.0f} |")
+    m0, md0 = G[0.0][0], G[0.0][2]
+    r3 = POL[1][1]
+    avoided = r3 & ~POL[0][1]
+    yes_m = POL[0][1]
+    say("", f"F8 likely room lets (asking rent < {ROOM_RATIO:g} × building RM/sq ft × size): {room_let().sum():,} listings.")
+    say("", f"Value of the screen against the strictest published rule (3×): the rule also picks {avoided.sum():,} units "
+        f"the screen rejects. Their typical year-1 result is RM {np.median(md0[avoided]):,.0f} a unit with a "
+        f"{G[0.0][1][avoided].mean():.0%} chance of a loss, against RM {np.median(md0[yes_m]):,.0f} and "
+        f"{G[0.0][1][yes_m].mean():.0%} for the screen's YES units. Under the stress test (beta 0.5): screen YES typical "
+        f"RM {np.median(G[0.5][2][yes_m]):,.0f}, the rule's extra picks RM {np.median(G[0.5][2][avoided]):,.0f}.")
+    d["rel_rent"] = rel.values
+    d["m12"], d["m12_beta05"], d["med12"], d["council_bar"] = m0, G[0.5][0], md0, bar
 
 # ------------------------------------------------------------------ outlook
 from condo_rent.external import SHORT_STAY_SUBCLASSES, change_since, cpi_subclass  # noqa: E402
@@ -373,7 +469,7 @@ say(f"- AirROI year-on-year revenue change, {len(yo)} markets that show it: "
 cols = ["ads_id", "prop_name", "area", "region", "rooms", "size_sqft", "fur", "rent", "lease", "fair_rent", "edge_rm",
         "market", "rule", "demand_source", "bed_factor", "base_profit", "be_gross", "be_pctile", "max_lease_p50",
         "max_lease_p75", "p_payback", "cutoff", "gain_if_right", "loss_if_wrong", "verdict", "property_type", "bkey",
-        "area_only", "n_building", "profit_shrunk", "bed_factor_old"]
+        "area_only", "n_building", "profit_shrunk", "bed_factor_old", "rel_rent", "m12", "m12_beta05", "med12", "council_bar"]
 if not FAST:
     d[cols + ["mkey", "own_page", "p_payback", "cutoff"]].loc[:, lambda x: ~x.columns.duplicated()].to_csv(
         ROOT / "reports" / "arbitrage_screen.csv", index=False)  # full precision: the tool's parity test reads it
@@ -417,9 +513,18 @@ if not FAST:
         counts=counts, max_lease=ml.round(0).values.tolist(), max_lease_cols=list(ml.columns),
         rule_of_thumb=dict(take_but_tool_no=int(((d.verdict == "NO") & rot).sum()),
                            take_and_tool_yes=int(((d.verdict == "YES") & rot).sum())),
-        yes_units=dict(n=int((d.verdict == "YES").sum()), buildings=int(d[d.verdict == "YES"].prop_name.nunique()),
+        rule_3x=dict(picks=int(r3.sum()), yes_also=int((r3 & yes_m).sum()), rejected=int(avoided.sum()),
+                     rejected_med12=float(np.median(md0[avoided])), rejected_plose=float(G[0.0][1][avoided].mean()),
+                     loss_share=float((d.base_profit[r3] < 0).mean()),
+                     screen_med12=float(np.median(md0[yes_m])), screen_plose=float(G[0.0][1][yes_m].mean()),
+                     screen_med12_beta05=float(np.median(G[0.5][2][yes_m]))),
+        room_ratio=ROOM_RATIO,
+        council=dict(source="MBPJ guideline (approved 27 Nov 2019), pp. 5-6", areas=sorted(MBPJ_AREAS),
+                     types_ok=sorted(MBPJ_TYPES_OK), barred=int(bar.sum())),
+        yes_units=dict(n=int((d.verdict == "YES").sum()), buildings=int(d[d.verdict == "YES"].bkey.nunique()),
                        profit=float(d[d.verdict == "YES"].base_profit.median())),
-        bregion=d.groupby("prop_name").region.agg(lambda s_: s_.mode().iloc[0]).to_dict())
+        bregion=d.groupby("prop_name").region.agg(lambda s_: s_.mode().iloc[0]).to_dict(),
+        btype=d.groupby("prop_name").property_type.agg(lambda s_: s_.astype(str).mode().iloc[0]).to_dict())
     (ROOT / "tool" / "arbitrage_params.json").write_text(json.dumps(params, separators=(",", ":"), allow_nan=False))
     say("", f"Tool parameters written: tool/arbitrage_params.json ({N:,} shared draws, sha256 {params['draws_sha256'][:12]}...).")
 (ROOT / "reports" / ("arbitrage_analysis_fast.md" if FAST else "arbitrage_analysis.md")).write_text("\n".join(out) + "\n")
