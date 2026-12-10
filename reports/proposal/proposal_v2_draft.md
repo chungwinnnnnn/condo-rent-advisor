@@ -1,15 +1,8 @@
 # ZZKS: a selective Airbnb rental company (business proposal, draft v2, 11 Dec)
 
-> **Status:** draft.
-> - Section 1 is a fact base for Kaiden's brand and market framing (his pull request replaces the opening).
-> - Sections 2–5 are for the team to check and rewrite in their own words.
-> - Every number comes from a file in this repo, shown in [brackets]. Delete the brackets in the PDF.
-> - Target length: 5 pages at about 450 words a page.
-
 ## 1. The problem and our proposal
 
-*[Kaiden: brand and market framing goes here. Facts the analysis supports:]*
-
+Airbnb rental arbitrage looks easy: lease a condo, furnish it, let it by the night, keep the difference. In KL and Selangor, it mostly does not work.
 - **Who decides:** ZZKS, our own company. We lease condos from owners on 2-year leases, furnish them, and let them on Airbnb.
 - **The decision:** made for every listing we see. Lease this unit at RM X: **YES, close call or NO**, and the most rent we would pay.
 - **Why it needs a tool:**
@@ -111,7 +104,12 @@ We fixed both. **37 of 13,534 listings now pass** (3 in 1,000), in 25 buildings.
 - With average-host income the business loses money, and we say so.
 - It works only if ZZKS earns like a top-quarter host. At that income, 20 in 100 listings pass instead of 3 in 1,000.
 - The RM 140,000 buys a capped, early answer to that one question.
-- *[Kaiden: why ZZKS can beat the average host goes here.]*
+- **How ZZKS aims to beat the average host:**
+  - lease below asking: our maximum-rent figure is the negotiating line;
+  - furnish at the low end of the cost range;
+  - run cleaning and pricing for a cluster of units, not one;
+  - pick buildings where Airbnb guests already stay.
+  The pilot measures whether this works before more money goes in.
 
 ## 5. What can go wrong
 
@@ -128,7 +126,13 @@ We fixed both. **37 of 13,534 listings now pass** (3 in 1,000), in 25 buildings.
   - **Response:** before any lease we confirm the council rule and get the building's written consent. The pilot targets serviced residences, the safest type.
 - **Demand:** a weak season or new supply in the building. Response: a unit 3 months in a row below break-even, after month 3, leaves its lease.
 - **Execution:** owners may refuse our maximum rent; cleaning and furnishing may cost more. Response: the low case already uses high costs and the asking rent.
-- **Model:** the lease model misses by about RM 223 a month on new buildings. The tool shows a range (8 in 10 rents fall inside it), not one number.
+- **Model:**
+  - The lease model misses by about RM 223 a month on new buildings. The tool shows a range (8 in 10 rents fall inside it), not one number.
+  - **Our biggest limit:** we assume every unit earns its area's typical Airbnb income for its bedroom count. Our data has no floor, view or condition, so cheap units look better than they are. If income rises even a little with a unit's rent, the YES share falls from 3 in 1,000 to about 1 in 1,000 [arbitrage_analysis.md D5].
+  - 26 of the 37 YES units have 4 or more rooms. Their income uses a bedroom multiplier taken from few, mostly landed, Airbnb listings.
+  - The lease cost in the decision is the asking rent, which is known. The tested rent model tells us whether that rent is fair, which is our bargaining tool.
+  - The result depends mostly on host skill: 3 in 1,000 listings pass for an average host, 20 in 100 for a top-quarter host.
+  - For all these reasons we treat the 37 as **viewing candidates, not proven deals**. The pilot is the real test.
 
 ---
 
