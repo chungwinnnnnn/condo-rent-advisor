@@ -3,7 +3,7 @@
 Every number is read from analysis outputs, as in build_deck.py:
 - tool/arbitrage_params.json, reports/arbitrage_analysis.md (notebooks/14_arbitrage_screen.py): deal screen
 - tool/sewatepat_params.json, reports/sealed_test.md, reports/price_edge.md, reports/airbnb_demand.md: model tests
-- reports/money_summary.json (notebooks/03_money.py): pricing plan case and the sizing curve for the ask
+- reports/money_summary.json (notebooks/03_money.py): pricing plan case, the sizing curve for the ask and its use of funds
 - reports/listing_checks.json (notebooks/15_listing_checks.py): Cheras/Kajang counts
 - docs/agent_mistakes_log.md: number of logged mistakes
 Market and competitor figures are fixed text with the source on the slide (docs/ideation/arbitrage/market_and_competitors.md).
@@ -71,6 +71,20 @@ pick = curve.get(str(ASK_UNITS)) if (curve and ASK_UNITS) else None
 mult = lambda case: f'{pick[f"{case}_mult_p50"]:.2f}×' if pick else PEND
 plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND)
 
+FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup: house-rules check, stamping"),
+             ("overheads", "Staff, software, insurance"), ("operations", "Rent and running costs, less guest income"),
+             ("buffer", "Buffer (20% + rounding)")]
+if pick:
+    f = pick["funds"]
+    sgn = lambda v: ("−" if v < 0 else "") + f"RM {abs(v):,.0f}"
+    funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{sgn(f[k])}</td><td style="text-align:right">{f[k] / pick["ask"] * 100:.0f}%</td></tr>'
+                      for k, lab in FUND_ROWS)
+    funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right"><b>RM {pick["ask"]:,.0f}</b></td><td style="text-align:right">100%</td></tr>'
+    assert abs(sum(f[k] for k, _ in FUND_ROWS) - pick["ask"]) < 1, "use of funds must add up to the ask"
+else:
+    funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{PEND}</td></tr>' for _, lab in FUND_ROWS)
+    funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right">{PEND}</td></tr>'
+
 mistakes = len(re.findall(r"^\| \d+ \|", (ROOT / "docs" / "agent_mistakes_log.md").read_text(), re.M))
 hc_lease, hc_be = num(grab(ana, r"lease RM ([\d,]+), median gross")), num(grab(ana, r"Break-even gross RM ([\d,]+)"))
 
@@ -104,6 +118,7 @@ fill = {
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
     "ASK_H": (f'RM {c(pick["ask"])} buys {ASK_UNITS} units and the first building-level data in Cheras and Kajang.' if pick
               else f'RM {PEND} buys {PEND} units and the first building-level data in Cheras and Kajang.'),
+    "FUNDS": funds,
     "ASK_UNITS": str(ASK_UNITS) if pick else PEND,
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
     "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
