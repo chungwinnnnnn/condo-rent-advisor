@@ -4,7 +4,7 @@
 
 | § | Draft | Correct | Source |
 |---|---|---|---|
-| 2 | Borrowed-market areas "never get a YES" | 6 of 37 YES use a borrowed market; only *estimated* areas (~4 in 10 listings, mostly KL) are capped | screen CSV; airbnb_demand C4 |
+| 2 | Borrowed-market areas "never get a YES" | 6 of 37 YES use a borrowed market; only *estimated* areas (~4 in 10 listings) are capped | screen CSV; airbnb_demand C4 |
 | 2 | AirROI "to September 2026" | October 2026 (26 of 27) | secondary_data |
 | 3 | Sealed test "opened once" | Second look, report only; buildings scored earlier (#14) | rent_tuning T5 |
 | 3 | Random split RM 224 vs 242 | Single lucky split (#12); repeated CV 224 vs 232 | resampling_summary |
@@ -13,7 +13,7 @@
 | 5 | "Pilot targets serviced residences" | Only 7 of 37 YES are | screen CSV |
 | 4 | "Each extra unit adds less (1.97×, 2.10×)" | Multiples rise; evidence is n-th unit profit RM 353/183/129 | money_summary |
 
-All other numbers check out. Note: 26 (not 33) of 37 YES have 4–5 rooms; payback chance median 35%.
+Other numbers check out. 26 (not 33) of 37 YES have 4–5 rooms.
 
 ## 2. Proposed changes (ranked)
 
@@ -23,16 +23,16 @@ All other numbers check out. Note: 26 (not 33) of 37 YES have 4–5 rooms; payba
 4. **§4 limits, add:** "0% losing runs does not mean low risk: each run redraws the same 37 units, so good and bad units cancel. A shock to all units (the stress test) loses in every run." Use RM 353/183/129 for "adds less". +1 line.
 5. **§2:** "Areas whose income is only estimated (about 4 in 10 listings, mostly KL) get at most a close call." Space 0.
 6. **§3:** "...chose the model before opening the sealed test; a second look only reported. Those buildings were used in earlier checks, so fresh listings are the true test." +0.5 line.
-7. **§3 checks → mistakes the team caught:** "Sean asked for a hand check of the top YES buildings. It found two agent mistakes: no council licensing check (176 of 215 YES in Petaling Jaya council areas) and single rooms taken as whole units. His questions also found a building under two spellings leaking into the 'unseen' test." Claim only rows found by Sean (#12, 28–30, 40–41). +1 line.
+7. **§3 checks → mistakes the team caught:** "Sean asked for a hand check of the top YES buildings. It found two agent mistakes: no council licensing check (176 of 215 YES in Petaling Jaya council areas) and single rooms taken as whole units. His questions also found a building under two spellings leaking into the 'unseen' test." Claim only Sean's rows (#12, 28–30, 40–41). +1 line.
 8. **§5:** "Only 7 of 37 YES units are serviced residences; the pilot starts with those." Space 0.
 9. **§3:** random split RM 224 vs 232. Space 0.
-10. **Pay:** delete bracketed file references and "(notebook 03)" (rule 4), about −4 lines; "0.69 vs 0.49 (0.5 = coin toss)".
+10. **Pay:** delete bracketed file references, "(notebook 03)" (rule 4): −4 lines; "0.69 vs 0.49 (0.5 = coin toss)".
 
 ## 3. Appendix B, main prompts
 
 | # | Prompt | Produced |
 |---|---|---|
-| 1 | List brief requirements; check plan in a separate context | 6 gaps |
+| 1 | List brief requirements; check plan separately | 6 gaps |
 | 2 | Clean Kaggle data; reproduce brief medians | 5,225 re-posts; RM 1,800/1,000 |
 | 3 | Build owner's rules (building RM/sq ft; area median) | Baselines in RM |
 | 4 | Random vs by-building splits, 10 rounds | Rule RM 224 vs 340 |
@@ -48,7 +48,7 @@ All other numbers check out. Note: 26 (not 33) of 37 YES have 4–5 rooms; payba
 ## 4. For the team
 
 - **Suriamas is still YES** though log #41 calls it a room let; hand check doubts Desaria Villa (5 YES).
-- Asking rent, not the rent model, decides YES; say so in §3?
+- Asking rent, not the rent model, decides YES; say so in §3.
 - Log #14 says the sealed caveat is "in §5"; re-add or fix log.
 - RM 20 m rests on 37 resampled units; I back a staged framing.
-- Members' lines empty.
+- Members' lines are empty.
