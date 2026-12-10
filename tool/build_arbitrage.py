@@ -23,7 +23,7 @@ R = {k: S[k] for k in ["features", "cats", "trees", "w_building", "min_n", "q_kn
 
 HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deal Desk · lease screen</title>
+<title>ZZKS Deal Desk · lease screen</title>
 <style>
 /* VOICE  internal operator dashboard: inputs on the left, the answer on the right, detail on request
    COLOUR neutral greys; status only in colour: green = YES, amber = close call / caution, red = NO; indigo = focus */
@@ -112,7 +112,7 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
  :root{--bg:#fff;--panel:#fff;--ink:#000;--ink2:#444;--soft:#eee;color-scheme:light}}
 </style></head><body>
 <header class="bar">
- <div class="brand"><span class="logo">D</span>Deal Desk <span class="tag">Internal</span></div>
+ <div class="brand"><span class="logo">Z</span>ZZKS Deal Desk <span class="tag">Internal</span></div>
  <nav class="tabs" role="tablist">
   <button type="button" class="on" data-p="check">Screen a unit</button>
   <button type="button" data-p="deals">Pipeline</button>
