@@ -78,14 +78,14 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   // host-skill switch changes the result
   await page.fill("#where", units[0][1]); await page.selectOption("#rooms", "3"); await page.fill("#ask", "1500");
   const before = await page.textContent("#kp");
-  await page.click("#assume summary");
   await page.click("#skill button[data-v=top]");
   check(before !== await page.textContent("#kp"), "top-quarter switch changes the profit");
   await page.click("#skill button[data-v=avg]");
-  // only 3 inputs visible before "Assumptions" is opened
+  // Assumptions and Profit breakdown are always open (no dropdowns)
   await page.reload();
-  const vis = await page.$$eval("input,select", e => e.filter(x => x.checkVisibility() && !x.closest("#p-deals")).length);
-  check(vis === 3, `3 visible inputs on first load (${vis})`);
+  const shut = await page.$$eval("details", e => e.length);
+  const wfRows = await page.$$eval("#wf tr", e => e.filter(x => x.checkVisibility()).length);
+  check(shut === 0 && wfRows > 0 && await page.isVisible("#furn"), `assumptions and profit breakdown shown open (${wfRows} rows)`);
 
   // 4. deal list
   await page.click(".tabs button[data-p=deals]");
