@@ -1,11 +1,12 @@
-# ZZKS: a selective Airbnb rental company (business proposal, draft v2, 11 Dec)
+# ZZKS: a selective Airbnb rental company (business proposal, December 2026)
 
 ## 1. The problem and our proposal
 
 Airbnb rental arbitrage looks easy: lease a condo, furnish it, let it by the night, keep the difference. In KL and Selangor, it mostly does not work. ZZKS leases only the few units where it does.
 - **The ask:** RM 20 million to lease, furnish and run 430 condos, paid in stages (§4). The first RM 0.14 million funds a 2-unit pilot.
 - **The return:** on the RM 12.5 million the model draws, the multiple at month 24 (money back ÷ money in) is 2.00× in our plan, 1.49× for an average host and 0.72× in the low case, where 98% of runs lose money.
-- **The market:** holiday homes in Malaysia earned RM 2.2 billion in 2025 (DOSM). Why now: Airbnb supply grew 24.83% in 2025 but revenue only 2.05% (Airbtics), so choosing the right unit matters more. 145 management firms run 6,277 KL listings (Airbtics). They take any unit for a fee; we lease only units that pass our screen.
+- **Worst case:** in 99 of 100 low-case runs, a failed pilot loses less than RM 118,900. At full size, the stress case loses a median RM 7.6 million.
+- **The market:** holiday homes in Malaysia earned RM 2.2 billion in 2025 (DOSM). Why now: Airbnb supply grew 24.8% in 2025 but revenue only 2.05% (Airbtics), so choosing the right unit matters more. 145 management firms run 6,277 KL listings (Airbtics). They manage units for a fee, and the owners carry the loss. We lease only units that pass our screen.
 - **The decision:** for every listing we see, ZZKS decides: lease this unit on a 2-year lease at RM X, **YES, close call or NO**, and the most rent we would pay.
 - **Why it needs a tool:** most units lose money once the lease is paid. A typical 900 sq ft Cheras unit leased at RM 1,341 a month loses about RM 1,000 a month at a typical Airbnb's income. To break even, it would have to out-earn 7 in 10 local Airbnbs.
 
@@ -15,6 +16,7 @@ Airbnb rental arbitrage looks easy: lease a condo, furnish it, let it by the nig
 - **Cleaning:** we fixed rents and sizes stored as text, removed placeholder and extreme values, and removed 5,225 re-posts of the same unit **before** any test, so a copy of a unit could not sit in both training and test data.
 - **Check:** our cleaned data gives the brief's medians exactly: RM 1,800 fully furnished and RM 1,000 not furnished.
 - **Result:** 13,534 high-rise listings in about 2,700 buildings. Cheras and Kajang have 2,104, enough to test there separately.
+- **Furnishing premium:** within the same building, a fully furnished unit rents about 24% more than an empty one (about RM 242 a month), not the raw 80% gap. Long-term tenants pay little for furniture; Airbnb guests need it.
 
 **Airbnb income (our revenue).** We used AirROI market pages for 27 Airbnb markets in KL and Selangor, up to October 2026: nightly rate, occupancy, season pattern and income by bedrooms.
 - **Why it fits:** no open dataset of Malaysian Airbnb results exists (Inside Airbnb has no Malaysian city).
@@ -26,7 +28,7 @@ Airbnb rental arbitrage looks easy: lease a condo, furnish it, let it by the nig
 
 ## 3. The analysis and its test
 
-The decision has three parts. We tested each part against a simple rule an operator can use today, on data the model never saw.
+The decision has three parts. We tested each part against a simple rule an operator can use today, on data the model never saw. The asking rent sets our lease cost; the rent model tells us whether that rent is fair and sets our negotiating line.
 
 | Part | Our method | Simple rule | Result (error in RM a month) |
 |---|---|---|---|
@@ -36,7 +38,7 @@ The decision has three parts. We tested each part against a simple rule an opera
 
 **How we tested the lease model** (two designs, as the brief asks: a random split, and a split by building):
 - **Known buildings:** the simple building rule is as good as the model (RM 224 vs RM 232 in Cheras + Kajang, 10 repeated tests). The model helps for new buildings, so the tool blends both.
-- **Honest limits:** we chose LightGBM on development data alone (RM 304; XGBoost RM 310). Plain multiple regression is close (RM 314) and ties in Cheras + Kajang (RM 219 vs RM 223). We opened the sealed test once to choose and once more only to report.
+- **Honest limits:** we chose LightGBM on development data alone (RM 304; XGBoost RM 310). Plain multiple regression is close (RM 314) and ties in Cheras + Kajang (RM 219 vs RM 223). We read the sealed test once to report that choice and once more, in a tuning check, only to report. Its buildings had been used in earlier checks, so fresh listings are the true test.
 
 **The decision rule:**
 - **Inputs:** for each unit, we simulate 4,000 possible years (seed 42). Each year draws Airbnb income from the market's spread, the season pattern, costs within their low–high range, and the negotiated lease.
@@ -61,7 +63,6 @@ We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 bui
 
 ## 4. The money
 
-**The raise: RM 20 million, for 430 units.**
 - Our money model runs 430 units, 300 simulated runs per case. Each run draws 430 units, with repeats, from today's 37 YES units: we assume the YES units in future listing files look like today's.
 - Units are signed 24 a month (assumption), so all are live by month 18. One coordinator per 25 units. Marketing costs 7% of guest income (US Small Business Administration guide of 7–8% for firms under $5 m, via Buildium).
 - The model needs RM 12.5 million: the 90th-percentile cash need in the low case (lease at asking, furniture RM 25,000 a unit, cleaning RM 250 a stay) + 20%.
@@ -118,8 +119,7 @@ We fixed all of them. **37 of 13,534 listings now pass** (3 in 1,000), in 25 bui
 - **Model:**
   - The lease model misses by about RM 274 a month on new buildings (RM 223 in Cheras and Kajang). The tool shows a range (8 in 10 rents fall inside it), not one number.
   - **Our biggest limit:** we assume every unit earns its area's typical Airbnb income for its bedroom count. Our data has no floor, view or condition, so cheap units look better than they are. If income rises even a little with a unit's rent, the YES share falls from 3 in 1,000 to about 1 in 1,000.
-  - 26 of the 37 YES units have 4 or 5 bedrooms. Their income is raised up to 1.78× (a factor from few, mostly landed, Airbnb listings), but furniture is costed at the same RM 15,000, a 2–3-bedroom price. Both favour large units. The 37 units sit in only 25 buildings, so one building ban can close several.
-  - The lease cost in the decision is the asking rent, which is known. The tested rent model tells us whether that rent is fair, which is our bargaining tool.
+  - 26 of the 37 YES units have 4 or 5 bedrooms. Their income is raised up to 1.78× (a factor from few, mostly landed, Airbnb listings), but furniture is costed at the same RM 15,000 (base case), a 2–3-bedroom price. Both favour large units. The 37 units sit in only 25 buildings, so one building ban can close several.
   - The result depends mostly on host skill: 3 in 1,000 listings pass for an average host, 20 in 100 for a top-quarter host.
   - For all these reasons we treat the 37 as **viewing candidates, not proven deals**. The pilot is the real test.
 
@@ -142,13 +142,13 @@ Short form, in the order we built the analysis; the full log is in our repositor
 | 1 | Check our plan against every requirement in the brief, in a separate context | 6 gaps found |
 | 2 | Recast Project 3 as an operator: one decision per listing | Lease at RM X: YES / close call / NO |
 | 3 | Clean the listings; remove re-posts before any split; reproduce the brief's medians | 5,225 re-posts removed; RM 1,800 / RM 1,000 |
-| 4 | Score the owner's two simple rules in RM, on random and by-building tests | Building rule RM 224 (known) vs RM 340 (new buildings) |
-| 5 | Compare regression, forest, boosting and a neural network; keep the simplest within 1 SE; seal 20% | LightGBM RM 274 vs rule RM 373 |
-| 6 | Calibrate the rent range on unseen buildings; measure furnishing within the same building | 8 in 10 rents in range; +24%, not +80% |
-| 7 | Find Airbnb income without scraping; test a model against a simple rule | 27 AirROI markets; simple rule kept |
+| 4 | Find Airbnb income without scraping; test a model against a simple rule | 27 AirROI markets; simple rule kept |
+| 5 | Score the owner's two simple rules in RM, on random and by-building tests | Building rule RM 252 (known) vs RM 389 (new buildings) |
+| 6 | Compare regression, forest, boosting and a neural network; keep the simplest within 1 SE; seal 20% | LightGBM RM 274 vs rule RM 373 |
+| 7 | Calibrate the rent range on unseen buildings; measure furnishing within the same building | 8 in 10 rents in range; +24%, not +80% |
 | 8 | Build the screen from the cost of a wrong lease | 37 YES of 13,534 listings |
 | 9 | Score the screen against the 3× rule and leasing everything | −RM 239 vs −RM 3,609 vs −RM 16,418 a year |
-| 10 | Simulate 430 units in low, base, plan, high and stress cases | Need RM 12.5 m + RM 0.9 m; 0.82×–2.91× |
+| 10 | Simulate 430 units in low, base, plan, high and stress cases | Need RM 12.5 m + RM 0.9 m; 0.72×–4.06× on money drawn |
 | 11 | Hand-check the top YES buildings (Sean) | Council and room-let fixes; YES 215 → 37 |
 | 12 | Check the shuffling and the intervals (Sean) | Spelling leak in 56 buildings fixed; intervals by building |
 
