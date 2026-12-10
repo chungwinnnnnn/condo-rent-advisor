@@ -3,11 +3,11 @@
 **Market source:** market_and_competitors.md marks RM 2.2 bn / 71,101 homes, supply +24.83% / revenue +2.05%, and 145 firms / 6,277 listings (Airbtics) as confirmed on the page text. Citable, confirmed rows only.
 
 ## 1. Their changes
-**G:** 1 KEEP. 2 MODIFY: merge with D7; credit finders as the log does. 3 KEEP (CLAUDE.md rule 4). 4 MODIFY: D6 wording plus "regression ties". 5 MODIFY: merge into D4; "average counts" oversells. 6 KEEP. 7 DROP unless space is left. 8, 9, 10 KEEP.
+**G:** 1 KEEP. 2 MODIFY: merge with D7; credit finders as the log does. 3 KEEP. 4 MODIFY: D6 wording plus "regression ties". 5 MODIFY: merge into D4; "average counts" oversells. 6 KEEP. 7 DROP unless space is left. 8, 9, 10 KEEP.
 **D:** 1–6 KEEP. 7 MODIFY (as G2). 8 KEEP: the real pilot pool is 7 units. 9, 10 KEEP.
 
 ## 2. Conflicts
-- **First tranche:** mine (2 units, RM 0.14 m) wins over G's (10 units, RM 0.46 m). It has a computed gate (30% base pass) and maximum loss (RM 118,900); G's becomes stage 2.
+- **First tranche:** mine (2 units, RM 0.14 m) wins over G's (10 units, RM 0.46 m). It has a computed gate (30% base pass) and maximum loss (RM 118,900); G's is stage 2.
 - **0% losing runs:** D4's wording wins.
 - **Mistakes:** D's log-only limit wins, but name the agent's mistake plainly, as G does.
 

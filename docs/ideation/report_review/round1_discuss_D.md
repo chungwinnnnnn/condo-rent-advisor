@@ -3,7 +3,7 @@
 ## 1. Their changes
 **G:** 1 KEEP. 2 MODIFY: #9 was a session check, not a team catch; use #28, #40–41 (Sean). 3 MODIFY: all-area figures (median miss 170 vs 267; 32% vs 22% within ±100). 4 KEEP. 5 KEEP, merged with my point on 0% losing runs. 6 KEEP. 7 KEEP if space. 8 KEEP. 9 KEEP. 10 KEEP.
 **V:** 1 KEEP. 2 MODIFY: 3 bullets, not a 7-line table. 3 KEEP, but shorten the stop-rule sentence; don't cut it. 4–5 HOLD: figures only in market_and_competitors.md, not on the README list; team must allow it. 6 MODIFY: add a RM 12.5 m column. 7–9 KEEP.
-**Numbers:** checked, all correct except: V's "NO 997 in 1,000" is 995 NO, 2 close, 3 YES; V's "RM 3,700" should be G6's 165-unit figure. The RM 20 m multiples come from decisions.md, not money_summary.
+**Numbers:** all correct except: V's "NO 997 in 1,000" is 995 NO, 2 close, 3 YES; V's "RM 3,700" should be G6's 165-unit figure. The RM 20 m multiples come from decisions.md, not money_summary.
 
 ## 2. Conflicts
 - Mistakes shown: mine wins. The brief credits mistakes the team found.
@@ -24,7 +24,7 @@
 | 9 | §4 worst case: −RM 7.6 m; RM 118,900 | +0.5 |
 | 10 | Market size if source allowed; else +24% premium | +1–2 |
 
-Cuts: tags −4, costs on one line −5, methods −2, line 113 −1, 10-unit bullet −2 = −14 lines. Net about −2.5 lines; recheck page_count.
+Cuts: tags −4, costs on one line −5, methods −2, line 113 −1, 10-unit bullet −2 = −14 lines. Net −2.5 lines.
 
 ## 4. Appendix B: merge (G's spine, plus my rows)
 | # | Prompt | Produced |
