@@ -20,14 +20,13 @@ existing simulations with the same random stream, so every earlier number is unc
   (the maximum-lease offer; owners accepting it is NOT tested), furnishing RM 9k (low end, costs.md), cleaning RM 69 a
   stay (AirROI median for company-run listings, from a search result; a teammate must check it by hand).
 - Sizing curve, no gate: N = 5, 10, 20, 40 units taken best-first, one per building. Each unit's base profit is shrunk
-  toward the YES median by its building's listing count (w = n / (n + 3), assumption), because ranking by an estimate
+  toward the YES median by its building's listing count (w = n / (n + 3), assumption; computed in notebook 14), because ranking by an estimate
   favours estimates that are too high. Building names are matched ignoring case, punctuation, word order and the
-  spelling "apartmen"; listings whose building name is only an area name are dropped. Units start 2 a month
+  spelling "apartmen"; place-name "buildings" are never YES (both from notebook 14, F3-F4). Units start 2 a month
   (assumption); one coordinator (RM 3k) per 25 units (vendor heuristic: 20-35 units per coordinator).
 - `--fast` runs 300 pilots per case for a smoke test only; never quote its numbers.
 """
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -60,7 +59,6 @@ ASSUME = {
     "seed_buffer": 0.20,                       # seed = 90th-percentile maximum cash need (low case) + 20%
     "plan_lease": 0.85,                        # our plan: lease signed 15% below asking (max-lease offer; untested)
     "plan_cleaning": 69,                       # AirROI median cleaning fee, company-run listings (search result; to check)
-    "shrink_k": 3,                             # assumption: shrink weight n / (n + 3) by building listing count
     "sign_per_month": 2,                       # assumption: units signed and live per month
     "units_per_coordinator": 25,               # vendor heuristic: 20-35 units per coordinator (Smoobu, Hostfully)
 }
@@ -247,20 +245,9 @@ say("", "## Our plan: average demand, our cost levers (added 10 Dec)", "",
     f"{q([x['end'] for x in T1_plan], 90):,.0f}.")
 
 
-def bkey(name):
-    """Building key: case, punctuation and word order ignored; 'apartmen' read as 'apartment'."""
-    w = re.sub(r"[^a-z0-9 ]", " ", str(name).lower()).split()
-    return " ".join(sorted("apartment" if t == "apartmen" else t for t in w))
-
-
-Y["bkey"] = Y.prop_name.map(bkey)
-n_bld = S.assign(bkey=S.prop_name.map(bkey)).groupby("bkey").size()
-Y["n_bld"] = Y.bkey.map(n_bld).fillna(1)
-w = Y.n_bld / (Y.n_bld + ASSUME["shrink_k"])
-Y["profit_shrunk"] = w * Y.base_profit + (1 - w) * Y.base_profit.median()
-area_names = set(S.area.astype(str).str.lower().str.strip())
-best = (Y[~Y.prop_name.astype(str).str.lower().str.strip().isin(area_names)]
-        .sort_values("profit_shrunk", ascending=False).drop_duplicates("bkey"))
+# Building key, place-name flag and shrunk profit come from the screen (notebook 14, F3-F4), so both notebooks use
+# one definition. YES units with a place name as building are already CLOSE CALL there, so none is in Y.
+best = Y.sort_values("profit_shrunk", ascending=False).drop_duplicates("bkey")
 SIZES = [n for n in (5, 10, 20, 40) if n <= len(best)]
 CURVE_CASES = {"low": CASES["low"], "base": CASES["base"], "plan": PLAN, "high": CASES["high"]}
 
@@ -282,7 +269,7 @@ def company(units, case, rng):
 
 say("", f"## Sizing without a gate: best units first (added 10 Dec; {N_CURVE:,} runs per case and size)", "",
     f"Shortlist: {len(best):,} buildings after one-per-building matching and dropping area-only names "
-    f"(from {Y.prop_name.nunique():,} YES building names). Shrunk base profit of the n-th best unit: "
+    f"(from {Y.prop_name.nunique():,} YES building names; key and shrinkage from notebook 14). Shrunk base profit of the n-th best unit: "
     + ", ".join(f"n={n}: RM {best.profit_shrunk.iloc[n - 1]:,.0f}" for n in SIZES) + ".", "",
     "Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 10,000. Multiple = (ask + cash at month 24 "
     "incl. deposits and furniture at 30%) / ask, median.", "",

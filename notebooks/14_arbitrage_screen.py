@@ -22,6 +22,20 @@ saying NO and setting the maximum lease we would sign.
       would sign by market x bedrooms; break-even gross and its percentile; top buildings; YES-unit profit and payback;
       outlook (CPI + AirROI year-on-year).
 
+Pipeline fixes (Sean, 10 Dec; docs/ideation/arbitrage/pipeline_review.md). The report shows the YES count before and
+after each one:
+  F1  Bedroom factor: market ratio where AirROI shows it, else the pooled median; 4+ rooms capped at the pooled 4BR
+      value; then forced to rise (never fall) with rooms by pooling adjacent values (isotonic). The old raw ratios gave
+      e.g. Puchong 4BR 3.28 vs 3BR 0.67.
+  F2  Only strata units are screened (condo, apartment, service residence, studio, duplex, flat, SoHo, penthouse,
+      loft); landed, "Others" and unknown types are dropped and counted.
+  F3  A listing whose building name is only a place name ("Puchong") is capped at CLOSE CALL (no real building).
+      The tool applies the same cap. Building key for "one unit per building" ignores word order and "apartmen".
+  F4  profit_shrunk = base profit shrunk toward the YES median by n / (n + 3), n = listings in the building. Used only
+      to rank units and buildings (one-listing buildings no longer top the list); verdicts are unchanged by it.
+  F5  Rule of thumb at 1.5x, 2x, 2.5x and 3x the lease (published guides use 2.5-3x; Truvi).
+  F6  YES counts with and without the same-council rule (1b).
+
 Run from repo root:  python notebooks/14_arbitrage_screen.py
   -> reports/arbitrage_analysis.md, reports/arbitrage_screen.csv (derived figures only)
 """
@@ -37,6 +51,7 @@ from sklearn.model_selection import KFold
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from condo_rent.models import SEED, d, lgbm  # noqa: E402
+from condo_rent.clean import area_only_name, building_key, strata_type_ok  # noqa: E402
 
 EXT = ROOT / "data" / "external"
 FAST = "--fast" in sys.argv
@@ -79,8 +94,39 @@ for r in mk.itertuples():
     b = json.loads(r.bedroom_json) if isinstance(r.bedroom_json, str) and r.bedroom_json else {}
     ratios[r.key] = {k: v["revenue_year_rm"] / r.avg_annual_revenue_rm for k, v in b.items()}
 pooled = {k: float(np.median([v[k] for v in ratios.values() if k in v])) for k in ["1BR", "2BR", "3BR", "4BR"]}
+BEDS = ["1BR", "2BR", "3BR", "4BR"]
+
+
+def isotonic(v):
+    """Pool adjacent values until the list never falls (unweighted pool-adjacent-violators)."""
+    blocks = [[x, 1] for x in v]
+    i = 0
+    while i < len(blocks) - 1:
+        if blocks[i][0] > blocks[i + 1][0]:
+            a, b = blocks[i], blocks.pop(i + 1)
+            a[0], a[1] = (a[0] * a[1] + b[0] * b[1]) / (a[1] + b[1]), a[1] + b[1]
+            i = max(i - 1, 0)
+        else:
+            i += 1
+    return [m for m, n in blocks for _ in range(n)]
+
+
+def bed_factors(mkey):
+    """F1: the four bedroom factors used for a market (1BR..4BR+)."""
+    f = [ratios.get(mkey, {}).get(k, pooled[k]) for k in BEDS]
+    f[3] = min(f[3], pooled["4BR"])
+    return isotonic(f)
+
+
 bk = d.rooms.clip(1, 4).astype(int).map(lambda x: BED.get(x, "4BR"))
-d["bed_factor"] = [ratios.get(m, {}).get(b, pooled[b]) for m, b in zip(d.mkey, bk)]
+d["bed_factor_old"] = [ratios.get(m, {}).get(b, pooled[b]) for m, b in zip(d.mkey, bk)]
+BF = {m: bed_factors(m) for m in set(d.mkey)}
+d["bed_factor"] = [BF[m][BEDS.index(b)] for m, b in zip(d.mkey, bk)]
+d["beds"] = bk.values                                   # set before the type filter drops rows
+# F2, F3: unit type and building identity
+d["type_ok"] = strata_type_ok(d.property_type.astype(str))
+d["area_only"] = area_only_name(d.prop_name, d.area.unique())
+d["bkey"] = d.prop_name.map(building_key)
 season = {r.key: np.array([getattr(r, f"season_{c:02d}") for c in range(1, 13)]) for r in mk.itertuples()}
 d["lease"] = d.rent * CPI
 
@@ -88,7 +134,10 @@ say("# Stages D-E: the arbitrage decision and the deal screen", "",
     f"Listings screened: {len(d):,} (mudah.my, March 2023; rents raised ×{CPI:.3f} to {json.loads((ROOT / 'tool' / 'model_params.json').read_text())['cpi_month']}).",
     f"Bedroom factor (pooled over markets, revenue for that size / market average): "
     + ", ".join(f"{k} {v:.2f}" for k, v in pooled.items()) + ".",
-    "Gross demand: source AirROI, accessed Dec 2026 (derived figures only).")
+    "Gross demand: source AirROI, accessed Dec 2026 (derived figures only).",
+    f"F1 bedroom factor: 4+ rooms capped at {pooled['4BR']:.2f}; factors forced to rise with rooms. Listings whose factor "
+    f"changed: {(abs(d.bed_factor - d.bed_factor_old) > 1e-9).mean():.1%}; median change for those: "
+    f"{(d.bed_factor / d.bed_factor_old - 1)[abs(d.bed_factor - d.bed_factor_old) > 1e-9].median():+.0%}.")
 
 # ------------------------------------------------------------------ fair rent (Stage A) for the price edge
 fair = np.zeros(len(d))
@@ -139,16 +188,16 @@ def make_draws(n_draw, seed=SEED):
     return z, costs, neg
 
 
-def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_city=False):
+def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_city=False, bed="bed_factor"):
     p, cut, gain, loss = (np.zeros(len(d)) for _ in range(4))
     z, costs, neg = make_draws(n_draw, seed)
     ramp_f = np.where(np.arange(MONTHS) < 3, 0.6, 1.0) if ramp else np.ones(MONTHS)
-    for i, r in enumerate(d.itertuples()):
+    for i, (r, bf) in enumerate(zip(d.itertuples(), d[bed].values)):
         med = r.kl_city_p50 if (kl_city and r.rule == "KL city average") else r.p50
         if demand == "p75":
             med = med * (r.p75 / r.p50)
         s = season.get(r.mkey, season_pooled) if r.own_page else season_pooled
-        g0 = med * r.bed_factor * np.exp(r.sigma * z)                         # which listing we turn out to be
+        g0 = med * bf * np.exp(r.sigma * z)                         # which listing we turn out to be
         g = g0[:, None] * s[None, :] * ramp_f[None, :]                        # draws x months
         lease = r.lease * lease_mult * neg
         cash = (g * (1 - FEE - MAINT) - costs["cleaning"][:, None] * g / r.adr / STAY
@@ -163,27 +212,52 @@ def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_cit
     return p, cut, gain, loss
 
 
-def verdict(p, cut, base_profit, own_page):
+def verdict(p, cut, base_profit, ok):
+    """ok: may be YES (own market page and a real building name, F3); otherwise YES is capped at CLOSE CALL."""
     # Checkpoint 4 (unanimous): a unit that loses money at the base case is always NO
     v = np.where((p > cut) & (base_profit >= 0), "YES",
                  np.where((p > cut - 0.10) & (base_profit >= 0), "CLOSE CALL", "NO"))
-    return np.where((v == "YES") & ~own_page, "CLOSE CALL", v)
+    return np.where((v == "YES") & ~ok, "CLOSE CALL", v)
+
+
+def ok_yes():
+    return (d.own_page & ~d.area_only).values
 
 
 N = 1000 if FAST else 4000
+# Step-by-step YES counts (F1-F3), on all cleaned listings, before the type filter drops rows
+po, co, _, _ = simulate(N, bed="bed_factor_old")
+bp_old = month_profit(d.p50 * d.bed_factor_old, d.lease, d.adr)
+v_old = verdict(po, co, bp_old.values, d.own_page.values)
 p, cut, gain, loss = simulate(N)
+v_f1 = verdict(p, cut, d.base_profit.values, d.own_page.values)
+v_f3 = verdict(p, cut, d.base_profit.values, ok_yes())
+steps = [("Before the fixes (as in the 9 Dec deck)", v_old, np.ones(len(d), bool)),
+         ("+ F1 bedroom factor", v_f1, np.ones(len(d), bool)),
+         ("+ F2 strata units only", v_f1, d.type_ok.values),
+         ("+ F3 place-name buildings capped", v_f3, d.type_ok.values)]
+say("", "## F Pipeline fixes: YES count after each step (10 Dec)", "",
+    "| Step | Listings screened | YES | YES per 100 | YES buildings |", "|---|---|---|---|---|")
+for name, v, keep in steps:
+    yy = (v == "YES") & keep
+    say(f"| {name} | {keep.sum():,} | {yy.sum():,} | {yy.sum() / keep.sum() * 100:.1f} | {d.bkey[yy].nunique():,} |")
+pt = d.groupby(d.property_type.astype(str)).agg(n=("type_ok", "size"), kept=("type_ok", "first"))
+say("", "F2 property types: kept " + ", ".join(f"{k} {r.n:,}" for k, r in pt[pt.kept].iterrows())
+    + "; dropped " + (", ".join(f"{k} {r.n:,}" for k, r in pt[~pt.kept].iterrows()) or "none") + ".",
+    f"F3 listings with a place name as building: {d.area_only.sum():,}.")
 d["p_payback"], d["cutoff"], d["gain_if_right"], d["loss_if_wrong"] = p, cut, gain, loss
-d["verdict"] = verdict(p, cut, d.base_profit.values, d.own_page.values)
+d["verdict"] = v_f3
+d = d[d.type_ok].reset_index(drop=True)                 # F2: the screen continues with strata units only
 
 if not FAST:
     p10, c10, _, _ = simulate(10000)
-    flips = (verdict(p10, c10, d.base_profit.values, d.own_page.values) != d.verdict).mean()
+    flips = (verdict(p10, c10, d.base_profit.values, ok_yes()) != d.verdict).mean()
     say("", f"Monte Carlo stability: 4,000 vs 10,000 draws change {flips:.2%} of verdicts "
         f"({'under' if flips < 0.01 else 'OVER'} the 1% limit{'' if flips < 0.01 else '; 10,000 draws used'}).")
     if flips >= 0.01:
         N = 10000  # sensitivities below use the same draw count
         d["p_payback"], d["cutoff"] = p10, c10
-        d["verdict"] = verdict(p10, c10, d.base_profit.values, d.own_page.values)
+        d["verdict"] = verdict(p10, c10, d.base_profit.values, ok_yes())
 
 # ------------------------------------------------------------------ E results
 def per100(s):
@@ -218,10 +292,16 @@ say("", "## E2 Maximum lease we would sign (break-even, base costs), by market a
     "Median demand = an average host; top quarter = if we run like a top-25% host (sensitivity, not the base).", "",
     "| Market | Bedrooms | Listings | Median asking lease (RM) | Max lease, median demand | Max lease, top-quarter demand |",
     "|---|---|---|---|---|---|")
-d["beds"] = bk.values
 for (k, b), g in d[d.own_page].groupby(["mkey", "beds"]):
     if len(g) >= 50:
         say(f"| {k} | {b} | {len(g):,} | {g.lease.median():,.0f} | {g.max_lease_p50.median():,.0f} | {g.max_lease_p75.median():,.0f} |")
+
+# F4: shrunk profit for ranking only
+n_b = d.groupby("bkey").bkey.transform("size")
+w_b = n_b / (n_b + 3)
+yes_med = d.loc[d.verdict == "YES", "base_profit"].median() if (d.verdict == "YES").any() else 0.0
+d["n_building"] = n_b
+d["profit_shrunk"] = w_b * d.base_profit + (1 - w_b) * yes_med
 
 # YES units
 y = d[d.verdict == "YES"]
@@ -232,19 +312,30 @@ if len(y):
         f"a month (10th-90th RM {y.base_profit.quantile(.1):,.0f}-{y.base_profit.quantile(.9):,.0f}).",
         f"- Months to repay furnishing (RM 15,000) at base: median {pay.median():.0f}.",
         f"- Chance of payback within 12 months: median {y.p_payback.median():.0%}; loss if wrong: median RM {y.loss_if_wrong.median():,.0f}.",
-        "", "Top buildings by YES count:", "", "| Building | Area | YES | Median base profit (RM) |", "|---|---|---|---|")
-    top = y.groupby(["prop_name", "area"]).agg(n=("verdict", "size"), prof=("base_profit", "median")).sort_values(
-        ["n", "prof"], ascending=False).head(10)
-    for (b, a), r in top.iterrows():
-        say(f"| {b} | {a} | {r.n} | {r.prof:,.0f} |")
+        f"- YES buildings with a single listing: {(y.groupby('bkey').n_building.first() == 1).sum():,} of {y.bkey.nunique():,}.",
+        f"- F6 without the same-council rule (1b): {(~y.rule.str.startswith('1b')).sum():,} YES in "
+        f"{y[~y.rule.str.startswith('1b')].bkey.nunique():,} buildings (with it: {len(y):,} in {y.bkey.nunique():,}).",
+        "", "Top buildings (one row per building key; ranked by shrunk profit, F4):", "",
+        "| Building | Area | Listings | YES | Median base profit (RM) | Shrunk profit (RM) |", "|---|---|---|---|---|---|")
+    top = y.groupby("bkey").agg(name=("prop_name", lambda s_: s_.mode().iloc[0]), area=("area", "first"),
+                                n=("n_building", "first"), yes=("verdict", "size"), prof=("base_profit", "median"),
+                                shr=("profit_shrunk", "median")).sort_values("shr", ascending=False).head(10)
+    for _, r in top.iterrows():
+        say(f"| {r['name']} | {r.area} | {r.n} | {r.yes} | {r.prof:,.0f} | {r.shr:,.0f} |")
 
-# ------------------------------------------------------------------ D4 rule of thumb
-rot = d.g50 >= 1.5 * d.lease
-say("", "## D4 Rule of thumb vs the tool (\"take it if market gross ≥ 1.5 × lease\")", "",
-    "| | Tool YES | Tool close call | Tool NO |", "|---|---|---|---|",
-    f"| Rule says take | {((d.verdict == 'YES') & rot).sum():,} | {((d.verdict == 'CLOSE CALL') & rot).sum():,} | {((d.verdict == 'NO') & rot).sum():,} |",
-    f"| Rule says skip | {((d.verdict == 'YES') & ~rot).sum():,} | {((d.verdict == 'CLOSE CALL') & ~rot).sum():,} | {((d.verdict == 'NO') & ~rot).sum():,} |",
-    "", "Read: with a 15.5% host fee and cleaning per stay, 1.5 × lease is not enough; the tool's break-even is higher.")
+# ------------------------------------------------------------------ D4 rule of thumb (F5: several multiples)
+rot = d.g50 >= 1.5 * d.lease                           # kept for the tool export
+say("", "## D4 Rules of thumb vs the tool (\"take it if market gross ≥ k × lease\")", "",
+    "Published guides use 2.5-3x (Truvi: \"at least 2.5 to 3 times your monthly rent ... Below 2x, you're very likely "
+    "losing money\"). 1.5x was our own assumption.", "",
+    "| Rule | Rule says take | of which tool YES | tool close call | tool NO | of the rule's picks, base-case loss |",
+    "|---|---|---|---|---|---|")
+for k in (1.5, 2.0, 2.5, 3.0):
+    t = d.g50 >= k * d.lease
+    say(f"| {k:g}x | {t.sum():,} | {((d.verdict == 'YES') & t).sum():,} | {((d.verdict == 'CLOSE CALL') & t).sum():,} | "
+        f"{((d.verdict == 'NO') & t).sum():,} | {(t & (d.base_profit < 0)).sum() / max(t.sum(), 1):.0%} |")
+say("", "Read: the rule's picks that lose money at the base case are the units a rule of thumb would wrongly lease. "
+    "Units the tool takes but a rule skips show where the tool is less strict than the rule.")
 
 # ------------------------------------------------------------------ D5 sensitivities
 if not FAST:
@@ -259,7 +350,7 @@ if not FAST:
         lm = kw.get("lease_mult", 1.0)
         gm = np.where((d.rule == "KL city average") & kw.get("kl_city", False), d.kl_city_p50 / d.p50, 1.0) * gross_mult
         bp = month_profit(d.g50 * gm, d.lease * lm, d.adr)
-        v = verdict(pp, cc, bp.values, d.own_page.values)
+        v = verdict(pp, cc, bp.values, ok_yes())
         say(f"| {name} | {(v == 'YES').mean() * 100:.1f} | {(v == 'CLOSE CALL').mean() * 100:.1f} |")
     lowgate = month_profit(d.p25 * d.bed_factor, d.lease, d.adr) >= 0
     say(f"| Low-case gate (also profitable at the market's 25th percentile) | {((d.verdict == 'YES') & lowgate).mean() * 100:.1f} | |")
@@ -281,7 +372,8 @@ say(f"- AirROI year-on-year revenue change, {len(yo)} markets that show it: "
 
 cols = ["ads_id", "prop_name", "area", "region", "rooms", "size_sqft", "fur", "rent", "lease", "fair_rent", "edge_rm",
         "market", "rule", "demand_source", "bed_factor", "base_profit", "be_gross", "be_pctile", "max_lease_p50",
-        "max_lease_p75", "p_payback", "cutoff", "gain_if_right", "loss_if_wrong", "verdict"]
+        "max_lease_p75", "p_payback", "cutoff", "gain_if_right", "loss_if_wrong", "verdict", "property_type", "bkey",
+        "area_only", "n_building", "profit_shrunk", "bed_factor_old"]
 if not FAST:
     d[cols + ["mkey", "own_page", "p_payback", "cutoff"]].loc[:, lambda x: ~x.columns.duplicated()].to_csv(
         ROOT / "reports" / "arbitrage_screen.csv", index=False)  # full precision: the tool's parity test reads it
@@ -296,7 +388,7 @@ if not FAST:
     areas = []
     for (a, rg), r in ar.iterrows():
         s_ = season.get(r.mkey, season_pooled) if r.own_page else season_pooled
-        bf = [ratios.get(r.mkey, {}).get(k, pooled[k]) for k in ["1BR", "2BR", "3BR", "4BR"]]
+        bf = BF.get(r.mkey) or bed_factors(r.mkey)    # F1: the same factors as the screen
         areas.append(dict(area=a, region=rg, n=int(((d.area == a) & (d.region == rg)).sum()),
                           market=r.market if isinstance(r.market, str) else "average of other markets",
                           rule=r.rule, source=r.demand_source, own_page=bool(r.own_page), p25=r.p25, p50=r.p50,
