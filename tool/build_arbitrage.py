@@ -15,6 +15,7 @@ Light mode only (10 Dec). Location map under the inputs: OpenStreetMap rail line
 data/external/yes_building_coords.csv (Nominatim), other buildings at their area centre (tool/area_coords.csv).
 Run from repo root after notebooks 09 and 14:  python tool/build_arbitrage.py
 """
+import base64
 import json
 from pathlib import Path
 
@@ -86,8 +87,8 @@ HTML = r"""<!DOCTYPE html>
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
 /* app bar */
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:20px;height:56px;padding:0 24px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.zlogo{height:22px;width:auto;display:block}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
-.logo{width:22px;height:22px;border-radius:6px;background:var(--ink);display:grid;place-items:center;color:var(--panel);font:800 12px system-ui}
 .tag{font:600 11px system-ui;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .tabs{display:flex;gap:2px;background:var(--soft);border-radius:8px;padding:3px}
 .tabs button{border:0;background:none;color:var(--ink2);font:600 13px system-ui,sans-serif;padding:5px 12px;border-radius:6px;cursor:pointer}
@@ -95,6 +96,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-u
 .stamp{margin-left:auto;font-size:12px;color:var(--ink3);white-space:nowrap}
 @media(max-width:720px){.stamp{display:none}}
 .wrap{max-width:1180px;margin:0 auto;padding:24px}
+.wrap:has(#p-deals.on){max-width:1560px}
 .pane{display:none}.pane.on{display:block}
 /* screen a unit: inputs | answer */
 .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
@@ -172,12 +174,19 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
 .toolbar>div{width:240px}
 .toolbar .note{margin:0 0 8px auto}
 .tscroll{overflow:auto;max-height:65vh;padding:0 8px 8px}
+#ukp{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:16px}
+@media(max-width:900px){#ukp{grid-template-columns:1fr 1fr}}
+#p-deals table{font-size:12px}#p-deals th{white-space:normal;vertical-align:bottom;font-size:10px}
+#dt td.bn{min-width:190px}#dt td.rl{min-width:130px}
+.sub{display:block;font-size:11px;color:var(--ink3);margin-top:1px}
+.ck{font-size:11px;color:#a15c00;min-width:170px;max-width:220px;white-space:normal;text-align:left}
+#dt tr.u{cursor:pointer}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
 @media print{.tabs,.bar{display:none}.grid{grid-template-columns:1fr}.side{position:static}
  :root{--bg:#fff;--panel:#fff;--ink:#000;--ink2:#444;--soft:#eee;color-scheme:light}}
 </style></head><body>
 <header class="bar">
- <div class="brand"><span class="logo">Z</span>ZZKS Deal Desk <span class="tag">Internal</span></div>
+ <div class="brand"><img class="zlogo" src="__LOGO__" alt="ZZKS">Deal Desk <span class="tag">Internal</span></div>
  <nav class="tabs" role="tablist">
   <button type="button" class="on" data-p="check">Screen a unit</button>
   <button type="button" data-p="deals">Pipeline</button>
@@ -226,9 +235,10 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
 
 <div class="pane" id="p-deals">
  <div class="counts" id="counts"></div>
+ <div class="kp" id="ukp"></div>
  <div class="card">
   <div class="toolbar">
-   <div><label class="l" for="dv">Status</label><select class="f" id="dv"><option value="YES" selected>YES</option><option value="CLOSE CALL">YES or close call</option><option value="ALL">All buildings</option></select></div>
+   <div><label class="l" for="dv">Status</label><select class="f" id="dv"><option value="YES" selected>YES units</option><option value="CLOSE CALL">YES and close-call units</option><option value="ALL">All buildings (summary)</option></select></div>
    <div><label class="l" for="dq">Search</label><input class="f" id="dq" autocomplete="off" placeholder="Building or area"></div>
    <p class="note" id="dealhead"></p>
   </div>
@@ -239,7 +249,7 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
 <div class="foot" id="foot"></div>
 </div>
 <script>{
-const A=__ARB__,R=__RENT__,MP=__MAP__;
+const A=__ARB__,R=__RENT__,MP=__MAP__,U=__UNITS__;
 const $=id=>document.getElementById(id),rm=x=>(x<0?"−":"")+"RM "+Math.abs(Math.round(x)).toLocaleString("en-MY"),pct=x=>Math.round(x*100)+"%";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LABEL={"YES":"YES","CLOSE CALL":"Close call","NO":"NO"},VC=v=>v==="YES"?"v-YES":v==="NO"?"v-NO":"v-CLOSE";
@@ -429,7 +439,34 @@ $("where").addEventListener("change",draw);
 const DC=A.deal_cols,DL=A.deals.map(r=>Object.fromEntries(DC.map((c,i)=>[c,r[i]])));
 const cnt=A.counts;
 $("counts").innerHTML=Object.entries(cnt).map(([k,c])=>`<div class="k"><div class="t">${esc(k)}</div><div class="n"><span class="v-YES">${c.YES}</span><span style="color:var(--ink3);font-weight:400"> / ${c.n.toLocaleString()}</span></div><div class="s"><span class="v-CLOSE">${c["CLOSE CALL"]} close</span> · <span class="v-NO">${c.NO.toLocaleString()} no</span></div></div>`).join("");
+const UC=U.cols,UL=U.rows.map(r=>Object.fromEntries(UC.map((c,i)=>[c,r[i]])));
+const railOf=u=>{const y=MP.yes[u.prop_name],p=y&&y.exact?y.p:MP.areas[u.area+"|"+u.region];if(!p)return null;
+ const s=MP.st.map(x=>({...x,d:km(x.p,p)})).sort((a,b)=>a.d-b.d)[0];return{n:s.n,d:s.d,approx:!(y&&y.exact)}};
+UL.forEach(u=>{u.rail=railOf(u);u.pay=U.furn/(u.profit+U.furn/36)});
+const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):0};
+function drawUnits(f,q){const r=UL.filter(u=>f==="CLOSE CALL"||u.verdict==="YES").filter(u=>!q||(u.prop_name+" "+u.area+" "+u.market).toLowerCase().includes(q));
+ const yes=r.filter(u=>u.verdict==="YES");
+ $("ukp").style.display="";
+ $("ukp").innerHTML=[["Units",r.length.toLocaleString(),`${new Set(r.map(u=>u.prop_name)).size} buildings`],
+  ["Median profit / month",rm(med(r.map(u=>u.profit))),`${rm(med(r.map(u=>u.gross)))} typical income`],
+  ["Furnishing to fund",rm(r.length*U.furn),`${rm(U.furn)} a unit (range RM 9k–25k)`],
+  ["Median payback",`${Math.round(med(r.map(u=>u.pay)))} months`,"furnishing ÷ monthly cash"],
+  ["Median lease",rm(med(r.map(u=>u.lease))),`${med(r.map(u=>u.rooms))} bedrooms · ${Math.round(med(r.map(u=>u.size)))} sq ft`]]
+  .map(([t,v,s])=>`<div class="k"><div class="t">${t}</div><div class="n">${v}</div><div class="s">${s}</div></div>`).join("");
+ $("dealhead").textContent=`${r.length} units · ${yes.length} YES`;
+ $("dt").innerHTML=`<tr><th>Building</th><th>Beds</th><th>Size (sq ft)</th><th class="lft">Furnished now</th><th>Lease / month (2026)</th><th>Airbnb income</th><th>Other costs</th><th>Profit / month</th><th>Furnishing (assumed)</th><th>Payback</th><th>Break-even rent</th><th>Payback chance (cutoff)</th><th class="lft">Nearest rail</th><th class="lft">Check</th></tr>`
+  +r.map((u,i)=>`<tr class="u" data-i="${UL.indexOf(u)}" title="Open in Screen a unit"><td class="bn"><span class="dot ${VC(u.verdict)}"></span>${esc(u.prop_name)}<span class="sub">${esc(u.area)} · ${u.n_bld} listing${u.n_bld>1?"s":""} in building</span></td>
+   <td>${u.rooms}</td><td>${u.size.toLocaleString()}</td><td class="lft">${esc(u.fur)}</td><td>${rm(u.lease)}<span class="sub">asked ${rm(u.rent)} in 2023</span></td><td>${rm(u.gross)}</td>
+   <td>${rm(u.gross-u.lease-u.profit)}</td><td class="${u.profit>=0?"v-YES":"v-NO"}">${rm(u.profit)}</td><td>${rm(U.furn)}</td><td>${Math.round(u.pay)} mo</td><td>${rm(u.max_lease)}</td>
+   <td>${pct(u.p)} <span style="color:var(--ink3)">(${pct(u.cut)})</span></td>
+   <td class="lft rl">${u.rail?`${u.rail.approx?"≈ ":""}${esc(u.rail.n)}<span class="sub">${u.rail.d<1?Math.round(u.rail.d*1000)+" m":u.rail.d.toFixed(1)+" km"}${u.rail.approx?" from area centre":""}</span>`:""}</td>
+   <td class="ck">${u.checks.map(esc).join("<br>")}</td></tr>`).join("");
+ $("dnote").textContent="One row per listing, best profit first. Lease = asking rent (Mar 2023) raised by the DOSM rent index. Typical Airbnb income = the market's median, adjusted for bedrooms. Other costs = Airbnb fee 15.5%, maintenance 3%, cleaning, utilities RM 350, internet RM 99 and furniture used up (RM 15,000 over 36 months). Payback = months of cash to earn back the furnishing. Payback chance = chance 12 months of cash repays the furnishing; YES needs it above the cutoff (loss if wrong ÷ (loss + gain)) and profit ≥ 0. Furnishing is the screen's base case, the same for every unit; change it in Screen a unit. Click a row to open it there."}
+$("dt").addEventListener("click",e=>{const tr=e.target.closest("tr.u");if(!tr)return;const u=UL[+tr.dataset.i];
+ $("where").value=u.prop_name;$("rooms").value=String(Math.min(4,u.rooms));$("ask").value=$("askr").value=u.lease;$("size").value=u.size;
+ document.querySelector('.tabs button[data-p="check"]').click();draw();window.scrollTo(0,0)});
 function drawDeals(){const f=$("dv").value,q=$("dq").value.trim().toLowerCase();
+ if(f!=="ALL")return drawUnits(f,q);$("ukp").style.display="none";
  let r=DL.filter(d=>f==="ALL"||(f==="YES"?d.yes>0:d.yes+d.close>0)).filter(d=>!q||(d.prop_name+" "+d.area).toLowerCase().includes(q));
  r.sort((x,y)=>(y.profit??-1e9)-(x.profit??-1e9));const shown=r.slice(0,100);
  $("dealhead").textContent=`${r.length.toLocaleString()} buildings`;
@@ -446,7 +483,51 @@ $("where").value=findArea("Cheras","Kuala Lumpur").key;
 draw();
 }</script></body></html>"""
 
+
+def build_units():
+    """YES and close-call listings from notebook 14's output (reports/arbitrage_screen.csv), one row per listing.
+    Read only: no number is re-modelled. Typical income is recovered exactly from the screen's linear profit formula
+    (profit = income x margin - fixed costs), using its base costs: utilities 350, internet 99, furnishing 15,000 / 36."""
+    fixed = 350 + 99 + 15000 / 36
+    bps = {r[0]: (r[S["building_cols"].index("psf")], r[S["building_cols"].index("n")]) for r in S["buildings"]}
+    out = []
+    with open(ROOT / "reports" / "arbitrage_screen.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            if r["verdict"] not in ("YES", "CLOSE CALL"):
+                continue
+            lease, bp, be = float(r["lease"]), float(r["base_profit"]), float(r["be_gross"])
+            c = lease + fixed
+            gross = be * (bp + c) / c
+            psf, n = bps.get(r["prop_name"], (None, 0))
+            rent, size = float(r["rent"]), float(r["size_sqft"])
+            checks = []
+            if psf and n >= S["min_n"] and rent < 0.55 * psf * size:
+                checks.append("Rent far below the building's usual: check it is the whole unit")
+            if int(float(r["n_building"])) == 1:
+                checks.append("Only listing in this building: no comparison possible")
+            if bp < 50:
+                checks.append("Profit near zero: any change flips it")
+            if r["verdict"] == "CLOSE CALL":
+                if psf and n >= S["min_n"] and rent < 0.5 * psf * size:
+                    checks.insert(0, "Capped at close call: may be a room let")
+                elif r["own_page"] != "True":
+                    checks.insert(0, "Capped at close call: no Airbnb data for this exact area")
+                else:
+                    checks.insert(0, "Close call: payback chance near the cutoff")
+            out.append([r["prop_name"], r["area"], r["region"], r["verdict"], int(float(r["rooms"])), round(size),
+                        r["fur"].replace(" Furnished", "").replace("Fully", "Full").replace("Partially", "Partial").replace("Not", "None"),
+                        round(rent), round(lease, 2), round(gross), round(bp, 1), round(float(r["max_lease_p50"])),
+                        round(float(r["p_payback"]), 3), round(float(r["cutoff"]), 3), round(float(r["edge_rm"])),
+                        int(float(r["n_building"])), r["market"], checks])
+    out.sort(key=lambda u: -u[10])
+    return {"cols": ["prop_name", "area", "region", "verdict", "rooms", "size", "fur", "rent", "lease", "gross", "profit",
+                     "max_lease", "p", "cut", "edge", "n_bld", "market", "checks"], "rows": out, "furn": 15000, "fixed": fixed}
+
+
+UNITS = build_units()
+
 out = (HTML.replace("__ARB__", json.dumps(A, separators=(",", ":"))).replace("__RENT__", json.dumps(R, separators=(",", ":")))
-       .replace("__MAP__", json.dumps(MAP, separators=(",", ":"))))
+       .replace("__MAP__", json.dumps(MAP, separators=(",", ":"))).replace("__UNITS__", json.dumps(UNITS, separators=(",", ":")))
+       .replace("__LOGO__", "data:image/png;base64," + base64.b64encode((ROOT / "tool" / "zzks_logo.png").read_bytes()).decode()))
 (ROOT / "tool" / "arbitrage.html").write_text(out)
 print(f"Wrote tool/arbitrage.html ({len(out) / 1e3:,.0f} KB)")

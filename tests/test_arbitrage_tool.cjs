@@ -91,6 +91,20 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   await page.click(".tabs button[data-p=deals]");
   check(await page.$$eval("#dt tr", t => t.length) > 1, "deal list has rows");
   await page.screenshot({ path: path.join(OUT, "arbitrage_tool_deal_list.png") });
+  // pipeline: one row per YES listing, and each row opened in "Screen a unit" gives YES again
+  const nYes = rows.filter(r => r.verdict === "YES").length;
+  const nU = await page.$$eval("#dt tr.u", t => t.length);
+  check(nU === nYes, `pipeline lists every YES unit (${nU} of ${nYes})`);
+  const back = [];
+  for (let i = 0; i < nU; i++) {
+    await page.click(".tabs button[data-p=deals]");
+    await (await page.$$("#dt tr.u"))[i].click();
+    back.push((await page.textContent("#h1")).startsWith("YES"));
+  }
+  check(back.every(Boolean), `each pipeline row opens as YES in Screen a unit (${back.filter(Boolean).length}/${nU})`);
+  await page.click(".tabs button[data-p=deals]"); await page.selectOption("#dv", "ALL");
+  check(await page.$$eval("#dt tr", t => t.length) > 1, "building summary still available");
+  await page.selectOption("#dv", "YES");
   await page.click(".tabs button[data-p=check]");
 
   // 5. light mode only, location map, print, offline
