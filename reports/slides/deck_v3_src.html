@@ -89,19 +89,19 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Problem">
  <div class="kick">Problem</div>
- <h2>More Airbnbs, the same income: the average unit gets worse every year.</h2>
+ <h2>More Airbnbs, flat income: most condos lose money.</h2>
  <div class="grid" style="grid-template-columns:1.3fr 1fr 1fr;align-items:stretch">
-  <div class="card fade d1"><div class="n xl" style="color:var(--red)">__NO_PER100__</div><div class="t">in 100 KL and Selangor condo listings <b>lose money</b> on Airbnb at average demand, once the lease is paid</div></div>
+  <div class="card fade d1"><div class="n xl" style="color:var(--red)">__NO_PER100__</div><div class="t">in 100 KL and Selangor condo listings get a <b>NO</b> from our screen. Most lose money at average demand once the lease is paid</div></div>
   <div class="card fade d2"><div class="n" style="color:var(--ink)">+24.8%</div><div class="t">Airbnb supply in 2025</div></div>
   <div class="card fade d3"><div class="n" style="color:var(--ink2)">+2.05%</div><div class="t">Airbnb revenue in 2025</div></div>
  </div>
- <p class="sub fade d4" style="margin-top:34px">Two choices cause the loss: <b style="color:var(--ink)">the wrong unit</b> and <b style="color:var(--ink)">too much rent</b>.</p>
+ <p class="sub fade d4" style="margin-top:34px">Two causes: <b style="color:var(--ink)">the wrong unit</b> and <b style="color:var(--ink)">too much rent</b>.</p>
  <div class="src">Sources: our screen of __N_S__ listings (notebook 14, E1); Airbtics (2025 figures).</div>
 </section>
 
 <section class="s" data-sec="Solution">
  <div class="kick">Solution</div>
- <h2>ZZKS leases only the units that pay back, and never above our walk-away rent.</h2>
+ <h2>Lease only units that pay back, never above our walk-away rent.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
   <div class="card fade d1"><div class="n" style="font-size:68px">1 · Lease</div><div class="t">a fixed rent to the owner, <b>at a price we set</b></div></div>
   <div class="card fade d2"><div class="n" style="font-size:68px">2 · Furnish</div><div class="t">at our cost, <b>repaid from nightly stays</b></div></div>
@@ -112,7 +112,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Data and Test Design</div>
- <h2>We tested every model on whole buildings it had never seen.</h2>
+ <h2>Every model tested on buildings it never saw.</h2>
  <div class="grid" style="grid-template-columns:1.2fr 1fr;align-items:center">
   <div class="bars" data-max="__RAW__">
    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>Raw listings (2023)</div><div class="tr"><i style="background:var(--ink2)" data-w="__RAW__"></i></div><div class="v">__RAW_S__</div></div>
@@ -131,7 +131,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Model Selection</div>
- <h2 style="font-size:56px">Boosting won the lease rent. The rule owners use broke down on new buildings.</h2>
+ <h2>Lease rent: boosting beat the owners' rule.</h2>
  <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:44px;align-items:start">
   <div>
    <div class="bars" data-max="__LAD_MAX__">
@@ -140,7 +140,7 @@ __LADDER__
    <div class="legend" style="font-size:22px"><span style="--c:var(--blue)">hidden buildings (RM a month)</span><span style="--c:#c9d1dd">buildings it learned from</span></div>
   </div>
   <div class="grid" style="gap:16px">
-   <div class="card fade d1" style="padding:20px 26px"><div class="t" style="margin:0"><b>Choice:</b> lowest error, then the simplest within one standard error. Tuning 5 families changed nothing.</div></div>
+   <div class="card fade d1" style="padding:20px 26px"><div class="t" style="margin:0"><b>Choice:</b> lowest error, then the simplest model within one standard error. XGBoost tied LightGBM (RM 310 vs 304). Tuning changed nothing.</div></div>
    <div class="card fade d2" style="padding:20px 26px"><div class="t" style="margin:0"><b>Sealed, Cheras + Kajang:</b> RM __A_M__ vs RM __A_R__ for the rule; __A_W200__% vs __A_RW200__% within ±RM 200</div></div>
    <div class="card fade d3" style="padding:20px 26px"><div class="t" style="margin:0"><b>Where to hunt:</b> random forest, AUC __B_M__ vs __B_R__</div></div>
    <div class="card fade d4" style="padding:20px 26px"><div class="t" style="margin:0"><b>Airbnb income:</b> no model beat the rule (RM __C_M__ vs __C_R__), <b>so we kept the rule</b></div></div>
@@ -151,13 +151,14 @@ __LADDER__
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Decision Rule</div>
- <h2>We sign only when the chance of paying back beats the cost of being wrong.</h2>
+ <h2>Sign only when the payback odds beat the cost of a mistake.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:center">
   <div class="formula fade d1">YES when<br>chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span></div>
   <ul class="big fade d2">
    <li><b>__DRAWS__ simulated years</b> per unit: demand, costs and rent, low to high</li>
    <li><b>A loss at the base case is always NO</b></li>
    <li><b>No Airbnb data of its own?</b> A close call at most</li>
+   <li><b>Council ban or room let?</b> NO, or a close call at most</li>
   </ul>
  </div>
  <div class="tags"><span class="tag">DMD: a probability is not a decision</span><span class="tag">draw the line by the cost of each mistake</span><span class="tag">simulation</span></div>
@@ -168,7 +169,7 @@ __LADDER__
   <video id="vid" muted playsinline preload="auto" poster="__POSTER__" src="__VIDEO__"></video>
   <div>
    <div class="kick">Technology · Deal Screen Demo</div>
-   <h2 style="font-size:54px;margin-bottom:28px">Paste a listing. Get a verdict and a walk-away rent in seconds.</h2>
+   <h2 style="font-size:54px;margin-bottom:28px">Three inputs. One verdict and a walk-away rent.</h2>
    <ol class="steps" id="steps">
 __STEPS__
    </ol>
@@ -178,9 +179,9 @@ __STEPS__
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Data Quality and Moat</div>
- <h2>We checked the agent's work. The moat is data nobody sells.</h2>
+ <h2>We check the AI's work. Our own data is the moat.</h2>
  <div class="grid" style="grid-template-columns:1fr 1.2fr;align-items:start">
-  <div class="card fade d1"><div class="n" style="color:var(--blue)">__MISTAKES__</div><div class="t">AI-agent mistakes caught and logged. Example: Puchong 4-room units got 3.28× the area's median Airbnb income, 3-room units only 0.67×. We found it while checking why the top buildings were all in Puchong or PJ, and capped it.</div></div>
+  <div class="card fade d1"><div class="n" style="color:var(--blue)">__MISTAKES__</div><div class="t">AI-agent mistakes caught and logged. Example: a hand check of the top YES buildings found that Petaling Jaya licenses short stays only in serviced apartments, and that some cheap listings were room lets. Both are now rules: YES fell from 215 to __YES__.</div></div>
   <div>
    <div class="loop fade d2">
     <div class="card"><b>1 · Run a unit</b>real nightly rate and occupancy</div>
@@ -196,9 +197,9 @@ __STEPS__
 
 <section class="s" data-sec="Pricing">
  <div class="kick">Pricing Strategy</div>
- <h2>We win on the price we pay, not the price we charge.</h2>
+ <h2>We win on the rent we pay, not the price we charge.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
-  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>What we pay the owner</b></div><div class="n" style="font-size:72px;color:var(--green)">RM __ML_MAX__</div><div class="t">our walk-away rent for a Cheras 3-room. The owner asks <b>RM __ML_ASK__</b>: we walk away</div></div>
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>What we pay the owner</b></div><div class="n" style="font-size:72px;color:var(--green)">RM __ML_MAX__</div><div class="t">most we would pay for a typical Cheras 3-room at average demand. Owners ask <b>RM __ML_ASK__</b>: we walk away</div></div>
   <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>What guests pay</b></div><div class="n" style="font-size:72px">Market rate</div><div class="t">for the area and room count. <b>We claim no better nightly price.</b></div></div>
   <div class="card fade d3"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="font-size:72px;color:var(--green)">+RM __YP__</div><div class="t">a month; furniture repaid in <b>__PB__ months</b>. Our cost plan: <b>__PLAN_UNIT__</b> a month</div></div>
  </div>
@@ -208,7 +209,7 @@ __STEPS__
 
 <section class="s" data-sec="Market">
  <div class="kick">Market Size</div>
- <h2>A RM 2.2 bn market. We serve only the units that pay back.</h2>
+ <h2>RM 2.2 bn market. We serve only the units that pass.</h2>
  <div class="grid" style="grid-template-columns:600px 1fr;gap:60px;align-items:center">
   <svg viewBox="0 0 600 520" style="width:600px;height:520px" class="fade d1" aria-label="TAM, SAM and SOM as nested circles, not to scale">
    <circle cx="300" cy="260" r="255" fill="color-mix(in srgb,var(--ink2) 14%,transparent)" stroke="var(--ink2)" stroke-width="3"/>
@@ -230,7 +231,7 @@ __STEPS__
 
 <section class="s" data-sec="Competition">
  <div class="kick">Competition</div>
- <h2>We are built to say no. Fee-based managers are built to say yes.</h2>
+ <h2>Managers take every unit. We screen.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
   <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Managers</b> · take what owners offer</div><div class="n" style="font-size:64px">145 firms</div><div class="t">run 6,277 KL listings for a fee. The owner carries the loss. Largest: Awesome Stay 589, Guestonic 326, Cobnb 301</div></div>
   <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>Individual hosts</b> · one rule</div><div class="n" style="font-size:64px">2.5–3×</div><div class="t">"income must be 2.5 to 3 times the rent". One multiple for every unit</div></div>
@@ -241,10 +242,10 @@ __STEPS__
 
 <section class="s" data-sec="GTM">
  <div class="kick">Go-to-market Strategy</div>
- <h2>Start where we have the data: Cheras and Kajang, best building first.</h2>
+ <h2>Start with the buildings that pass.</h2>
  <div class="grid" style="grid-template-columns:1.2fr 1fr 1fr">
-  <div class="card fade d1" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Phase 1 · Cheras + Kajang</b></div><div class="n" style="font-size:64px">__CK_STRATA__</div><div class="t">condo listings in <b>__CK_BLD__ buildings</b>. Top-ranked YES units first, one per building</div></div>
-  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>Phase 2 · KL + Selangor</b></div><div class="n" style="font-size:64px">__BLD__</div><div class="t">buildings with a YES unit</div></div>
+  <div class="card fade d1" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Phase 1 · YES buildings</b></div><div class="n" style="font-size:64px">__BLD__</div><div class="t">buildings with a YES unit, mostly <b>Puchong, Subang and Rawang</b>. Best-ranked first, one unit per building, after a hand check</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>Phase 2 · Cheras + Kajang</b></div><div class="n" style="font-size:64px">__CK_STRATA__</div><div class="t">condo listings in <b>__CK_BLD__ buildings</b>, screened as new listings appear. Today few pass</div></div>
   <div class="card fade d3"><div class="t" style="margin:0 0 8px"><b>Phase 3 · next city</b></div><div class="n" style="font-size:64px">Penang · JB</div><div class="t">the same pipeline on a new listing file</div></div>
  </div>
  <p class="sub fade d4" style="margin-top:30px"><b style="color:var(--ink)">Units:</b> owners of empty units and their agents. Fixed rent, no empty months, furnishing at our cost. <b style="color:var(--ink)">Guests:</b> Airbnb and Booking.com. <b style="color:var(--ink)">Pace:</b> 2 units signed a month (assumption).</p>
@@ -252,13 +253,13 @@ __STEPS__
 
 <section class="s" data-sec="Risks">
  <div class="kick">Risks</div>
- <h2>Five things our data cannot show, and how we cap each one.</h2>
+ <h2>What the data cannot show, and our cap.</h2>
  <table class="t2 fade d1">
   <tr><th>What the data cannot show</th><th>How we cap it</th></tr>
   <tr><td>Asking rents, not agreed rents</td><td>We negotiate to the walk-away rent, or walk away</td></tr>
   <tr><td>Listings from 2023</td><td>Rents raised by the price index (+__CPI__%); our own leases replace them</td></tr>
   <tr><td>Airbnb income by area, not by building</td><td>Hand check of real Airbnb listings in each building before signing</td></tr>
-  <tr><td>Building bans and the owner's consent to sublet</td><td>Checked in writing before signing</td></tr>
+  <tr><td>Building bans, council rules and the owner's consent</td><td>Petaling Jaya rule built into the screen; others checked in writing before signing</td></tr>
   <tr><td>Our hosting may be average, not top-quarter</td><td>Stop rule: 3 months in a row below break-even, we leave the lease</td></tr>
  </table>
  <div class="tags"><span class="tag">DMD: interpolation vs extrapolation</span><span class="tag">garbage in, garbage out</span></div>
@@ -279,7 +280,7 @@ __STEPS__
  <div class="kick">Ask</div>
  <h2 style="font-size:58px;margin-bottom:26px">__ASK_H__</h2>
  <div class="grid" style="grid-template-columns:1.15fr 1fr;align-items:start;gap:30px">
-  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · __ASK_UNITS__ YES units, best first, in Cheras and Kajang</div>
+  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · __ASK_UNITS__ YES units, best building first</div>
    <table class="t2" style="font-size:25px">
 __FUNDS__
    </table></div>

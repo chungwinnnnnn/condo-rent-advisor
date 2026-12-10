@@ -33,10 +33,10 @@ def grab(file, pattern, flags=0):
 
 num = lambda s: float(s.replace(",", ""))
 c = lambda v: f"{v:,.0f}"
-PEND = '<span class="pend">after rerun</span>'
 ana = "arbitrage_analysis.md"
 ana_txt = (R / ana).read_text()
 rerun = "## F Pipeline fixes" in ana_txt
+PEND = '<span class="pend">TBD</span>' if rerun else '<span class="pend">after rerun</span>'
 
 cnt = A["counts"]["All listings"]
 new = S["test"]["New building (sealed 20% of buildings)"]
@@ -88,7 +88,7 @@ else:
 mistakes = len(re.findall(r"^\| \d+ \|", (ROOT / "docs" / "agent_mistakes_log.md").read_text(), re.M))
 
 fill = {
-    "RUN_NOTE": "screen numbers from the run after fixes F1–F6" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F6",
+    "RUN_NOTE": "screen numbers after fixes F1–F8" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F8",
     "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.1f}',
     "N": str(cnt["n"]), "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
     "CK_ALL": str(LC["ck_listings"]), "CK_ALL_S": c(LC["ck_listings"]),
@@ -115,8 +115,8 @@ fill = {
     "SOM_RM": (f'RM {A["yes_units"]["gross_sum"] * 12 / 1e6:,.1f} m' if "gross_sum" in A["yes_units"] else PEND),
     "BLD": c(A["yes_units"]["buildings"]),
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
-    "ASK_H": (f'RM {c(pick["ask"])} buys {ASK_UNITS} units and the first building-level data in Cheras and Kajang.' if pick
-              else f'RM {PEND} buys {PEND} units and the first building-level data in Cheras and Kajang.'),
+    "ASK_H": (f'RM {c(pick["ask"])} buys {ASK_UNITS} units and our first building-level results.' if pick
+              else f'RM {PEND} buys {PEND} units and our first building-level results.'),
     "FUNDS": funds,
     "ASK_UNITS": str(ASK_UNITS) if pick else PEND,
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
