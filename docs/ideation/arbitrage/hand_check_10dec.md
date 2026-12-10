@@ -89,3 +89,16 @@ These are single rooms posted as whole units.
   - https://ph.trip.com/hotels/petaling-jaya-hotel-detail-48686379/couchbee-at-perdana-exclusive-condominium
 - **Desaria Villa:** https://www.starproperty.my/selangor/puchong/desaria-villa/property-insights/7136
 - **Suriamas:** https://www.iproperty.com.my/property/sunway/suriamas/rent-501588804/
+
+## Council check for the remaining YES list (11 Dec)
+
+Public web search only. Nothing here changes the screen. It is a list of what must be confirmed before we sign.
+
+| Council | Our YES areas | What we found | Status |
+|---|---|---|---|
+| Subang Jaya (MPSJ/MBSJ) | Puchong, Subang Jaya, Bandar Sunway, Putra Heights | Short stays are licensed under the council's hotel by-laws. A secondary source says the form is RM 5 and processing RM 50, with a refundable deposit of up to RM 10,000, and that unlicensed operators can be fined up to RM 2,000 ([AirROI summary](https://www.airroi.com/airbnb-data/malaysia/selangor/regulations)). No low-cost exclusion found. | Unverified; confirm with the council's licensing desk |
+| Selayang (MPS) | Rawang, Batu Caves | No published guideline found. Selangor told its assembly in April 2026 that no state-wide short-stay law is enforced; planning rules, council by-laws and strata by-laws apply (same source) | Unknown. Several YES buildings here are low-cost flats ("Rumah Pangsa"): high risk |
+| Kuala Lumpur (DBKL) | Cheras (KL) | Summaries claim the KL Local Plan 2040 lists homestay/Airbnb as tourist accommodation not permitted in residential zones, and that a DBKL SOP for strata buildings exists (Apr 2026). We could not open a primary source. An opinion column argues the opposite: commercial-titled serviced residences cannot legally be stopped ([The Star, 24 May 2026](https://www.thestar.com.my/news/focus/2026/05/24/kl039s-short-term-rental-crisis-looped-and-closed)) | Unverified; only 1 YES unit in KL |
+| Any council | All | The building's management can ban short stays by by-law. National STRA guidelines were still being finalised in Oct 2026 ([The Star](https://www.thestar.com.my/news/nation/2026/10/26/guidelines-to-regulate-short-term-rental-accommodation-being-finalised)) | Get written building consent before signing |
+
+**Read:** serviced residences on commercial title are the safest unit type in every council we checked. This supports aiming the pilot at serviced residences.
