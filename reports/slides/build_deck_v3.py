@@ -14,7 +14,7 @@ import json
 import re
 from pathlib import Path
 
-ASK_UNITS = None  # e.g. 10, once the team has read the curve
+ASK_UNITS = 10  # notebook 03's own rule: the size where the plan and base multiples stop rising (5→10 +0.41/+0.30, 10→20 +0.13/+0.14)
 
 ROOT = Path(__file__).resolve().parents[2]
 D, R = ROOT / "reports" / "slides", ROOT / "reports"
@@ -66,6 +66,10 @@ ml = re.search(r"\| Cheras \(Kuala Lumpur\) \| 3BR \| [\d,]+ \| ([\d,]+) \| (-?[
 
 # money: plan case and sizing curve exist only after the rerun of notebook 03
 curve = M.get("curve")
+_yes_area = {}
+for _d in A["deals"]:  # deal_cols: prop_name, area, region, n, yes, ...
+    _yes_area[_d[1]] = _yes_area.get(_d[1], 0) + _d[4]
+assert sum(_yes_area.values()) == A["yes_units"]["n"], "YES units by area must add up to the YES count"
 pick = curve.get(str(ASK_UNITS)) if (curve and ASK_UNITS) else None
 mult = lambda case: f'{pick[f"{case}_mult_p50"]:.2f}×' if pick else PEND
 plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND)
@@ -82,7 +86,7 @@ if pick and "funds" in pick:  # curves made before 10 Dec have no use of funds: 
     assert abs(sum(f[k] for k, _ in FUND_ROWS) - pick["ask"]) < 1, "use of funds must add up to the ask"
 else:
     funds = "\n".join(f'    <tr><td>{lab}</td><td style="text-align:right">{PEND}</td></tr>' for _, lab in FUND_ROWS)
-    funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right">{PEND}</td></tr>'
+    funds += f'\n    <tr><td><b>Total ask</b></td><td style="text-align:right"><b>{"RM " + c(pick["ask"]) if pick else PEND}</b></td></tr>'
 
 
 fill = {
@@ -112,10 +116,14 @@ fill = {
     "SOM_RM": (f'RM {A["yes_units"]["gross_sum"] * 12 / 1e6:,.1f} m' if "gross_sum" in A["yes_units"] else PEND),
     "BLD": c(A["yes_units"]["buildings"]),
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
-    "ASK_H": (f'RM {c(pick["ask"])} buys {ASK_UNITS} units and the first building-level data in Cheras and Kajang.' if pick
+    "ASK_H": (f'We ask RM {c(pick["ask"])} to lease and run {ASK_UNITS} condos for 24 months.' if pick
               else f'RM {PEND} buys {PEND} units and the first building-level data in Cheras and Kajang.'),
     "FUNDS": funds,
     "ASK_UNITS": str(ASK_UNITS) if pick else PEND,
+    "ASK_RM": c(pick["ask"]) if pick else PEND,
+    "SIGN_END": str(-(-ASK_UNITS // 2)) if pick else PEND, "SIGN_END1": str(-(-ASK_UNITS // 2) + 1) if pick else PEND,
+    "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
+    "Y_CK": str(sum(_yes_area.get(a, 0) for a in ("Cheras", "Kajang"))),
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
     "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
 }

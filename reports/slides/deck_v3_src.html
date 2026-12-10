@@ -90,7 +90,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Problem">
  <div class="kick">Problem</div>
- <h2>More Airbnbs, the same income: the average unit gets worse every year.</h2>
+ <h2>Most condos lose money on Airbnb once the rent is paid.</h2>
  <div class="grid" style="grid-template-columns:1.3fr 1fr 1fr;align-items:stretch">
   <div class="card fade d1"><div class="n xl" style="color:var(--red)">__NO_PER100__</div><div class="t">in 100 KL and Selangor condo listings <b>lose money</b> on Airbnb at average demand, once the lease is paid</div></div>
   <div class="card fade d2"><div class="n" style="color:var(--ink)">+24.8%</div><div class="t">Airbnb supply in 2025</div></div>
@@ -102,7 +102,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Solution">
  <div class="kick">Solution</div>
- <h2>ZZKS leases only the units that pay back, and never above our walk-away rent.</h2>
+ <h2>We lease only condos that make money, at a rent we set.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
   <div class="card fade d1"><div class="n" style="font-size:68px">1 · Lease</div><div class="t">a fixed rent to the owner, <b>at a price we set</b></div></div>
   <div class="card fade d2"><div class="n" style="font-size:68px">2 · Furnish</div><div class="t">at our cost, <b>repaid from nightly stays</b></div></div>
@@ -113,7 +113,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Data and Test Design</div>
- <h2>We tested every model on whole buildings it had never seen.</h2>
+ <h2>We tested our models on buildings they had never seen.</h2>
  <div class="grid" style="grid-template-columns:1.2fr 1fr;align-items:center">
   <div class="bars" data-max="__RAW__">
    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>Raw listings (2023)</div><div class="tr"><i style="background:var(--ink2)" data-w="__RAW__"></i></div><div class="v">__RAW_S__</div></div>
@@ -132,7 +132,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Model Selection</div>
- <h2 style="font-size:56px">Boosting won the lease rent. The rule owners use broke down on new buildings.</h2>
+ <h2 style="font-size:56px">Our model predicts rent best. The owners' rule fails on new buildings.</h2>
  <div class="grid" style="grid-template-columns:1.45fr 1fr;gap:44px;align-items:start">
   <div>
    <div class="bars" data-max="__LAD_MAX__">
@@ -152,7 +152,7 @@ __LADDER__
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Decision Rule</div>
- <h2>We sign only when the chance of paying back beats the cost of being wrong.</h2>
+ <h2>We say YES only when the chance of profit outweighs the cost of a mistake.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:center">
   <div class="formula fade d1">YES when<br>chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span></div>
   <ul class="big fade d2">
@@ -169,7 +169,7 @@ __LADDER__
   <video id="vid" muted playsinline preload="auto" poster="__POSTER__" src="__VIDEO__"></video>
   <div>
    <div class="kick">Technology · Deal Screen Demo</div>
-   <h2 style="font-size:54px;margin-bottom:28px">Paste a listing. Get a verdict and a walk-away rent in seconds.</h2>
+   <h2 style="font-size:54px;margin-bottom:28px">Paste a listing and get YES or NO in seconds.</h2>
    <ol class="steps" id="steps">
 __STEPS__
    </ol>
@@ -180,11 +180,11 @@ __STEPS__
 
 <section class="s" data-sec="Pricing">
  <div class="kick">Pricing Strategy</div>
- <h2>We win on the price we pay, not the price we charge.</h2>
+ <h2>We make money by paying the owner less, not by charging guests more.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
   <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>What we pay the owner</b></div><div class="n" style="font-size:72px;color:var(--green)">RM __ML_MAX__</div><div class="t">our walk-away rent for a Cheras 3-room. The owner asks <b>RM __ML_ASK__</b>: we walk away</div></div>
   <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>What guests pay</b></div><div class="n" style="font-size:72px">Market rate</div><div class="t">for the area and room count. <b>We claim no better nightly price.</b></div></div>
-  <div class="card fade d3"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="font-size:72px;color:var(--green)">+RM __YP__</div><div class="t">a month; furniture repaid in <b>__PB__ months</b>. Our cost plan: <b>__PLAN_UNIT__</b> a month</div></div>
+  <div class="card fade d3"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="font-size:72px;color:var(--green)">+RM __YP__</div><div class="t">a month; furniture repaid in <b>__PB__ months</b>. With our cost plan, the __ASK_UNITS__ best units make <b>__PLAN_UNIT__</b> a month on average by month 24</div></div>
  </div>
  <p class="sub fade d4" style="margin-top:30px">Our cost plan: lease 15% below asking, furnishing RM 9,000, cleaning RM 69 a stay. Low and high cases on the ask slide.</p>
  <div class="src">Sources: notebook 14 (max lease table); notebook 03 (plan case). Cleaning cost: AirROI, to be checked by hand.</div>
@@ -192,7 +192,7 @@ __STEPS__
 
 <section class="s" data-sec="Market">
  <div class="kick">Market Size</div>
- <h2>A RM 2.2 bn market. We serve only the units that pay back.</h2>
+ <h2>The market is RM 2.2 bn. We target only condos that make money.</h2>
  <div class="grid" style="grid-template-columns:600px 1fr;gap:60px;align-items:center">
   <svg viewBox="0 0 600 520" style="width:600px;height:520px" aria-label="TAM, SAM and SOM as nested circles, not to scale">
    <circle class="grow d1" cx="300" cy="260" r="255" fill="color-mix(in srgb,var(--ink2) 14%,transparent)" stroke="var(--ink2)" stroke-width="3"/>
@@ -214,7 +214,7 @@ __STEPS__
 
 <section class="s" data-sec="Competition">
  <div class="kick">Competition</div>
- <h2>We are built to say no. Fee-based managers are built to say yes.</h2>
+ <h2>Managers earn a fee on every unit. We earn only when a unit makes money.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
   <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Managers</b> · take what owners offer</div><div class="n" style="font-size:64px">145 firms</div><div class="t">run 6,277 KL listings for a fee. The owner carries the loss. Largest: Awesome Stay 589, Guestonic 326, Cobnb 301</div></div>
   <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>Individual hosts</b> · one rule</div><div class="n" style="font-size:64px">2.5–3×</div><div class="t">"income must be 2.5 to 3 times the rent". One multiple for every unit</div></div>
@@ -225,18 +225,49 @@ __STEPS__
 
 <section class="s" data-sec="GTM">
  <div class="kick">Go-to-market Strategy</div>
- <h2>Start where we have the data: Cheras and Kajang, best building first.</h2>
- <div class="grid" style="grid-template-columns:1.2fr 1fr 1fr">
-  <div class="card fade d1" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Phase 1 · Cheras + Kajang</b></div><div class="n" style="font-size:64px">__CK_STRATA__</div><div class="t">condo listings in <b>__CK_BLD__ buildings</b>. Top-ranked YES units first, one per building</div></div>
-  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>Phase 2 · KL + Selangor</b></div><div class="n" style="font-size:64px">__BLD__</div><div class="t">buildings with a YES unit</div></div>
-  <div class="card fade d3"><div class="t" style="margin:0 0 8px"><b>Phase 3 · next city</b></div><div class="n" style="font-size:64px">Penang · JB</div><div class="t">the same pipeline on a new listing file</div></div>
+ <h2>We start in Puchong and Rawang, where most YES units are.</h2>
+ <div style="position:relative;margin-top:10px">
+  <svg viewBox="0 0 1728 20" preserveAspectRatio="none" style="position:absolute;top:28px;left:0;width:100%;height:20px"><line class="draw" x1="0" y1="10" x2="1728" y2="10" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/></svg>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:28px">
+   <div class="fade d1" style="position:relative;padding-top:70px">
+    <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--green);border:5px solid var(--green)"></div>
+    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Month 0</div>
+    <div class="n" style="font-size:40px;margin:4px 0 8px">Raise</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">RM __ASK_RM__ for __ASK_UNITS__ units</div>
+   </div>
+   <div class="fade d2" style="position:relative;padding-top:70px">
+    <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
+    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months 1–__SIGN_END__</div>
+    <div class="n" style="font-size:40px;margin:4px 0 8px">Sign</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">2 units a month. <b>Puchong (__Y_PUCHONG__ YES)</b> and <b>Rawang (__Y_RAWANG__ YES)</b> first. Hand check each building</div>
+   </div>
+   <div class="fade d3" style="position:relative;padding-top:70px">
+    <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
+    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months __SIGN_END1__–12</div>
+    <div class="n" style="font-size:40px;margin:4px 0 8px">Learn</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Record real nightly rate, occupancy and cleaning cost per building. Leave a lease after 3 months below break-even</div>
+   </div>
+   <div class="fade d4" style="position:relative;padding-top:70px">
+    <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
+    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months 13–24</div>
+    <div class="n" style="font-size:40px;margin:4px 0 8px">Grow</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Expand to the <b>__BLD__ buildings</b> with a YES unit in KL and Selangor, using our own results</div>
+   </div>
+   <div class="fade d5" style="position:relative;padding-top:70px">
+    <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
+    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Year 3</div>
+    <div class="n" style="font-size:40px;margin:4px 0 8px">Next city</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Penang and Johor Bahru, with the same pipeline on a new listing file</div>
+   </div>
+  </div>
  </div>
- <p class="sub fade d4" style="margin-top:30px"><b style="color:var(--ink)">Units:</b> owners of empty units and their agents. Fixed rent, no empty months, furnishing at our cost. <b style="color:var(--ink)">Guests:</b> Airbnb and Booking.com. <b style="color:var(--ink)">Pace:</b> 2 units signed a month (assumption).</p>
+ <p class="sub fade d5" style="margin-top:34px;font-size:24px"><b style="color:var(--ink)">Owners:</b> fixed rent, no empty months, furniture at our cost. <b style="color:var(--ink)">Guests:</b> Airbnb and Booking.com. Cheras and Kajang have our most rent data (__CK_STRATA__ condo listings in __CK_BLD__ buildings) but only __Y_CK__ YES unit today.</p>
+ <div class="src">Sources: our screen of __N_S__ listings (notebook 14): __YES__ YES units, by area; sizing curve and signing pace of 2 units a month (assumption), notebook 03.</div>
 </section>
 
 <section class="s" data-sec="Risks">
  <div class="kick">Risks</div>
- <h2>Five things our data cannot show, and how we cap each one.</h2>
+ <h2>Five gaps in our data, and how we limit each one.</h2>
  <table class="t2">
   <tr><th>What the data cannot show</th><th>How we cap it</th></tr>
   <tr class="fade d1"><td>Asking rents, not agreed rents</td><td>We negotiate to the walk-away rent, or walk away</td></tr>
@@ -250,7 +281,7 @@ __STEPS__
 
 <section class="s" data-sec="Team">
  <div class="kick">Team</div>
- <h2 style="font-size:58px">We have run vacation rentals, fit-outs, a top venue and VC&#8209;backed tech.</h2>
+ <h2 style="font-size:58px">Our team has run rentals, fit-outs, a top venue and tech startups.</h2>
  <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:24px;align-items:stretch">
  <div class="card fade d1" style="padding:20px 20px 22px"><img src="__PH_ZANE__" alt="Zane Lau" style="display:block;width:100%;height:230px;border-radius:16px;object-fit:cover;object-position:50% 18%;margin-bottom:16px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><div class="n" style="font-size:32px;line-height:1.1">Zane Lau</div><div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:26px">CEO</div></div><div class="t" style="font-size:19px;line-height:1.4;margin:10px 0 0">Runs a <b>vacation rental portfolio</b> in Sarawak. 3 years at <b>Knight Frank</b> delivering commercial fit-outs on budget. Master of Real Estate, Universiti Malaya</div><div class="t" style="font-size:17px;margin-top:10px">4 years' experience</div></div>
  <div class="card fade d2" style="padding:20px 20px 22px"><img src="__PH_KAIDEN__" alt="Kaiden See" style="display:block;width:100%;height:230px;border-radius:16px;object-fit:cover;object-position:50% 18%;margin-bottom:16px"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><div class="n" style="font-size:32px;line-height:1.1">Kaiden See</div><div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:26px">COO</div></div><div class="t" style="font-size:19px;line-height:1.4;margin:10px 0 0">Founded <b>Tenang</b> and <b>Kemudi</b>. Rose from engineer to CTO in <b>VC-backed startups</b>. Product, team building, fundraising</div><div class="t" style="font-size:17px;margin-top:10px">17 years' experience</div></div>
@@ -264,18 +295,18 @@ __STEPS__
  <div class="kick">Ask</div>
  <h2 style="font-size:58px;margin-bottom:26px">__ASK_H__</h2>
  <div class="grid" style="grid-template-columns:1.15fr 1fr;align-items:start;gap:30px">
-  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · __ASK_UNITS__ YES units, best first, in Cheras and Kajang</div>
+  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · __ASK_UNITS__ YES units, best first, Puchong and Rawang first</div>
    <table class="t2" style="font-size:25px">
 __FUNDS__
    </table></div>
   <div class="grid" style="gap:20px">
    <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>When you get it back</b> · multiple at month 24</div>
     <div style="display:flex;gap:40px;align-items:flex-end">
-     <div><div class="n" style="font-size:84px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px">our plan: our cost levers, average demand</div></div>
-     <div><div class="n" style="font-size:84px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px">top-quarter hosting</div></div>
+     <div><div class="n" style="font-size:76px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px">our plan: our cost levers, average demand</div></div>
+     <div><div class="n" style="font-size:76px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px">top-quarter hosting</div></div>
     </div>
     <div class="t" style="font-size:24px;margin-top:16px">Also shown, as the brief asks: base __M_BASE__ · low __M_LOW__. The stop rule on every unit caps the downside.</div></div>
-   <div class="fade d3"><span class="pill" style="font-size:34px">ZZKS leases only the condos that pay back.</span></div>
+   <div class="fade d3"><span class="pill" style="font-size:34px">ZZKS leases only condos that make money.</span></div>
   </div>
  </div>
 </section>
