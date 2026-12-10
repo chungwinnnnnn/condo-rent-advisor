@@ -117,13 +117,13 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
   <div class="in">
    <div><label class="l" for="where">Building or area</label><input class="f" id="where" list="wlist" autocomplete="off" placeholder="Building name or area"><datalist id="wlist"></datalist></div>
    <div><label class="l" for="rooms">Bedrooms</label><select class="f" id="rooms"><option value="1">1 / studio</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4+</option></select></div>
-   <div><label class="l" for="ask">Asking rent (RM / month)</label><input class="f" id="ask" type="number" min="300" step="50" value="1500" inputmode="numeric"></div>
+   <div><label class="l" for="ask">Asking rent (RM / month)</label><input class="f" id="ask" type="number" min="300" step="50" value="1500" inputmode="numeric"><input class="f" id="askr" type="range" min="300" max="8000" step="50" value="1500" aria-label="Asking rent slider" style="margin-top:6px"></div>
   </div>
   <p class="match" id="match"></p>
   <div class="map" id="map"><svg id="msvg" role="img" aria-label="Map of the selected location with rail lines"></svg>
    <div class="zm"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zre" aria-label="Recentre" style="font-size:12px">◎</button></div>
    <div class="scl" id="scl"></div>
-   <div class="att">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div></div>
+   <div class="att">© Esri, HERE, Garmin · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a></div></div>
   <div class="mlegend"><span style="--c:var(--acc)">This unit</span><span style="--c:var(--green)">YES building</span><span class="stn">Rail station</span></div>
   <div class="transit" id="transit"></div>
   <div class="sec" id="assume"><h3 class="sh">Assumptions</h3>
@@ -246,14 +246,29 @@ const RULE={"1 exact name":"",
  "4 estimated (Stage C)":"No Airbnb market data for this area: we use the average of other markets, so the answer is a close call at most.",
  "KL city average":"No Airbnb market data for this area: we use the average of other KL markets, so the answer is a close call at most."};
 
-// ---------------- location map: OpenStreetMap rail lines and stations, drawn as SVG (works offline)
+// ---------------- location map: Esri light-grey street tiles (roads, buildings; need internet) under OpenStreetMap rail lines,
+// stations and district outlines drawn as SVG (these work offline, so the map still reads without tiles)
 const NS="http://www.w3.org/2000/svg",SVG=$("msvg"),MW=320,MH=250;let view={cx:0,cy:0,w:12},here=null;
 const pth=pts=>"M"+pts.map(p=>p[0]+" "+p[1]).join("L");
-SVG.innerHTML=`<g id="gd">${MP.dist.map(d=>`<path d="${pth(d)}Z"/>`).join("")}</g>`
+SVG.innerHTML=`<g id="gd">${MP.dist.map(d=>`<path d="${pth(d)}Z"/>`).join("")}</g><g id="gtl"></g>`
  +`<g id="gl">${Object.entries(MP.lines).map(([k,ps])=>`<path data-l="${k}" d="${ps.map(pth).join("")}" stroke="${MP.cols[k]}"/>`).join("")}</g>`
  +`<g id="gr"></g><g id="gy"></g><g id="gs"></g><g id="gp"></g><g id="gt"></g>`;
 const km=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function paint(){const h=view.w*MH/MW,s=view.w/MW;SVG.setAttribute("viewBox",`${view.cx-view.w/2} ${view.cy-h/2} ${view.w} ${h}`);
+const TILE="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/";
+const t2lon=(x,n)=>x/n*360-180,t2lat=(y,n)=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
+const toKm=(lat,lon)=>[(lon-MP.lon0)*MP.kx,(MP.lat0-lat)*MP.ky],TL=new Map();
+function tiles(h){const px=(SVG.clientWidth||MW)/view.w*(window.devicePixelRatio||1);
+ const z=Math.max(8,Math.min(16,Math.ceil(Math.log2(40020*px/256)))),n=2**z;
+ const lonA=MP.lon0+(view.cx-view.w/2)/MP.kx,lonB=MP.lon0+(view.cx+view.w/2)/MP.kx,latA=MP.lat0-(view.cy-h/2)/MP.ky,latB=MP.lat0-(view.cy+h/2)/MP.ky;
+ const lt=l=>(1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*n,x0=Math.floor((lonA+180)/360*n),x1=Math.floor((lonB+180)/360*n),y0=Math.floor(lt(latA)),y1=Math.floor(lt(latB));
+ const need=new Set(),G=$("gtl");
+ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=z+"/"+y+"/"+x;need.add(k);if(TL.has(k))continue;
+  const a=toKm(t2lat(y,n),t2lon(x,n)),b=toKm(t2lat(y+1,n),t2lon(x+1,n)),im=document.createElementNS(NS,"image");
+  im.setAttribute("href",TILE+k);im.setAttribute("x",a[0]);im.setAttribute("y",a[1]);im.setAttribute("width",b[0]-a[0]+.002*view.w);im.setAttribute("height",b[1]-a[1]+.002*view.w);
+  im.setAttribute("preserveAspectRatio","none");im.dataset.z=z;im.onerror=()=>im.remove();G.appendChild(im);TL.set(k,im)}
+ // keep tiles of the old zoom underneath for a moment so the map does not flash while new ones load
+ for(const[k,im]of TL)if(!need.has(k)){if(+im.dataset.z===z){im.remove();TL.delete(k)}else{G.prepend(im);TL.delete(k);setTimeout(()=>im.remove(),900)}}}
+function paint(){const h=view.w*MH/MW,s=view.w/MW;SVG.setAttribute("viewBox",`${view.cx-view.w/2} ${view.cy-h/2} ${view.w} ${h}`);tiles(h);
  $("gd").setAttribute("style",`fill:#ebe8e1;stroke:#d6d1c6;stroke-width:${1.2*s}`);
  $("gl").setAttribute("style",`fill:none;stroke-width:${3.2*s};stroke-linecap:round;stroke-linejoin:round;opacity:.9`);
  const inV=p=>Math.abs(p[0]-view.cx)<view.w*.6&&Math.abs(p[1]-view.cy)<h*.6;
@@ -269,8 +284,8 @@ function paint(){const h=view.w*MH/MW,s=view.w/MW;SVG.setAttribute("viewBox",`${
   if(placed.some(q=>bx[0]<q[0]+q[2]&&q[0]<bx[0]+bx[2]&&bx[1]<q[1]+q[3]&&q[1]<bx[1]+bx[3]))return;placed.push(bx);
   lab.push(`<text x="${bx[0]}" y="${x.p[1]+3.5*s}" font-size="${9.5*s}" fill="#4a4f57" stroke="#f3f1ec" stroke-width="${2.5*s}" paint-order="stroke" style="font-weight:500">${esc(x.n)}</text>`)});
  $("gt").innerHTML=lab.join("");
- const bar=[0.5,1,2,5,10].find(b=>b/view.w*MW>=40)||10;$("scl").innerHTML=`<i style="width:${(bar/view.w*MW).toFixed(0)}px"></i>${bar<1?bar*1000+" m":bar+" km"}`}
-const zoom=f=>{view.w=Math.min(80,Math.max(2,view.w*f));paint()};
+ const bar=[0.1,0.2,0.5,1,2,5,10].find(b=>b/view.w*MW>=40)||10;$("scl").innerHTML=`<i style="width:${(bar/view.w*MW).toFixed(0)}px"></i>${bar<1?bar*1000+" m":bar+" km"}`}
+const zoom=f=>{view.w=Math.min(80,Math.max(0.6,view.w*f));paint()};
 $("zin").onclick=()=>zoom(1/1.6);$("zout").onclick=()=>zoom(1.6);$("zre").onclick=()=>{if(here){view={cx:here.p[0],cy:here.p[1],w:8};paint()}};
 SVG.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.25:0.8)},{passive:false});
 {let d=null;SVG.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy};SVG.setPointerCapture(e.pointerId)});
@@ -332,6 +347,8 @@ function draw(){
   +`If it goes wrong we lose about ${rm(D.loss)}: 70% of the furniture plus 2 months' lease to leave. The deposit (3.5 months, ${rm(3.5*D.lease)}) comes back at the end.`;
 }
 ["where","rooms","ask","disc","furn","size"].forEach(id=>$(id).addEventListener("input",draw));
+$("ask").addEventListener("input",()=>{$("askr").value=$("ask").value});
+$("askr").addEventListener("input",()=>{$("ask").value=$("askr").value;draw()});
 $("where").addEventListener("change",draw);
 
 // ---------------- deal list (precomputed by notebook 14; building summaries only)
