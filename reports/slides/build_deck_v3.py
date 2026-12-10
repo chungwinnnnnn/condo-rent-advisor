@@ -146,7 +146,7 @@ fill = {
     "ASK_UNITS": str(ASK_UNITS) if pick else PEND,
     "RAISE_M": f"{RAISE_RM / 1e6:,.0f}", "RAISE_UNITS": str(RAISE_UNITS) if pick else PEND,
     "LISTINGS_NEED": (f"{RAISE_UNITS / (cnt['YES'] / cnt['n']) / 1000:,.0f},000" if SC else PEND),
-    "SC_ASK": (f"{SC['ask'] / 1e6:,.1f}" if SC else PEND), "SC_HELD": (f"{(RAISE_RM - SC['ask']) / 1e6:,.1f}" if SC else PEND),
+    "SC_ASK": (f"{SC['ask'] / 1e6:,.1f}" if SC else PEND), "SC_CONT": (f"{SC['stress']['contingency'] / 1e6:,.1f}" if SC else PEND),
     "SC_PACE": str(SC["pace"]) if SC else PEND, "SC_RUNS": str(SC["runs"]) if SC else PEND,
     "SC_LIVE": str(-(-SC["units"] // SC["pace"])) if SC else PEND, "SC_LIVE1": str(-(-SC["units"] // SC["pace"]) + 1) if SC else PEND,
     "SC_LOWLOSS": (f"{SC['low_loss_share'] * 100:.0f}" if SC else PEND),
