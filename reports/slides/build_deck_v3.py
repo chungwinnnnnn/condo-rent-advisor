@@ -163,8 +163,7 @@ for key, v in fill.items():
     assert tok in html, tok
     html = html.replace(tok, v)
 html = (html.replace("__VIDEO__", "data:video/mp4;base64," + b64(D / "tool_demo.mp4"))
-        .replace("__POSTER__", "data:image/jpeg;base64," + b64(D / "tool_demo_poster.jpg"))
-        .replace("__COVER_VIDEO__", "data:video/mp4;base64," + b64(D / "cover_intro.mp4")))
+        .replace("__POSTER__", "data:image/jpeg;base64," + b64(D / "tool_demo_poster.jpg")))
 for k in ("zane", "kaiden", "sean", "zakri"):  # photos from the class biotable, cropped to head and shoulders
     html = html.replace(f"__PH_{k.upper()}__", "data:image/jpeg;base64," + b64(D / "team" / f"{k}.jpg"))  # team's logo animation, audio removed
 left = re.findall(r"__[A-Z0-9_]+__", html)

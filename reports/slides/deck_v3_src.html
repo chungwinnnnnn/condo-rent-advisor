@@ -89,12 +89,10 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 <div class="draft">DRAFT · __RUN_NOTE__</div>
 
 <section class="s" data-sec="" id="cover">
- <video id="cvid" muted playsinline preload="auto" src="__COVER_VIDEO__" style="position:absolute;left:-96px;right:-96px;top:-110px;bottom:-110px;width:1920px;height:1080px;object-fit:cover;background:#1b1f24;border:0;border-radius:0;box-shadow:none"></video>
- <div id="cover-text" style="position:absolute;left:0;right:0;bottom:-40px;text-align:center;opacity:0;transition:opacity 1.2s ease">
-  <p class="sub" style="font-size:40px;color:#e9edf2;margin:0 auto">Condo rental arbitrage · Klang Valley</p>
-  <p class="sub" style="font-size:30px;color:#c3cad4;margin:22px auto 0">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
-  <p class="sub" style="font-size:22px;color:#8d96a3;margin:10px auto 0">Data, Models and Decisions · Asia School of Business · 14 December 2026</p>
- </div>
+ <h1 style="font-size:180px;margin:0">ZZKS</h1>
+ <p class="sub" style="font-size:44px;color:var(--ink)">Condo rental arbitrage · Klang Valley</p>
+ <p class="sub" style="margin-top:80px;color:var(--ink)">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
+ <p class="sub" style="font-size:28px;margin-top:12px">Data, Models and Decisions · Asia School of Business · 14 December 2026</p>
 </section>
 
 <section class="s" data-sec="Problem">
@@ -339,7 +337,7 @@ document.getElementById("top").innerHTML=secs.map(n=>`<div class="sec"><i><b></b
 function bars(s,on){s.querySelectorAll(".bars").forEach(g=>{const m=+g.dataset.max;g.querySelectorAll("i[data-w]").forEach((i,k)=>{i.style.transitionDelay=on?(.2+k*Math.min(.15,1.4/g.querySelectorAll("i[data-w]").length))+"s":"0s";i.style.width=on?Math.max(.6,+i.dataset.w/m*100)+"%":"0"})})}
 function counts(s){s.querySelectorAll(".cnt").forEach(e=>{const to=+e.dataset.to,dec=+(e.dataset.dec||0);e.textContent=(e.dataset.pre||"")+(dec?to.toFixed(dec):Math.round(to).toLocaleString("en-MY"))+(e.dataset.suf||"")})}  // static values, no count-up
 
-{const c=document.getElementById("cvid"),ct=document.getElementById("cover-text");c.addEventListener("timeupdate",()=>{if(c.duration&&c.currentTime>c.duration-2.5)ct.style.opacity=1});c.addEventListener("ended",()=>ct.style.opacity=1)}
+
 const vid=document.getElementById("vid"),steps=[...document.querySelectorAll("#steps li")];
 vid.addEventListener("timeupdate",()=>{let k=0;steps.forEach((li,i)=>{if(vid.currentTime>=+li.dataset.t)k=i});steps.forEach((li,i)=>li.classList.toggle("on",i===k))});
 vid.addEventListener("ended",()=>{setTimeout(()=>{if(S[cur].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}},1500)});
@@ -347,8 +345,7 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));S.forEach((s,i)=>{const on=i
  const si=secs.indexOf(S[n].dataset.sec);document.querySelectorAll(".sec").forEach((e,i)=>{const inS=S.filter(s=>s.dataset.sec===secs[i]),done=inS.filter(s=>S.indexOf(s)<=n).length;e.classList.toggle("cur",i===si);e.querySelector("b").style.width=(done/inS.length*100)+"%"});
  document.getElementById("pg").textContent=(n+1)+" / "+S.length;{const cv=S[n].id==="cover";["top","pg","sky"].forEach(id=>document.getElementById(id).style.visibility=cv?"hidden":"visible");
  document.querySelectorAll(".draft,.nav").forEach(e=>e.style.opacity=cv?"0":"1");
- const c=document.getElementById("cvid"),ct=document.getElementById("cover-text");
- if(cv){c.currentTime=0;ct.style.opacity=0;c.play().catch(()=>{ct.style.opacity=1})}else{c.pause()}}counts(S[n]);
+}counts(S[n]);
  if(S[n].id==="demo"){vid.currentTime=0;vid.play().catch(()=>{})}else vid.pause();
  history.replaceState(null,"","#s"+(n+1))}
 document.getElementById("next").onclick=()=>go(cur+1);document.getElementById("prev").onclick=()=>go(cur-1);
