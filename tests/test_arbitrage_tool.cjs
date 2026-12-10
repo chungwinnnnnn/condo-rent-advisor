@@ -27,10 +27,10 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
 
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
-  const errors = [], external = [];
-  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+  const errors = [], external = [], tileReq = [];
+  page.on("console", m => { if (m.type() === "error" && !(m.location().url || "").includes("arcgisonline")) errors.push(m.text()); });
   page.on("pageerror", e => errors.push(String(e)));
-  await page.route("**/*", r => { const u = r.request().url(); if (!u.startsWith("file:")) { external.push(u); return r.abort(); } return r.continue(); });
+  await page.route("**/*", r => { const u = r.request().url(); if (u.startsWith("https://server.arcgisonline.com/")) { tileReq.push(u); return r.abort(); } if (!u.startsWith("file:")) { external.push(u); return r.abort(); } return r.continue(); });
   await page.goto("file://" + path.join(ROOT, "tool", "arbitrage.html"));
   check(await page.evaluate(n => window.__arb.n === n && window.__arb.F.length === n * 6, P.n_draws), "page embeds the same number of draws");
 
@@ -78,14 +78,14 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   // host-skill switch changes the result
   await page.fill("#where", units[0][1]); await page.selectOption("#rooms", "3"); await page.fill("#ask", "1500");
   const before = await page.textContent("#kp");
-  await page.click("#assume summary");
   await page.click("#skill button[data-v=top]");
   check(before !== await page.textContent("#kp"), "top-quarter switch changes the profit");
   await page.click("#skill button[data-v=avg]");
-  // only 3 inputs visible before "Assumptions" is opened
+  // Assumptions and Profit breakdown are always open (no dropdowns)
   await page.reload();
-  const vis = await page.$$eval("input,select", e => e.filter(x => x.checkVisibility() && !x.closest("#p-deals")).length);
-  check(vis === 3, `3 visible inputs on first load (${vis})`);
+  const shut = await page.$$eval("details", e => e.length);
+  const wfRows = await page.$$eval("#wf tr", e => e.filter(x => x.checkVisibility()).length);
+  check(shut === 0 && wfRows > 0 && await page.isVisible("#furn"), `assumptions and profit breakdown shown open (${wfRows} rows)`);
 
   // 4. deal list
   await page.click(".tabs button[data-p=deals]");
@@ -93,15 +93,16 @@ function readCsv(file) {  // small CSV reader (quoted fields allowed)
   await page.screenshot({ path: path.join(OUT, "arbitrage_tool_deal_list.png") });
   await page.click(".tabs button[data-p=check]");
 
-  // 5. dark mode, print, offline
-  await page.click("#theme");
-  check(await page.evaluate(() => document.documentElement.dataset.theme) === "dark", "dark mode switches");
-  await page.screenshot({ path: path.join(OUT, "arbitrage_tool_dark.png") });
-  await page.click("#theme");
+  // 5. light mode only, location map, print, offline
+  check(await page.$("#theme") === null && await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme) === "light", "light mode only (no theme switch)");
+  await page.fill("#where", "Cheras (Kuala Lumpur)");
+  check(await page.$$eval("#gl path", p => p.length) >= 8 && await page.$$eval("#gs circle", c => c.length) > 0 && /Nearest rail/.test(await page.textContent("#transit")),
+    "map draws rail lines and stations, and names the nearest station");
   await page.emulateMedia({ media: "print" });
   check(await page.$eval(".tabs", e => getComputedStyle(e).display) === "none", "print layout hides the tabs");
   await page.emulateMedia({ media: "screen" });
-  check(external.length === 0, `no network requests (offline): ${external.length}`);
+  check(external.length === 0, `no network requests other than map tiles: ${external.length}`);
+  check(tileReq.length > 0, `map asks for street tiles (${tileReq.length}), and still draws when they fail (test blocks them)`);
   check(errors.length === 0, `no console errors${errors.length ? ": " + errors.join(" | ") : ""}`);
   await browser.close();
   console.log(fails ? `${fails} check(s) failed` : "All checks passed");

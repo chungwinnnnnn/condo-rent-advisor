@@ -1,4 +1,4 @@
-"""Build tool/arbitrage.html: the in-house deal screen. One self-contained page that works offline.
+"""Build tool/arbitrage.html: the in-house deal screen. One self-contained page; everything but the map's street tiles works offline.
 
 Design: checkpoint 3, simplified on 10 Dec (Sean: "too verbose, step by step and cluttered"):
 - 3 inputs (building or area, bedrooms, asking rent); everything else sits under "Assumptions" with base-case defaults.
@@ -10,6 +10,9 @@ cutoff and verdict as in the deal screen (tests/test_arbitrage_tool.cjs checks 2
 walks the LightGBM trees exported by notebooks/09_sewatepat.py (tool/sewatepat_params.json).
 Scope: high-rise homes only (condo, apartment, service residence, flat, studio). The listing data has 3 landed houses
 in 19,991 rows, so landed property is out of scope and the page says so.
+Light mode only (10 Dec). Location map under the inputs: OpenStreetMap rail lines, stations and district outlines
+(data/external/osm, ODbL; districts: geoBoundaries) drawn as SVG in the page (works offline), over Esri light-grey street tiles for roads and buildings (online only; no key, allowed from a local file, mistakes log #17); YES buildings placed from
+data/external/yes_building_coords.csv (Nominatim), other buildings at their area centre (tool/area_coords.csv).
 Run from repo root after notebooks 09 and 14:  python tool/build_arbitrage.py
 """
 import json
@@ -21,17 +24,64 @@ S = json.loads((ROOT / "tool" / "sewatepat_params.json").read_text())
 R = {k: S[k] for k in ["features", "cats", "trees", "w_building", "min_n", "q_known", "q_new", "premium_ck", "cpi_uplift",
                        "buildings", "building_cols", "test"]}
 
+# ---------------- map layer: OpenStreetMap rail lines and stations (data/external/osm, ODbL), area centres, YES buildings
+import csv, math, re
+LAT0, LON0 = 3.10, 101.65
+KX, KY = 111.32 * math.cos(math.radians(LAT0)), 110.57
+xy = lambda lat, lon: [round((lon - LON0) * KX, 3), round(-(lat - LAT0) * KY, 3)]
+OSM = ROOT / "data" / "external" / "osm"
+LINES = {"9": ("MRT Kajang", "#008000"), "12": ("MRT Putrajaya", "#e2b600"), "KJ": ("LRT Kelana Jaya", "#e0115f"),
+         "AG": ("LRT Ampang", "#fe8e10"), "SP": ("LRT Sri Petaling", "#721422"), "11": ("LRT Shah Alam", "#5fb4e8"),
+         "MR": ("KL Monorail", "#7dba00"), "6": ("KLIA Ekspres", "#800080"), "7": ("KLIA Transit", "#139593"),
+         "2": ("KTM Port Klang", "#d52b1e"), "1": ("KTM Seremban", "#1f4fd6")}
+ORDER = list(LINES)  # urban lines first, so a shared KTM/ETS track takes the commuter line
+def simplify(pts, tol=0.03):  # drop points closer than 30 m to the last kept one
+    out = [pts[0]]
+    for q in pts[1:-1]:
+        if math.hypot(q[0] - out[-1][0], q[1] - out[-1][1]) >= tol: out.append(q)
+    return out + [pts[-1]] if len(pts) > 1 else out
+def build_map():
+    rel = [e for e in json.loads((OSM / "rel.json").read_text())["elements"] if e["type"] == "relation"]
+    ways = {w["id"]: w for w in json.loads((OSM / "ways.json").read_text())["elements"]}
+    way_line, node_lines = {}, {}
+    for ref in ORDER:
+        for r in rel:
+            if r["tags"].get("ref") != ref: continue
+            for m in r["members"]:
+                if m["type"] == "way": way_line.setdefault(m["ref"], ref)
+                elif m["role"].startswith("stop"): node_lines.setdefault(m["ref"], set()).add(ref)
+    lines = {}
+    for wid, ref in way_line.items():
+        if wid in ways: lines.setdefault(ref, []).append(simplify([xy(g["lat"], g["lon"]) for g in ways[wid]["geometry"]]))
+    stops = [s for s in json.loads((OSM / "stops.json").read_text())["elements"] if s["id"] in node_lines and s.get("tags", {}).get("name")]
+    st = []  # one dot per station: same name within 400 m
+    for s in stops:
+        p = xy(s["lat"], s["lon"]); nm = re.sub(r"\s*\((Monorail|LRT|MRT|KTM)\)", "", s["tags"]["name"]).strip()
+        hit = next((x for x in st if x["n"] == nm and math.hypot(x["p"][0] - p[0], x["p"][1] - p[1]) < 0.4), None)
+        if hit: hit["l"] = sorted(set(hit["l"]) | node_lines[s["id"]], key=ORDER.index)
+        else: st.append({"n": nm, "p": p, "l": sorted(node_lines[s["id"]], key=ORDER.index)})
+    gj = json.loads((ROOT / "tool" / "districts_klang_valley.geojson").read_text())
+    dist = []
+    for f in gj["features"]:
+        g = f["geometry"]; polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+        for poly in polys: dist.append(simplify([xy(c[1], c[0]) for c in poly[0]], 0.15))
+    areas = {f'{r["area"]}|{r["region"]}': xy(float(r["lat"]), float(r["lon"])) for r in csv.DictReader(open(ROOT / "tool" / "area_coords.csv"))}
+    yes = {r["prop_name"]: {"p": xy(float(r["lat"]), float(r["lon"])), "exact": r["source"] != "area centre", "a": r["area"]}
+           for r in csv.DictReader(open(OSM.parent / "yes_building_coords.csv"))}
+    return {"lat0": LAT0, "lon0": LON0, "kx": KX, "ky": KY, "names": {k: v[0] for k, v in LINES.items()}, "cols": {k: v[1] for k, v in LINES.items()},
+            "lines": lines, "st": st, "dist": dist, "areas": areas, "yes": yes}
+MAP = build_map()
+
 HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ZZKS Deal Desk · lease screen</title>
 <style>
 /* VOICE  internal operator dashboard: inputs on the left, the answer on the right, detail on request
    COLOUR neutral greys; status only in colour: green = YES, amber = close call / caution, red = NO; indigo = focus */
-:root{color-scheme:light dark;
---bg:light-dark(#f6f7f9,#0b0d10);--panel:light-dark(#ffffff,#121519);--ink:light-dark(#0f1115,#e9ecf1);--ink2:light-dark(#646b76,#8d95a1);
---ink3:light-dark(#9aa1ab,#5d6570);--line:light-dark(#e7e9ee,#21262d);--soft:light-dark(#f2f4f7,#171b21);
---acc:#4f5bd5;--green:light-dark(#0f8a4f,#35c07a);--red:light-dark(#d1352b,#ff6b5f);--amber:light-dark(#b07400,#f0b429)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#f6f7f9;--panel:#ffffff;--ink:#0f1115;--ink2:#646b76;
+--ink3:#9aa1ab;--line:#e7e9ee;--soft:#f2f4f7;
+--acc:#4f5bd5;--green:#0f8a4f;--red:#d1352b;--amber:#b07400}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
 /* app bar */
@@ -44,14 +94,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-u
 .tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .stamp{margin-left:auto;font-size:12px;color:var(--ink3);white-space:nowrap}
 @media(max-width:720px){.stamp{display:none}}
-.themebtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);cursor:pointer;display:grid;place-items:center;padding:0}
 .wrap{max-width:1180px;margin:0 auto;padding:24px}
 .pane{display:none}.pane.on{display:block}
 /* screen a unit: inputs | answer */
-.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.side{padding:18px;position:sticky;top:76px}
+.side{padding:18px}
 .h{font:600 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 12px}
 .in{display:grid;gap:12px}
 label.l,span.l{display:block;font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:5px}
@@ -61,15 +110,31 @@ input[type=range].f{height:20px;border:0;padding:0;accent-color:var(--acc)}
 .seg{display:flex;background:var(--soft);border-radius:8px;padding:3px;height:36px}
 .seg button{flex:1;border:0;background:none;color:var(--ink2);font:600 12px system-ui,sans-serif;border-radius:6px;cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.f:focus-visible,.seg button:focus-visible,.themebtn:focus-visible,.tabs button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.f:focus-visible,.seg button:focus-visible,.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .match{font-size:12px;color:var(--ink2);margin:10px 0 0;min-height:18px}
-details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
-summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ink2);list-style:none;display:flex;justify-content:space-between}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--ink3);font-weight:400}
-details[open]>summary::after{content:"−"}
+.sec{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.sh{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--ink2)}
 .adv{display:grid;gap:12px;margin-top:12px}
 .scope{font-size:12px;color:var(--ink3);margin:14px 0 0}
+/* location map (OpenStreetMap data, drawn in the page) */
+.map{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f3f1ec}
+.map svg{display:block;width:100%;height:250px;cursor:grab;touch-action:none}
+.map svg:active{cursor:grabbing}
+.map .zm{position:absolute;right:8px;top:8px;display:grid;gap:4px}
+.map .zm button{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink2);font:600 14px system-ui;cursor:pointer;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.map .zm button:hover{color:var(--ink)}
+.map .att{position:absolute;left:0;bottom:0;font-size:10px;color:var(--ink2);background:rgba(255,255,255,.8);padding:1px 6px;border-top-right-radius:6px}
+.map .att a{color:inherit}
+.map .scl{position:absolute;right:8px;bottom:6px;font-size:10px;color:var(--ink2);text-align:right}
+.map .scl i{display:block;height:4px;border:1px solid var(--ink2);border-top:0;margin-bottom:1px}
+.transit{font-size:12px;color:var(--ink2);margin:10px 0 0;display:grid;gap:6px}
+.transit b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 11px system-ui;padding:2px 8px 2px 6px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.mlegend .stn::before{background:#fff;border:2px solid #7a808a;box-shadow:none;width:7px;height:7px}
+.mlegend{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--ink3)}
+.mlegend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px var(--c)}
 /* answer */
 .main{display:grid;gap:16px}
 .ans{padding:22px 24px}
@@ -91,7 +156,7 @@ details[open]>summary::after{content:"−"}
 .flag:last-child{border-bottom:0}
 .flag::before{content:"";position:absolute;left:18px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
 .det{padding:4px 18px 14px}
-.det details{border:0;margin:0;padding-top:12px}
+.det .sh{margin-bottom:10px}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child,th.lft,td.lft{text-align:left;white-space:normal}
@@ -108,7 +173,7 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
 .toolbar .note{margin:0 0 8px auto}
 .tscroll{overflow:auto;max-height:65vh;padding:0 8px 8px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}
-@media print{.themebtn,.tabs,.bar,details:not([open]){display:none}.grid{grid-template-columns:1fr}.side{position:static}
+@media print{.tabs,.bar{display:none}.grid{grid-template-columns:1fr}.side{position:static}
  :root{--bg:#fff;--panel:#fff;--ink:#000;--ink2:#444;--soft:#eee;color-scheme:light}}
 </style></head><body>
 <header class="bar">
@@ -118,7 +183,6 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
   <button type="button" data-p="deals">Pipeline</button>
  </nav>
  <span class="stamp" id="stamp"></span>
- <button class="themebtn" id="theme" type="button" aria-label="Switch to dark mode"></button>
 </header>
 <div class="wrap">
 <div class="pane on" id="p-check"><div class="grid">
@@ -127,17 +191,23 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
   <div class="in">
    <div><label class="l" for="where">Building or area</label><input class="f" id="where" list="wlist" autocomplete="off" placeholder="Building name or area"><datalist id="wlist"></datalist></div>
    <div><label class="l" for="rooms">Bedrooms</label><select class="f" id="rooms"><option value="1">1 / studio</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4+</option></select></div>
-   <div><label class="l" for="ask">Asking rent (RM / month)</label><input class="f" id="ask" type="number" min="300" step="50" value="1500" inputmode="numeric"></div>
+   <div><label class="l" for="ask">Asking rent (RM / month)</label><input class="f" id="ask" type="number" min="300" step="50" value="1500" inputmode="numeric"><input class="f" id="askr" type="range" min="300" max="8000" step="50" value="1500" aria-label="Asking rent slider" style="margin-top:6px"></div>
   </div>
   <p class="match" id="match"></p>
-  <details id="assume"><summary>Assumptions</summary>
+  <div class="map" id="map"><svg id="msvg" role="img" aria-label="Map of the selected location with rail lines"></svg>
+   <div class="zm"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zre" aria-label="Recentre" style="font-size:12px">◎</button></div>
+   <div class="scl" id="scl"></div>
+   <div class="att">© Esri, HERE, Garmin · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OSM</a></div></div>
+  <div class="mlegend"><span style="--c:var(--acc)">This unit</span><span style="--c:var(--green)">YES building</span><span class="stn">Rail station</span></div>
+  <div class="transit" id="transit"></div>
+  <div class="sec" id="assume"><h3 class="sh">Assumptions</h3>
    <div class="adv">
     <div><span class="l">Operator level</span><div class="seg" id="skill" role="group" aria-label="Host skill"><button type="button" data-v="avg" class="on">Average</button><button type="button" data-v="top">Top quarter</button></div></div>
     <div><label class="l" for="disc">Lease discount · <b id="discv">0%</b></label><input class="f" id="disc" type="range" min="0" max="20" step="1" value="0"></div>
     <div><label class="l" for="furn">Furnishing (RM)</label><input class="f" id="furn" type="number" min="3000" max="60000" step="500" value="15000"></div>
     <div><label class="l" for="size">Size (sq ft)</label><input class="f" id="size" type="number" min="250" max="4000" step="10" value="900"></div>
    </div>
-  </details>
+  </div>
   <p class="scope">High-rise only (condo, apartment, serviced residence) in KL and Selangor. No landed houses.</p>
  </aside>
  <div class="main">
@@ -147,10 +217,10 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
   </section>
   <div class="kp" id="kp"></div>
   <div class="card" id="flags"></div>
-  <div class="card det"><details id="more"><summary>Profit breakdown</summary>
+  <div class="card det" id="more"><h3 class="sh">Profit breakdown</h3>
    <table id="wf"></table>
    <p class="note" id="mnote"></p>
-  </details></div>
+  </div>
  </div>
 </div></div>
 
@@ -169,13 +239,7 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
 <div class="foot" id="foot"></div>
 </div>
 <script>{
-const A=__ARB__,R=__RENT__;
-{const root=document.documentElement,btn=document.getElementById("theme");
- const SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
- const MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
- const set=t=>{root.dataset.theme=t;btn.innerHTML=t==="dark"?SUN:MOON;btn.setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");try{localStorage.setItem("arb-theme",t)}catch(e){}};
- let t0=null;try{t0=localStorage.getItem("arb-theme")}catch(e){}
- set(t0||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));btn.onclick=()=>set(root.dataset.theme==="dark"?"light":"dark")}
+const A=__ARB__,R=__RENT__,MP=__MAP__;
 const $=id=>document.getElementById(id),rm=x=>(x<0?"−":"")+"RM "+Math.abs(Math.round(x)).toLocaleString("en-MY"),pct=x=>Math.round(x*100)+"%";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LABEL={"YES":"YES","CLOSE CALL":"Close call","NO":"NO"},VC=v=>v==="YES"?"v-YES":v==="NO"?"v-NO":"v-CLOSE";
@@ -256,12 +320,69 @@ const RULE={"1 exact name":"",
  "4 estimated (Stage C)":"No Airbnb market data for this area: we use the average of other markets, so the answer is a close call at most.",
  "KL city average":"No Airbnb market data for this area: we use the average of other KL markets, so the answer is a close call at most."};
 
+// ---------------- location map: Esri light-grey street tiles (roads, buildings; need internet) under OpenStreetMap rail lines,
+// stations and district outlines drawn as SVG (these work offline, so the map still reads without tiles)
+const NS="http://www.w3.org/2000/svg",SVG=$("msvg"),MW=320,MH=250;let view={cx:0,cy:0,w:12},here=null;
+const pth=pts=>"M"+pts.map(p=>p[0]+" "+p[1]).join("L");
+SVG.innerHTML=`<g id="gd">${MP.dist.map(d=>`<path d="${pth(d)}Z"/>`).join("")}</g><g id="gtl"></g>`
+ +`<g id="gl">${Object.entries(MP.lines).map(([k,ps])=>`<path data-l="${k}" d="${ps.map(pth).join("")}" stroke="${MP.cols[k]}"/>`).join("")}</g>`
+ +`<g id="gr"></g><g id="gy"></g><g id="gs"></g><g id="gp"></g><g id="gt"></g>`;
+const km=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const TILE="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/";
+const t2lon=(x,n)=>x/n*360-180,t2lat=(y,n)=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
+const toKm=(lat,lon)=>[(lon-MP.lon0)*MP.kx,(MP.lat0-lat)*MP.ky],TL=new Map();
+function tiles(h){const px=(SVG.clientWidth||MW)/view.w*(window.devicePixelRatio||1);
+ const z=Math.max(8,Math.min(16,Math.ceil(Math.log2(40020*px/256)))),n=2**z;
+ const lonA=MP.lon0+(view.cx-view.w/2)/MP.kx,lonB=MP.lon0+(view.cx+view.w/2)/MP.kx,latA=MP.lat0-(view.cy-h/2)/MP.ky,latB=MP.lat0-(view.cy+h/2)/MP.ky;
+ const lt=l=>(1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*n,x0=Math.floor((lonA+180)/360*n),x1=Math.floor((lonB+180)/360*n),y0=Math.floor(lt(latA)),y1=Math.floor(lt(latB));
+ const need=new Set(),G=$("gtl");
+ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const k=z+"/"+y+"/"+x;need.add(k);if(TL.has(k))continue;
+  const a=toKm(t2lat(y,n),t2lon(x,n)),b=toKm(t2lat(y+1,n),t2lon(x+1,n)),im=document.createElementNS(NS,"image");
+  im.setAttribute("href",TILE+k);im.setAttribute("x",a[0]);im.setAttribute("y",a[1]);im.setAttribute("width",b[0]-a[0]+.002*view.w);im.setAttribute("height",b[1]-a[1]+.002*view.w);
+  im.setAttribute("preserveAspectRatio","none");im.dataset.z=z;im.onerror=()=>im.remove();G.appendChild(im);TL.set(k,im)}
+ // keep tiles of the old zoom underneath for a moment so the map does not flash while new ones load
+ for(const[k,im]of TL)if(!need.has(k)){if(+im.dataset.z===z){im.remove();TL.delete(k)}else{G.prepend(im);TL.delete(k);setTimeout(()=>im.remove(),900)}}}
+function paint(){const h=view.w*MH/MW,s=view.w/MW;SVG.setAttribute("viewBox",`${view.cx-view.w/2} ${view.cy-h/2} ${view.w} ${h}`);tiles(h);
+ $("gd").setAttribute("style",`fill:#ebe8e1;stroke:#d6d1c6;stroke-width:${1.2*s}`);
+ $("gl").setAttribute("style",`fill:none;stroke-width:${3.2*s};stroke-linecap:round;stroke-linejoin:round;opacity:.9`);
+ const inV=p=>Math.abs(p[0]-view.cx)<view.w*.6&&Math.abs(p[1]-view.cy)<h*.6;
+ $("gs").innerHTML=MP.st.filter(x=>inV(x.p)).map(x=>`<circle cx="${x.p[0]}" cy="${x.p[1]}" r="${(view.w<20?3.4:2.2)*s}" fill="#fff" stroke="${MP.cols[x.l[0]]}" stroke-width="${1.6*s}"><title>${esc(x.n)} · ${x.l.map(l=>MP.names[l]).join(", ")}</title></circle>`).join("");
+ $("gy").innerHTML=Object.entries(MP.yes).filter(([,v])=>inV(v.p)).map(([n,v])=>`<circle cx="${v.p[0]}" cy="${v.p[1]}" r="${4*s}" fill="var(--green)" stroke="#fff" stroke-width="${1.5*s}" opacity="${v.exact?1:.55}"><title>YES: ${esc(n)}${v.exact?"":" (area centre)"}</title></circle>`).join("");
+ if(here){$("gr").innerHTML=[1,3].map(r=>`<circle cx="${here.p[0]}" cy="${here.p[1]}" r="${r}" fill="none" stroke="var(--acc)" stroke-width="${1*s}" stroke-dasharray="${4*s} ${3*s}" opacity=".55"/>`).join("")
+   +`<text x="${here.p[0]+1+2*s}" y="${here.p[1]-2*s}" font-size="${10*s}" fill="var(--acc)" opacity=".8">1 km</text><text x="${here.p[0]+3+2*s}" y="${here.p[1]-2*s}" font-size="${10*s}" fill="var(--acc)" opacity=".8">3 km</text>`;
+  $("gp").innerHTML=`<circle cx="${here.p[0]}" cy="${here.p[1]}" r="${11*s}" fill="var(--acc)" opacity=".18"/><circle cx="${here.p[0]}" cy="${here.p[1]}" r="${5.5*s}" fill="var(--acc)" stroke="#fff" stroke-width="${2*s}"/>`}
+ else{$("gr").innerHTML=$("gp").innerHTML=""}
+ // station names: nearest to the centre first, skipping any that would overlap a name already placed
+ const placed=[],lab=[];if(view.w<=16)MP.st.filter(x=>inV(x.p)).map(x=>({...x,d:km(x.p,[view.cx,view.cy])})).sort((a,b)=>a.d-b.d).forEach(x=>{
+  const bx=[x.p[0]+5*s,x.p[1]-6*s,x.n.length*5.4*s,11*s];
+  if(placed.some(q=>bx[0]<q[0]+q[2]&&q[0]<bx[0]+bx[2]&&bx[1]<q[1]+q[3]&&q[1]<bx[1]+bx[3]))return;placed.push(bx);
+  lab.push(`<text x="${bx[0]}" y="${x.p[1]+3.5*s}" font-size="${9.5*s}" fill="#4a4f57" stroke="#f3f1ec" stroke-width="${2.5*s}" paint-order="stroke" style="font-weight:500">${esc(x.n)}</text>`)});
+ $("gt").innerHTML=lab.join("");
+ const bar=[0.1,0.2,0.5,1,2,5,10].find(b=>b/view.w*MW>=40)||10;$("scl").innerHTML=`<i style="width:${(bar/view.w*MW).toFixed(0)}px"></i>${bar<1?bar*1000+" m":bar+" km"}`}
+const zoom=f=>{view.w=Math.min(80,Math.max(0.6,view.w*f));paint()};
+$("zin").onclick=()=>zoom(1/1.6);$("zout").onclick=()=>zoom(1.6);$("zre").onclick=()=>{if(here){view={cx:here.p[0],cy:here.p[1],w:8};paint()}};
+SVG.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.25:0.8)},{passive:false});
+{let d=null;SVG.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy};SVG.setPointerCapture(e.pointerId)});
+ SVG.addEventListener("pointermove",e=>{if(!d)return;const k=view.w/SVG.clientWidth;view.cx=d.cx-(e.clientX-d.x)*k;view.cy=d.cy-(e.clientY-d.y)*k;paint()});
+ SVG.addEventListener("pointerup",()=>d=null)}
+function locate(a,b){const yb=b&&MP.yes[b.prop_name],ap=MP.areas[a.area+"|"+a.region];
+ const p=yb&&yb.exact?yb.p:ap;if(!p){here=null;paint();$("transit").innerHTML="No map position for this area.";return}
+ here={p,exact:!!(yb&&yb.exact)};view={cx:p[0],cy:p[1],w:8};paint();
+ const near=MP.st.map(x=>({...x,d:km(x.p,p)})).sort((x,y)=>x.d-y.d),n0=near[0];
+ const within=[...new Set(near.filter(x=>x.d<=3).flatMap(x=>x.l))];
+ const lat=(MP.lat0-p[1]/MP.ky).toFixed(5),lon=(MP.lon0+p[0]/MP.kx).toFixed(5);
+ const chip=l=>`<span class="chip" style="--c:${MP.cols[l]}"><i></i>${esc(MP.names[l])}</span>`;
+ $("transit").innerHTML=`<div>Nearest rail: <b>${esc(n0.n)}</b> (${n0.l.map(l=>MP.names[l]).join(", ")}) · <b>${n0.d<1?Math.round(n0.d*1000)+" m":n0.d.toFixed(1)+" km"}</b> straight line</div>`
+  +`<div class="chips">${within.length?within.map(chip).join(""):`<span style="color:var(--ink3)">No rail line within 3 km</span>`}</div>`
+  +`<div style="color:var(--ink3)">${here.exact?"Building position from OpenStreetMap":b?"Building not mapped: shown at the area centre":"Area centre"} · <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}" target="_blank" rel="noopener" style="color:var(--acc)">Open in OpenStreetMap ↗</a></div>`}
+
 function draw(){
  const w=where();$("discv").textContent=$("disc").value+"%";
- if(!w){$("match").textContent="Pick an area or building from the list.";$("h1").textContent="";$("why").textContent="";$("kp").innerHTML="";$("flags").innerHTML="";$("wf").innerHTML="";$("mnote").textContent="";return}
+ if(!w){here=null;paint();$("transit").innerHTML="";$("match").textContent="Pick an area or building from the list.";$("h1").textContent="";$("why").textContent="";$("kp").innerHTML="";$("flags").innerHTML="";$("wf").innerHTML="";$("mnote").textContent="";return}
  const a=w.a,b=w.b,furn=Math.max(1000,+$("furn").value||15000),size=Math.max(250,Math.min(4000,+$("size").value||900));
  const u={a,rooms:+$("rooms").value,lease:Math.max(0,+$("ask").value||0),skill,disc:(+$("disc").value||0)/100,furn,bname:b?b.prop_name:"",btype:b?b.type:"",size};
  const D=decide(u);
+ const lk=a.key+"|"+(b?b.prop_name:"");if(lk!==draw.lk){draw.lk=lk;locate(a,b)}
  $("match").textContent=b?`${b.prop_name}: ${a.key} · ${b.n} of our listings in this building`:`${a.key} · ${a.n} of our listings in this area`;
  // the answer
  const my=maxYesLease(u),be=beLease(D.gm,a.adr,furn);
@@ -300,6 +421,8 @@ function draw(){
   +`If it goes wrong we lose about ${rm(D.loss)}: 70% of the furniture plus 2 months' lease to leave. The deposit (3.5 months, ${rm(3.5*D.lease)}) comes back at the end.`;
 }
 ["where","rooms","ask","disc","furn","size"].forEach(id=>$(id).addEventListener("input",draw));
+$("ask").addEventListener("input",()=>{$("askr").value=$("ask").value});
+$("askr").addEventListener("input",()=>{$("ask").value=$("askr").value;draw()});
 $("where").addEventListener("change",draw);
 
 // ---------------- deal list (precomputed by notebook 14; building summaries only)
@@ -323,6 +446,7 @@ $("where").value=findArea("Cheras","Kuala Lumpur").key;
 draw();
 }</script></body></html>"""
 
-out = HTML.replace("__ARB__", json.dumps(A, separators=(",", ":"))).replace("__RENT__", json.dumps(R, separators=(",", ":")))
+out = (HTML.replace("__ARB__", json.dumps(A, separators=(",", ":"))).replace("__RENT__", json.dumps(R, separators=(",", ":")))
+       .replace("__MAP__", json.dumps(MAP, separators=(",", ":"))))
 (ROOT / "tool" / "arbitrage.html").write_text(out)
 print(f"Wrote tool/arbitrage.html ({len(out) / 1e3:,.0f} KB)")
