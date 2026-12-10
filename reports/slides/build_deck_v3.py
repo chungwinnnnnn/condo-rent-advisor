@@ -115,7 +115,6 @@ else:
     funds = f'<div class="pie-net tot"><span>Use of funds</span><b>{PEND}</b></div>'
 
 fill = {
-    "RUN_NOTE": "screen numbers after fixes F1–F8" if rerun else "screen numbers from the 9 Dec run, before fixes F1–F8",
     "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.1f}',
     "N": str(cnt["n"]), "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
     "CK_ALL": str(LC["ck_listings"]), "CK_ALL_S": c(LC["ck_listings"]),

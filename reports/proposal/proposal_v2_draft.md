@@ -11,7 +11,7 @@ Airbnb rental arbitrage looks easy: lease a condo, furnish it, let it by the nig
   - To break even it would have to out-earn 7 in 10 local Airbnbs. [arbitrage_analysis.md D4, E1]
 - **What we ask for:**
   - RM 20 million to lease and run 430 condos (team decision, 10 Dec).
-  - Our money model runs 430 units and needs RM 11.3 million; RM 8.7 million is held for growth. [money_summary.json, scale run]
+  - Our money model runs 430 units and needs RM 12.5 million; a stress test adds RM 0.9 million of contingency; RM 6.6 million is held for growth. [money_summary.json, scale run]
 
 ## 2. The data
 
@@ -81,37 +81,41 @@ We fixed both. **37 of 13,534 listings now pass** (3 in 1,000), in 25 buildings.
 
 **The raise: RM 20 million, for 430 units.**
 - Our money model (notebook 03) runs 430 units, 300 simulated runs per case. Each run draws 430 units, with repeats, from today's 37 YES units: we assume the YES units in future listing files look like today's.
-- Units are signed 24 a month (assumption), so all are live by month 18. One coordinator per 25 units.
-- The model needs RM 11.3 million: the 90th-percentile cash need in the low case (lease at asking, furniture RM 25,000 a unit, cleaning RM 250 a stay) + 20%. The other RM 8.7 million is held for growth. [money_summary.json, scale]
+- Units are signed 24 a month (assumption), so all are live by month 18. One coordinator per 25 units. Marketing costs 7% of guest income (US Small Business Administration guide of 7–8% for firms under $5 m, via Buildium).
+- The model needs RM 12.5 million: the 90th-percentile cash need in the low case (lease at asking, furniture RM 25,000 a unit, cleaning RM 250 a stay) + 20%. [money_summary.json, scale]
+
+**Contingency from a stress test (real-estate and market risk).** The low case plus, at the same time: income per listing 18% lower (Airbnb supply +24.8% and revenue +2.05% in 2025, Airbtics); marketing at 10% of income; 18 leases a month; units drawn only from the weaker half of today's YES units. The stress need is RM 13.4 million (90th percentile + 20%), so the contingency is RM 0.9 million. The stop rule closes weak units early, which is why the extra cash need is small; the stress case still loses money in 100% of runs (median cash at month 24: −RM 7.6 m).
 
 **Use of funds:**
 
 | Use | Amount |
 |---|---|
-| Furniture | RM 10.2 m |
-| Staff, software, insurance | RM 1.0 m |
-| Buffer (20% + rounding) | RM 1.9 m |
-| Lease deposits (refundable) | RM 1.6 m |
+| Furniture | RM 10.8 m |
+| Marketing (7% of guest income) | RM 1.2 m |
+| Buffer (20% + rounding) | RM 2.1 m |
+| Staff, software, insurance | RM 1.1 m |
+| Lease deposits (refundable) | RM 1.7 m |
 | Setup and stamping | RM 0.2 m |
-| Held for growth | RM 8.7 m |
-| Less guest income, net of rent and running costs | −RM 3.6 m |
+| Contingency (stress test) | RM 0.9 m |
+| Held for growth | RM 6.6 m |
+| Less guest income, net of rent and running costs | −RM 4.5 m |
 | **Total raise** | **RM 20 m** |
 
 **Return on the RM 20 million at month 24 (median; deposits back, furniture at 30% of cost):**
 
 | Case | Multiple | Runs that lose money |
 |---|---|---|
-| High (top-quarter host) | 3.17× | 0% |
-| Our plan (lease 15% below asking, our cost levers, average demand) | 1.75× | 0% |
-| Base (average host) | 1.43× | 0% |
-| Low (average host, lease at asking, high costs) | 0.94× | 76% |
+| High (top-quarter host) | 2.91× | 0% |
+| Our plan (lease 15% below asking, our cost levers, average demand) | 1.63× | 0% |
+| Base (average host) | 1.31× | 0% |
+| Low (average host, lease at asking, high costs) | 0.82× | 98% |
 
-On the RM 11.3 million the model needs, the medians are: high 4.85×, plan 2.33×, base 1.76×, low 0.89×. (Runs that lose money are counted on the model's own need.)
+On the RM 12.5 million the model needs, the medians are: high 4.06×, plan 2.00×, base 1.49×, low 0.72×.
 
 **What this means and its limits:**
 - Today's data has 37 YES units, not 430. At today's YES rate (37 of 13,534 listings), 430 units need about 157,000 listings screened; the March 2023 file has 19,991 for KL and Selangor. The raise depends on new listing files and new cities.
 - Drawing with repeats assumes each new unit is as good as today's average YES unit. In the 10-unit model, which leases the best units first, each extra unit adds less (plan multiple 1.97× at 10 units, 2.10× at 20).
-- Signing 24 leases a month is untested. The model also assumes local Airbnb demand does not fall when we add 430 listings.
+- Signing 24 leases a month is untested.
 - **How ZZKS aims to beat the average host:** lease below asking (our maximum-rent figure is the negotiating line); furnish at the low end of the cost range; run cleaning and pricing for a cluster of units; pick buildings where Airbnb guests already stay.
 - The stop rule caps the loss on each unit: 3 months in a row below break-even, we leave the lease.
 
