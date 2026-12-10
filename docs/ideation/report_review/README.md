@@ -14,7 +14,7 @@ Project rules: `CLAUDE.md` (analysis rules 1-9, plain English for investors, eve
    `reports/arbitrage_analysis.md`, `reports/money_summary.json` / `.txt`, `reports/arbitrage_screen.csv`,
    `reports/sealed_test.md`, `reports/rent_tuning.md`, `reports/price_edge.md`, `reports/airbnb_demand.md`,
    `reports/secondary_data.md`, `reports/prelim_findings.md`, `docs/ideation/arbitrage/costs.md`,
-   `docs/agent_mistakes_log.md`, `docs/decisions.md`. Check a number before you keep or add it.
+   `docs/agent_mistakes_log.md`, `docs/decisions.md`, and (rows marked confirmed only) `docs/ideation/arbitrage/market_and_competitors.md`. Check a number before you keep or add it.
 2. **Main body (everything before `## Appendix`) must stay at 5 pages or fewer.** Check with
    `node docs/ideation/report_review/page_count.cjs reports/proposal/proposal_v2_draft.md` (A4, Times New Roman 12 pt).
    It is at 5 pages now, so anything added must be paid for by cutting.
