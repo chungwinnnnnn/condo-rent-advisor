@@ -68,22 +68,28 @@ Read: pick the size where the plan and base multiples stop rising. Limits: the b
 - plan_cleaning: 69
 - sign_per_month: 2
 - units_per_coordinator: 25
+- marketing_share: 0.07
+- marketing_share_stress: 0.1
+- demand_stress: 0.8177083333333333
+- pace_stress: 18
 - Each unit's demand is fixed for the pilot (which listing it turns out to be) times the month-of-year pattern; month-to-month noise beyond seasonality is not modelled. The gate and the stop rule use season-adjusted revenue.
 - If the gate fails, tranche 1 is wound down at month 7 (deposits back, furniture sold, 2 months' lease to leave) and overheads stop.
 - Pilot starts in January; tranche 2 starts in July. Asking rents are March 2023 raised by the CPI to Oct 2026.
 
 ## Scale run: 430 units (added 10 Dec; 300 runs per case)
 
-Units drawn with replacement from the 37 YES units (future YES units assumed to look like today's); 24 signed a month, all live by month 18; 1 coordinator per 25 units. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
+Units drawn with replacement from the 37 YES units (future YES units assumed to look like today's); 24 signed a month, all live by month 18; 1 coordinator per 25 units; marketing 7% of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
 
-Ask: RM 11,300,000.
+Ask: RM 12,500,000.
 
 | Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |
 |---|---|---|---|
-| low | 0.89x (0.75-1.08) | -1,243,207 | 76% |
-| base | 1.76x (1.59-2.00) | 8,601,833 | 0% |
-| plan | 2.33x (2.09-2.61) | 15,041,194 | 0% |
-| high | 4.85x (4.35-5.37) | 43,483,211 | 0% |
+| low | 0.72x (0.61-0.87) | -3,506,736 | 98% |
+| base | 1.49x (1.35-1.68) | 6,105,919 | 0% |
+| plan | 2.00x (1.81-2.23) | 12,522,333 | 0% |
+| high | 4.06x (3.65-4.49) | 38,205,130 | 0% |
 
-Use of funds (low-case run at the 90th-percentile need): deposits 1,593,673, furniture 10,200,000, setup 204,000, overheads 1,008,100, operations -3,628,213, buffer 1,922,440, peak_month 17.
+Stress (low case; income per listing x0.818; marketing 10%; 18 leases a month; units from the weaker 18 of 37 YES): 90th-percentile need RM 11,083,555; with +20%: RM 13,400,000. Contingency over the scale ask: RM 900,000. Cash at month 24, median: RM -7,632,907; runs that lose money: 100%.
+
+Use of funds (low-case run at the 90th-percentile need): deposits 1,689,750, furniture 10,750,000, setup 215,000, overheads 1,067,400, marketing 1,198,824, operations -4,524,349, buffer 2,103,374, peak_month 18.
 Limits: 430 YES units do not exist in today's data (37 do); drawing with replacement repeats them and ignores that each new unit tends to be worse than the last; 24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds 430 listings to it.
