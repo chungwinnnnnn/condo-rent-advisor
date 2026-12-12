@@ -35,7 +35,7 @@ const CURSOR = `(() => {
   await clickOn("#more summary"); await p.waitForTimeout(600);
   await p.evaluate(() => document.getElementById("wf").scrollIntoView({ behavior: "smooth", block: "center" })); await p.waitForTimeout(3000);
   await clickOn("#more summary"); await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await p.waitForTimeout(800);
-  mark("Only a top-quarter host makes it pay: the pilot must prove that");
+  mark("This unit pays only if we host like the top quarter");
   await clickOn("#assume summary"); await p.waitForTimeout(500);
   await clickOn("#skill button[data-v=top]"); await p.waitForTimeout(3200);
   await clickOn("#skill button[data-v=avg]"); await clickOn("#assume summary"); await p.waitForTimeout(500);

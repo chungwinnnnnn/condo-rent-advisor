@@ -1,10 +1,13 @@
 """Build reports/slides/deck_v3.html (ZZKS angel pitch, outline v3) from deck_v3_src.html.
 
-Every number is read from analysis outputs, as in build_deck.py:
+Every number is read from analysis outputs, as in the old build_deck.py (now in reports/archive/slides/):
 - tool/arbitrage_params.json, reports/arbitrage_analysis.md (notebooks/14_arbitrage_screen.py): deal screen
 - tool/sewatepat_params.json, reports/sealed_test.md, reports/price_edge.md, reports/airbnb_demand.md: model tests
 - reports/money_summary.json (notebooks/03_money.py): pricing plan case, the sizing curve for the ask and its use of funds
-- reports/listing_checks.json (notebooks/15_listing_checks.py): Cheras/Kajang counts
+- reports/listing_checks.json (notebooks/15_listing_checks.py): cleaned count, Cheras/Kajang counts
+- reports/money_shared_draw.json (notebooks/16_shared_draw_check.py): the scale run with one income draw for every unit
+- tool/arbitrage.html via tool/eval_tool.cjs (node): the Deal Desk's "offer up to" for the slide 8 example, so the deck
+  shows the tool's own figure. Build the tool first (python tool/build_arbitrage.py).
 Market and competitor figures are fixed text with the source on the slide (docs/ideation/arbitrage/market_and_competitors.md).
 A value that only exists after the rerun of notebooks 14 and 03 is shown as an amber "after rerun" box, never guessed.
 ASK_UNITS: set it after the rerun to the size the team picks from the sizing curve in reports/money_summary.txt.
@@ -12,6 +15,7 @@ Run from repo root:  python reports/slides/build_deck_v3.py"""
 import base64
 import json
 import re
+import subprocess
 from pathlib import Path
 
 RAISE_RM = 20_000_000  # team decision (10 Dec): raise RM 20 m. Units, use of funds and returns come from notebook 03's scale run
@@ -23,6 +27,15 @@ A = json.loads((ROOT / "tool" / "arbitrage_params.json").read_text())
 S = json.loads((ROOT / "tool" / "sewatepat_params.json").read_text())
 M = json.loads((R / "money_summary.json").read_text())
 LC = json.loads((R / "listing_checks.json").read_text())
+SD = json.loads((R / "money_shared_draw.json").read_text())
+SUPPLY, REVENUE = 0.248, 0.0205  # Airbtics 2025: Airbnb supply +24.8%, revenue +2.05% (as typed on slide 2 and in notebook 03)
+
+
+def tool_eval(queries):
+    """Run the built Deal Desk's decide() and maxYesLease() in node (tool/eval_tool.cjs)."""
+    out = subprocess.run(["node", str(ROOT / "tool" / "eval_tool.cjs"), str(ROOT / "tool" / "arbitrage.html"), json.dumps(queries)],
+                         check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
 
 
 def grab(file, pattern, flags=0):
@@ -64,18 +77,27 @@ w200 = lambda name: grab("sealed_test.md", rf"\| {re.escape(name)} \| RM [\d,]+ 
 
 # max lease example: Cheras KL 3-room, median demand (E2 table)
 ml = re.search(r"\| Cheras \(Kuala Lumpur\) \| 3BR \| [\d,]+ \| ([\d,]+) \| (-?[\d,]+) \|", ana_txt)
+# the Deal Desk's "offer up to" (highest lease that still gets YES) for the same unit at its median asking rent
+ml_tool = tool_eval([{"area": "Cheras", "region": "Kuala Lumpur", "rooms": 3, "lease": num(ml.group(1))}])[0]
+assert ml_tool["own_page"] and ml_tool["verdict"] == "NO" and 0 < ml_tool["maxYesLease"] <= num(ml.group(2)), ml_tool
 
 # money: plan case and sizing curve exist only after the rerun of notebook 03
 curve = M.get("curve")
 _yes_area = {}
+_yes_bld = 0
 for _d in A["deals"]:  # deal_cols: prop_name, area, region, n, yes, ...
     _yes_area[_d[1]] = _yes_area.get(_d[1], 0) + _d[4]
+    _yes_bld += _d[4] > 0
 assert sum(_yes_area.values()) == A["yes_units"]["n"], "YES units by area must add up to the YES count"
+assert A["counts"]["All listings"]["YES"] == A["yes_units"]["n"]
+print("YES buildings in the deal list:", _yes_bld, "| yes_units.buildings:", A["yes_units"]["buildings"])
 pick = curve.get(str(ASK_UNITS)) if (curve and ASK_UNITS) else None
 SC = M.get("scale")  # notebook 03's scale run (430 units); returns are restated on the RAISE_RM raised
 assert SC is None or "stress" in SC, "rerun notebook 03: the scale run has no stress test"
 mult = lambda case: f'{(RAISE_RM + SC[f"{case}_end_p50"]) / RAISE_RM:.2f}×' if SC else PEND
 RAISE_UNITS = SC["units"] if SC else None
+for _c in ("low", "base", "plan", "high"):  # notebook 16's independent mode reproduces notebook 03 (same seed)
+    assert abs(SD["independent"][_c]["end_p50"] - SC[f"{_c}_end_p50"]) < 1 and SD["raise"] == RAISE_RM, _c
 plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND)
 
 FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup and stamping"),
@@ -116,9 +138,12 @@ else:
 
 fill = {
     "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.1f}',
-    "N": str(cnt["n"]), "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
+    "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
     "CK_ALL": str(LC["ck_listings"]), "CK_ALL_S": c(LC["ck_listings"]),
-    "CK_STRATA": c(LC["ck_strata"]), "CK_BLD": c(LC["ck_buildings"]),
+    # one Cheras + Kajang figure (12 Dec): every cleaned listing whose area name has Cheras or Kajang, Bandar Mahkota
+    # Cheras included (the set the rent tests use); docs/decisions.md
+    "CK_BLD_ALL": c(LC["ck_buildings_all"]),
+    "CLEAN": str(LC["clean"]), "CLEAN_S": c(LC["clean"]),
     "MED_F": grab("prelim_findings.md", r"RM ([\d,]+) fully furnished"),
     "MED_E": grab("prelim_findings.md", r"RM ([\d,]+) not furnished"),
     "DEV_N": seal.group(1), "DEV_B": seal.group(2), "SEAL_N": seal.group(3), "SEAL_B": seal.group(4),
@@ -130,14 +155,17 @@ fill = {
     "C_M": grab("airbnb_demand.md", r"best model RM (\d+)"),
     "C_R": grab("airbnb_demand.md", r"leave-one-out MAE RM (\d+)"),
     "DRAWS": c(A["n_draws"]),
-    "ML_ASK": ml.group(1), "ML_MAX": ml.group(2),
+    "ML_ASK": ml.group(1), "ML_MAX": ml.group(2), "ML_YES": c(ml_tool["maxYesLease"]),
+    "FURN_B": grab(ana, r"Months to repay furnishing \(RM ([\d,]+)\) at base"),
+    "INC_DROP": f"{(1 - (1 + REVENUE) / (1 + SUPPLY)) * 100:.0f}",
     "YP": c(A["yes_units"]["profit"]),
     "PB": grab(ana, r"Months to repay furnishing \(RM [\d,]+\) at base: median (\d+)"),
     "PLAN_UNIT": plan_unit,
-    "YES": c(cnt["YES"]),
+    "YES": c(cnt["YES"]), "YES_B": str(A["yes_units"]["buildings"]),
     # TAM RM 2.2 bn and 71,101 homes, SAM 27,302 homes in KL + Selangor (DOSM); SAM revenue pro rata by homes
     "SAM_RM": f"{2.2e9 * 27302 / 71101 / 1e9:.2f} bn",
-    "SOM_RM": (f'RM {A["yes_units"]["gross_sum"] * 12 / 1e6:,.1f} m' if "gross_sum" in A["yes_units"] else PEND),
+    # SOM (12 Dec): guest income of the 430-unit plan in months 13-24, base case, median run (notebook 03)
+    "SOM_RM": f'RM {SC["gross_y2_p50"]["base"] / 1e6:,.1f} m',
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
     "ASK_H": (f'We raise RM {RAISE_RM / 1e6:,.0f} million to lease and run {RAISE_UNITS} condos.' if pick
               else f'RM {PEND} buys {PEND} units and the first building-level data in Cheras and Kajang.'),
@@ -149,8 +177,13 @@ fill = {
     "SC_PACE": str(SC["pace"]) if SC else PEND, "SC_RUNS": str(SC["runs"]) if SC else PEND,
     "SC_LIVE": str(-(-SC["units"] // SC["pace"])) if SC else PEND, "SC_LIVE1": str(-(-SC["units"] // SC["pace"]) + 1) if SC else PEND,
     "SC_LOWLOSS": (f"{SC['low_loss_share'] * 100:.0f}" if SC else PEND),
+    "SC_XLOSS": f"{SC['stress']['loss_share'] * 100:.0f}",
+    "LIVE24": f"{SC['live_m24_p50']['base']:.0f}",
+    "UNDRAWN": f"{(RAISE_RM - SC['ask']) / 1e6:,.1f}",
+    **{f"PB_{k.upper()}": f"{SC['payback'][k]['p50']:.0f}" for k in ("low", "base", "plan", "high")},
+    "SD_BASE": f"{SD['shared']['base']['mult20_p50']:.2f}×", "SD_BASE_LOSS": f"{SD['shared']['base']['loss_share'] * 100:.0f}",
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
-    "Y_CK": str(sum(_yes_area.get(a, 0) for a in ("Cheras", "Kajang"))),
+    "Y_CK": str(sum(v for a, v in _yes_area.items() if re.search("cheras|kajang", a, re.I))),
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
     "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
 }
