@@ -78,9 +78,11 @@ v4 = {
     "EXITS": f'{SC["exits_p50"]["base"]:.0f}',
     "PLAN_DEF": plan_def, "FUNDS_V4": funds_v4,
     "REFERENCES": refs,
+    # Questions slide: QR to the Deal Desk artifact (reports/slides/make_tool_qr.py writes the svg)
+    "TOOL_QR": re.sub(r"^<\?xml[^>]*>\s*", "", (D / "tool_qr.svg").read_text()),
 }
 assert int(v4["EXITS"]) + int(B.fill["LIVE24"]) == SC["units"], "exits + still running must equal the units signed"
 fill.update(v4)
 text = head + "\n" + (D / "deck_v4_src.html").read_text() + "\n" + tail
 html = B.render(None, D / "deck_v4.html", fill, unused_ok=set(B.fill), text=text)
-print(f"wrote deck_v4.html ({len(html) / 1024:.0f} KB); v4-only values: { {k: v for k, v in v4.items() if k not in ('REFERENCES', 'FUNDS_V4')} }")
+print(f"wrote deck_v4.html ({len(html) / 1024:.0f} KB); v4-only values: { {k: v for k, v in v4.items() if k not in ('REFERENCES', 'FUNDS_V4', 'TOOL_QR')} }")

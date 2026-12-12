@@ -29,6 +29,7 @@ table.t2.pc{font-size:25px}table.t2.pc td,table.t2.pc th{padding:11px 10px}table
 .pie-leg li.grp:first-child{margin-top:0}
 </style>
 
+<style>.dmd{margin:-4px 0 14px}.dmd .tag{font-size:19px;padding:5px 14px;margin:0 8px 8px 0}.qr svg{width:340px;height:340px;display:block}</style>
 <section class="s" data-sec="" id="cover">
  <img src="__LOGO__" alt="ZZKS" style="width:330px;height:auto;margin:0 0 30px -6px">
  <div class="kick">Investor pitch · 14 December 2026</div>
@@ -65,6 +66,7 @@ __STEPS__
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Test and Model</div>
+ <div class="dmd"><span class="tag">Data cleaning</span><span class="tag">Duplicates removed before the split</span><span class="tag">Train / test split</span><span class="tag">Sealed test set</span><span class="tag">Split by building (no leakage)</span><span class="tag">Simple baseline rule</span></div>
  <h2>We tested our model on sealed buildings.</h2>
  <div class="grid" style="grid-template-columns:1fr 1.25fr;gap:40px;align-items:center">
   <div class="grid" style="gap:18px">
@@ -78,13 +80,14 @@ __STEPS__
   </div>
  </div>
  <p class="sub fade d4" style="margin-top:30px;font-size:28px">No model beat the simple rule for Airbnb income, <b style="color:var(--ink)">so we kept it</b>.</p>
- <div class="src">The sealed buildings also appeared in earlier checks, so the result is slightly optimistic. Where to hunt: random forest, AUC __B_M__ vs __B_R__ (reports/sealed_test.md, price_edge.md, airbnb_demand.md). DMD: seal the test, split by building, simple benchmark.</div>
+ <div class="src">The sealed buildings also appeared in earlier checks, so the result is slightly optimistic. Where to hunt: random forest, AUC __B_M__ vs __B_R__ (reports/sealed_test.md, price_edge.md, airbnb_demand.md).</div>
 </section>
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Model Selection</div>
+ <div class="dmd"><span class="tag">Simple and multiple regression</span><span class="tag">Random forest</span><span class="tag">Boosting</span><span class="tag">Neural network</span><span class="tag">Cross-validation</span><span class="tag">Overfitting check (train vs test)</span><span class="tag">One-standard-error rule</span></div>
  <h2 style="font-size:56px">Our model predicts rent best. The simple rule fails on new buildings.</h2>
- <div class="bars" data-max="__LAD_MAX__" style="max-width:1300px">
+ <div class="bars" data-max="__LAD_MAX__" style="max-width:1300px;gap:13px">
 __LADDER__
  </div>
  <div class="legend" style="font-size:22px"><span style="--c:var(--blue)">hidden buildings (RM a month)</span><span style="--c:#c9d1dd">buildings it learned from</span></div>
@@ -93,6 +96,7 @@ __LADDER__
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Decision Rule</div>
+ <div class="dmd"><span class="tag">Monte Carlo simulation</span><span class="tag">Probability of loss</span><span class="tag">Expected value</span><span class="tag">Cutoff set by the cost of each mistake</span><span class="tag">Benchmark against simple rules</span></div>
  <h2 style="font-size:58px">YES needs profit at typical income and odds that cover the furniture.</h2>
  <div class="grid" style="grid-template-columns:0.8fr 1.2fr;gap:44px;align-items:center">
   <div class="formula fade d1" style="font-size:34px">Chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span></div>
@@ -196,7 +200,13 @@ __FUNDS_V4__</div>
 </section>
 
 <section class="s" data-sec="" id="qa">
- <h2 style="font-size:160px;margin:0">Questions?</h2>
+ <div class="grid" style="grid-template-columns:1fr auto;align-items:center;gap:80px">
+  <h2 style="font-size:160px;margin:0">Questions?</h2>
+  <div class="card" style="text-align:center;padding:28px 32px">
+   <div class="qr">__TOOL_QR__</div>
+   <div class="t" style="margin:16px 0 0;font-size:26px"><b>Try the Deal Desk</b><br><span style="font-size:20px;color:var(--ink2)">claude.ai/artifact/UXYnGJ5wgCK6oyHw9q9MSr</span></div>
+  </div>
+ </div>
 </section>
 
 __REFERENCES__

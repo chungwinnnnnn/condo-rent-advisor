@@ -3,7 +3,7 @@
 Deck: `reports/slides/deck_v4.html`, built by `build_deck_v4.py` from `deck_v4_src.html`. Every figure is filled from the same outputs as deck v3 (`build_deck_v3.py`'s fill), so the two decks agree. If an output changes, rebuild both and re-read this script.
 Timing: **891 spoken words** at 130 words a minute = 6:51 (target 7:00 or less on paper, leaving room for the 26-second demo video and slide changes inside the 8 minutes). Times are cumulative.
 Word count method: words of the paragraphs under "Script" only (slide headings, this header, the table and the Q&A excluded); a word is any whitespace-separated token with a letter or digit, so "RM 1,338" is two words and "3-room" one.
-Demo video: `tool_demo.mp4` was recorded with an asking rent of RM 1,500. `record_demo.cjs` now types 1487 (the median ask on slide 7); until the team re-records it (`node reports/slides/record_demo.cjs`, then rebuild both decks), the script says "about RM 1,500" and quotes only the RM 919 offer, which is the same at either rent.
+Demo video: `tool_demo.mp4` was re-recorded on 12 Dec with the current tool, asking rent RM 1,487 (the median ask on slide 7): NO, loses RM 419 a month, offer up to RM 919; top quarter: YES, RM 883 a month, payback 13 months; pipeline 705 of 13,534.
 
 Slides after Questions: 14 References, then four backup slides, shown only if asked: 15 Data sources, 16 Model flow, 17 ROI step by step, 18 Risks.
 
@@ -34,7 +34,7 @@ Rental arbitrage means we lease a unit from its owner, furnish it and let it by 
 
 **3. Solution and Deal Desk demo (0:54–1:28)**
 
-Because we carry the loss, we must refuse most units. This is our Deal Desk. Staff type in the area, bedrooms and asking rent. For this Cheras 3-room asking about RM 1,500, the answer is no, and the most we would pay is RM 919. It shows where the money goes. This one unit would pay only if we hosted like the top quarter of local hosts. The pipeline lists the units worth a viewing.
+Because we carry the loss, we must refuse most units. This is our Deal Desk. Staff type in the area, bedrooms and asking rent. For this Cheras 3-room asking RM 1,487, the answer is no: it loses about RM 419 a month, and the most we would pay is RM 919. It shows where the money goes. This one unit would pay only if we hosted like the top quarter of local hosts. The pipeline lists the units worth a viewing.
 
 **4. Test and model (1:28–2:02)**
 

@@ -69,9 +69,9 @@ lad_max = max(num(h) for _, _, h in lad)
 rows = []
 for name, learned, hidden in lad:
     col = "var(--green)" if "LightGBM" in name else "var(--amber)" if name.startswith("Rule") else "var(--blue)"
-    rows.append(f'    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>{short.get(name, name)}</div>'
+    rows.append(f'    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 150px;font-size:24px;gap:14px"><div>{short.get(name, name)}</div>'
                 f'<div><div class="tr" style="height:22px"><i style="background:{col}" data-w="{num(hidden):.0f}"></i></div>'
-                f'<div class="tr" style="height:8px"><i class="ghost" data-w="{num(learned):.0f}"></i></div></div><div class="v" style="font-size:28px">{hidden}</div></div>')
+                f'<div class="tr" style="height:8px"><i class="ghost" data-w="{num(learned):.0f}"></i></div></div><div class="v" style="font-size:28px">RM {hidden}</div></div>')
 
 # policy comparison (notebook 14, G1): units picked, typical and average year-1 result a unit; total = units x average
 G1R = {k: (num(u), num(t), num(a)) for k, u, t, a in re.findall(
