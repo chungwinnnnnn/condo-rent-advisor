@@ -29,7 +29,7 @@ table.t2.pc{font-size:25px}table.t2.pc td,table.t2.pc th{padding:11px 10px}table
 .pie-leg li.grp:first-child{margin-top:0}
 </style>
 
-<style>.dmd{margin:-4px 0 14px}.dmd .tag{font-size:19px;padding:5px 14px;margin:0 8px 8px 0}.qr svg{width:340px;height:340px;display:block}</style>
+<style>.qr svg{width:340px;height:340px;display:block}</style>
 <section class="s" data-sec="" id="cover">
  <img src="__LOGO__" alt="ZZKS" style="width:330px;height:auto;margin:0 0 30px -6px">
  <div class="kick">Investor pitch · 14 December 2026</div>
@@ -66,17 +66,16 @@ __STEPS__
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Test and Model</div>
- <div class="dmd"><span class="tag">Data cleaning</span><span class="tag">Duplicates removed before the split</span><span class="tag">Train / test split</span><span class="tag">Sealed test set</span><span class="tag">Split by building (no leakage)</span><span class="tag">Simple baseline rule</span></div>
  <h2>We tested our model on sealed buildings.</h2>
  <div class="grid" style="grid-template-columns:1fr 1.25fr;gap:40px;align-items:center">
   <div class="grid" style="gap:18px">
-   <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0"><b>__RAW_S__ → __CLEAN_S__ listings</b><br>re-posts removed before any split</div></div>
-   <div class="card fade d2" style="padding:22px 30px"><div class="t" style="margin:0"><b>__SEAL_N__ listings in __SEAL_B__ buildings</b><br>sealed: not used to train; read once more in a tuning check</div></div>
+   <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0"><b>__RAW_S__ → __CLEAN_S__ listings</b><br>data cleaning: re-posts removed before the train/test split</div></div>
+   <div class="card fade d2" style="padding:22px 30px"><div class="t" style="margin:0"><b>__SEAL_N__ listings in __SEAL_B__ buildings</b><br>sealed test set, split by building: never used to train; read once more in a tuning check</div></div>
   </div>
   <div class="card fade d3" style="border-color:var(--green)">
    <div class="t" style="margin:0 0 8px"><b>Average miss a month, Cheras + Kajang</b></div>
    <div class="n" style="color:var(--green)">RM __A_M__ <span style="color:var(--ink2);font-size:56px">vs RM __A_R__</span></div>
-   <div class="t">our model vs the building rule</div>
+   <div class="t">our model vs the simple baseline (building RM/sq ft × size)</div>
   </div>
  </div>
  <p class="sub fade d4" style="margin-top:30px;font-size:28px">No model beat the simple rule for Airbnb income, <b style="color:var(--ink)">so we kept it</b>.</p>
@@ -85,27 +84,26 @@ __STEPS__
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Model Selection</div>
- <div class="dmd"><span class="tag">Simple and multiple regression</span><span class="tag">Random forest</span><span class="tag">Boosting</span><span class="tag">Neural network</span><span class="tag">Cross-validation</span><span class="tag">Overfitting check (train vs test)</span><span class="tag">One-standard-error rule</span></div>
  <h2 style="font-size:56px">Our model predicts rent best. The simple rule fails on new buildings.</h2>
+ <p class="sub" style="font-size:26px;margin:-6px 0 22px">Average miss a month between predicted and actual rent, in RM: shorter is better</p>
  <div class="bars" data-max="__LAD_MAX__" style="max-width:1300px;gap:13px">
 __LADDER__
  </div>
- <div class="legend" style="font-size:22px"><span style="--c:var(--blue)">hidden buildings (RM a month)</span><span style="--c:#c9d1dd">buildings it learned from</span></div>
- <div class="src">Cross-validation by building, 5 rounds (reports/sealed_test.md). XGBoost tied LightGBM (RM 310 vs 304); we chose the simplest within one standard error. Sealed set read once for the result and once in a tuning check.</div>
+ <div class="legend" style="font-size:22px"><span style="--c:var(--blue)">buildings it never saw (cross-validation)</span><span style="--c:#c9d1dd">buildings it learned from (gap = overfitting)</span></div>
+ <div class="src">Cross-validation by building, 5 rounds (reports/sealed_test.md). XGBoost tied LightGBM (RM 310 vs 304); one-standard-error rule: we chose the simpler. Sealed set read once for the result and once in a tuning check.</div>
 </section>
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Decision Rule</div>
- <div class="dmd"><span class="tag">Monte Carlo simulation</span><span class="tag">Probability of loss</span><span class="tag">Expected value</span><span class="tag">Cutoff set by the cost of each mistake</span><span class="tag">Benchmark against simple rules</span></div>
  <h2 style="font-size:58px">YES needs profit at typical income and odds that cover the furniture.</h2>
  <div class="grid" style="grid-template-columns:0.8fr 1.2fr;gap:44px;align-items:center">
-  <div class="formula fade d1" style="font-size:34px">Chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span></div>
+  <div class="formula fade d1" style="font-size:34px">Chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span><div style="font:600 22px var(--f);color:var(--ink2);margin-top:12px">cutoff set by the cost of each mistake</div></div>
   <table class="t2 pc fade d2">
     <tr><th></th><th class="r">Units</th><th class="r">Typical unit</th><th class="r">Expected (mean)<br>first year, all units</th><th class="r">Lose at<br>typical income</th><th class="r">Chance a first<br>year loses</th></tr>
 __POL_ROWS__
   </table>
  </div>
- <div class="src">Notebook 14, first-year results; __DRAWS__ simulated years a unit. A loss at the base case is always NO; room lets (rent under __ROOM_BED__ of the building's same-bedroom median, or under __ROOM_PERBED__ of its per-bedroom median × bedrooms) are close calls at most. Expected total = units × mean first year; means are pulled up by the income tail (summing each unit's median year, lease all is __LEASE_ALL_MED__). 2.5× rule: __POL_RULE_2_5X_U__ units, __POL_RULE_2_5X_T__, __POL_RULE_2_5X_TOT__, __POL_RULE_2_5X_L__, __POL_RULE_2_5X_LY__.</div>
+ <div class="src">Notebook 14, Monte Carlo simulation: __DRAWS__ simulated first years a unit. A loss at the base case is always NO; room lets (rent under __ROOM_BED__ of the building's same-bedroom median, or under __ROOM_PERBED__ of its per-bedroom median × bedrooms) are close calls at most. Expected total = units × mean first year; means are pulled up by the income tail (summing each unit's median year, lease all is __LEASE_ALL_MED__). 2.5× rule: __POL_RULE_2_5X_U__ units, __POL_RULE_2_5X_T__, __POL_RULE_2_5X_TOT__, __POL_RULE_2_5X_L__, __POL_RULE_2_5X_LY__.</div>
 </section>
 
 <section class="s" data-sec="Business">
