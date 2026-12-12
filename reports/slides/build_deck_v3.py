@@ -244,7 +244,7 @@ fill = {
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
     "GTM_1": GTM[0][0], "GTM_1N": str(GTM[0][1]), "GTM_2": GTM[1][0], "GTM_2N": str(GTM[1][1]),
     "SC_JB": f'{SC["raise"]["jb_option"] / 1e6:,.1f}', "SC_CAP": f'{SC["raise"]["capability"] / 1e6:,.1f}',
-    "SHOCK_BASE": f'{SC["shock"]["base_end_p50"] / 1e6:+,.1f}'.replace("-", "−"),
+    "SHOCK_BASE": (("a loss of" if SC["shock"]["base_end_p50"] < 0 else "a gain of") + f' RM {abs(SC["shock"]["base_end_p50"]) / 1e6:,.1f}'),
     "ROI_UNIT": f'{_u["prop_name"]}, {_u["area"]}', "ROI_ROWS": roi_rows, "ROI_MONEY": roi_money, "ROI_CO": roi_co,
     "Y_CK": str(sum(v for a, v in _yes_area.items() if re.search("cheras|kajang", a, re.I))),
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),

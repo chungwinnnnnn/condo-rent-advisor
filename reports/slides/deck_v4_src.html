@@ -5,6 +5,7 @@
 .pol .br{grid-template-columns:390px minmax(0,1fr) 260px;font-size:30px}
 .big2{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:6px}
 .big2 .card{padding:28px 30px}
+ul.big.mk li{font-size:27px;padding:16px 0}
 .tl{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:10px}
 .tl .card{padding:26px 28px}
 .tl .when{color:var(--blue);font:800 24px var(--f)}
@@ -116,9 +117,9 @@ __LADDER__
 
 <section class="s" data-sec="Business">
  <div class="kick">Market and Competition</div>
- <h2 style="font-size:56px">The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss.</h2>
- <div class="grid" style="grid-template-columns:440px 1fr 1fr;gap:44px;align-items:center">
-  <svg viewBox="0 0 600 520" style="width:440px;height:381px" aria-label="TAM, SAM and SOM as nested circles, not to scale">
+ <h2 style="font-size:50px">The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss.</h2>
+ <div class="grid" style="grid-template-columns:400px 1fr 1fr;gap:40px;align-items:center">
+  <svg viewBox="0 0 600 520" style="width:400px;height:347px" aria-label="TAM, SAM and SOM as nested circles, not to scale">
    <circle class="grow d1" cx="300" cy="260" r="255" fill="color-mix(in srgb,var(--ink2) 14%,transparent)" stroke="var(--ink2)" stroke-width="3"/>
    <circle class="grow d2" cx="300" cy="340" r="175" fill="color-mix(in srgb,var(--blue) 16%,transparent)" stroke="var(--blue)" stroke-width="3"/>
    <circle class="grow d3" cx="300" cy="420" r="95" fill="color-mix(in srgb,var(--green) 22%,transparent)" stroke="var(--green)" stroke-width="3"/>
@@ -127,15 +128,15 @@ __LADDER__
    <text class="fade d3" x="300" y="436" text-anchor="middle" style="font:800 46px var(--f);fill:var(--green)">SOM</text>
   </svg>
   <div class="grid" style="gap:20px">
-   <div class="fade d1"><div class="n" style="font-size:58px;color:var(--ink2)">RM 2.2 bn</div><div class="t" style="margin-top:4px"><b>TAM</b> · holiday homes, Malaysia (71,101)</div></div>
-   <div class="fade d2"><div class="n" style="font-size:58px;color:var(--blue)">RM __SAM_RM__</div><div class="t" style="margin-top:4px"><b>SAM</b> · KL and Selangor (27,302)</div></div>
-   <div class="fade d3"><div class="n" style="font-size:58px;color:var(--green)">__SOM_RM__</div><div class="t" style="margin-top:4px"><b>SOM</b> · year-2 guest income, best __RAISE_UNITS__ of our __YES__ YES units</div></div>
+   <div class="fade d1"><div class="n" style="font-size:52px;color:var(--ink2)">RM 2.2 bn</div><div class="t" style="margin-top:4px"><b>TAM</b> · holiday homes, Malaysia (71,101)</div></div>
+   <div class="fade d2"><div class="n" style="font-size:52px;color:var(--blue)">RM __SAM_RM__</div><div class="t" style="margin-top:4px"><b>SAM</b> · KL and Selangor (27,302)</div></div>
+   <div class="fade d3"><div class="n" style="font-size:52px;color:var(--green)">__SOM_RM__</div><div class="t" style="margin-top:4px"><b>SOM</b> · year-2 guest income, best __RAISE_UNITS__ of our __YES__ YES units</div></div>
   </div>
-  <ul class="big fade d4" style="font-size:26px">
+  <ul class="big mk fade d4">
    <li><b>About 145 managers</b> run 6,277 KL listings for a fee; owners carry the loss</li>
    <li><b>Hosts</b> use one rule: income 2.5–3× the rent</li>
    <li><b style="color:var(--green)">ZZKS</b> prices every unit before we sign</li>
-   <li><b>Next:</b> Johor Bahru, about 7,700 listings, +17% a year; Penang ruled out (new licensing, strata limits)</li>
+   <li><b>Next:</b> Johor Bahru (about 7,700 listings, +17% a year). Penang ruled out: new licensing and strata limits</li>
   </ul>
  </div>
  <div class="src">Sources: DOSM 2025 via RinggitPlus and EdgeProp (SAM revenue = TAM × 27,302 ÷ 71,101, an estimate); notebooks 14 and 03 (SOM, base case; __YES__ YES of __N_S__ listings in one month's file); Airbtics; Truvi; AirDNA and bnbcalc (Johor, 2026); NST (Penang by-laws, Aug 2026). Circles not to scale.</div>
@@ -160,7 +161,7 @@ __LADDER__
   <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>If one income level hits all __RAISE_UNITS__ units</b></div><div class="n" style="color:var(--red)">__SD_BASE__</div><div class="t">base case; __SD_BASE_LOSS__% of runs lose and the need rises to RM __SD_ASK__ m</div></div>
   <div class="card fade d2" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Our answer</b></div><div class="n" style="font-size:72px;color:var(--green)">Staged draws</div><div class="t">first __ASK_UNITS__ units; more only if months 4 to 6 meet the base case</div></div>
  </div>
- <p class="sub fade d3" style="margin-top:26px;font-size:26px">If short stays are banned at month 12 and owners hold us to the leases, we re-let by the month: base case ends at RM __SHOCK_BASE__ m. Data cannot show agreed rents, income by building or our hosting skill.</p>
+ <p class="sub fade d3" style="margin-top:26px;font-size:26px">If short stays are banned at month 12 and owners hold us to the leases, we re-let by the month: base case ends with __SHOCK_BASE__ m. Data cannot show agreed rents, income by building or our hosting skill.</p>
  <div class="src">Notebook 16 (one income draw for every unit); notebook 03 (ban at month 12, monthly lets at 85% of asking). The model has no monthly noise, so its stop rule exits only true losers; real exits come later and are sometimes wrong.</div>
 </section>
 
