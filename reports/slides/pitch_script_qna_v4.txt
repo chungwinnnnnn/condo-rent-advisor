@@ -2,7 +2,7 @@ ZZKS PITCH: SCRIPT AND Q&A PREPARATION (DECK V4)
 ================================================
 
 Deck: reports/slides/deck_v4.html (public link: https://claude.ai/artifact/XsYKXvmqVQvgSCTXuTCqgT). Numbers as of 12 Dec 2026 (705 YES run).
-The spoken script is the one in outline_v4.md (891 words, about 6:51 at 130 words a minute, plus the 26-second demo). Here each slide adds:
+The spoken script is the one in outline_v4.md (891 words, about 6:51 at 130 words a minute, plus the 27-second demo). Here each slide adds:
 why the slide is there, where each number comes from, and the questions to expect, with answers.
 If an output changes, re-read this file against the rebuilt deck.
 
