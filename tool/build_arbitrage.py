@@ -238,7 +238,7 @@ tr.tot td{font-weight:700;border-bottom:0;border-top:1px solid var(--ink3)}
  <div class="card">
   <div class="toolbar">
    <div><label class="l" for="dv">Status</label><select class="f" id="dv"><option value="YES" selected>YES units</option><option value="CLOSE CALL">YES and close-call units</option><option value="ALL">All buildings (summary)</option></select></div>
-   <div><label class="l" for="dc">Costs</label><select class="f" id="dc"><option value="base" selected>Screen base case</option><option value="plan">Our plan (untested)</option></select></div>
+   <div><label class="l" for="dc">Costs</label><select class="f" id="dc"><option value="base" selected>Screen base case</option><option value="plan">Our plan: +5 points occupancy (untested)</option></select></div>
    <div><label class="l" for="dq">Search</label><input class="f" id="dq" autocomplete="off" placeholder="Building or area"></div>
    <p class="note" id="dealhead"></p>
   </div>
@@ -258,8 +258,8 @@ const LABEL={"YES":"YES","CLOSE CALL":"Close call","NO":"NO"},VC=v=>v==="YES"?"v
 const N=A.n_draws,raw=atob(A.draws_b64),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);
 const F=new Float32Array(u8.buffer),Z=new Float64Array(N),CL=new Float64Array(N),UT=new Float64Array(N),NT=new Float64Array(N),FU=new Float64Array(N),NG=new Float64Array(N);
 for(let i=0;i<N;i++){Z[i]=F[i*6];CL[i]=F[i*6+1];UT[i]=F[i*6+2];NT[i]=F[i*6+3];FU[i]=F[i*6+4];NG[i]=F[i*6+5]}
-const K=(1-A.fee)-A.maint,BASE={clean:A.cost.cleaning[1],util:A.cost.utilities[1],net:A.cost.internet[1]};
-const monthProfit=(g,lease,adr,c,furn)=>g*K-c.clean*g/adr/A.stay-c.util-c.net-furn/36-lease;
+const K=(1-A.fee)-A.maint,BASE={clean:A.cost.cleaning[1],util:A.cost.utilities[1],net:A.cost.internet[1]},NEGM=(A.neg[0]+A.neg[1])/2,WEAR=1-A.resale;  // lease we pay = asking x NEGM; furniture used up net of resale
+const monthProfit=(g,lease,adr,c,furn)=>g*K-c.clean*g/adr/A.stay-c.util-c.net-furn*WEAR/36-lease;
 // a building named only after a place is not a building (same exceptions as clean.PLACE_NOT)
 const PLACE=new Set(["kuala lumpur","selangor","kl",...A.areas.map(a=>a.area.toLowerCase())].filter(n=>!["i-city","solaris dutamas"].includes(n)));
 // F7: Petaling Jaya council licenses short stays only in serviced apartments / SOHO (and SOVO/SOFO or limited-commercial zones)
@@ -274,7 +274,7 @@ function decide(u){
   for(let m=0;m<A.months;m++){const g=g0*s[m];cash+=g*K-CL[i]*g/a.adr/A.stay-UT[i]-NT[i]-li}
   Lsum+=0.7*fi+2*li;if(cash>=fi){wins++;Gsum+=cash-fi}}
  const p=wins/N,loss=Lsum/N,gain=wins?Gsum/wins:0,cut=gain>0?loss/(loss+gain):1;
- const furn=u.furn||15000,bp=monthProfit(gm,lease,a.adr,BASE,furn);
+ const furn=u.furn||15000,bp=monthProfit(gm,lease*NEGM,a.adr,BASE,furn);
  let v=bp<0?"NO":p>cut?"YES":p>cut-A.close_band?"CLOSE CALL":"NO";  // checkpoint 4: a loss at the base case is always NO
  if(v==="YES"&&!a.own_page)v="CLOSE CALL";  // no market page of its own (mistakes log #35: this line sat inside the comment above)
  if(v==="YES"&&u.bname&&PLACE.has(u.bname.toLowerCase().trim()))v="CLOSE CALL";  // F3: a place name is not a building
@@ -283,11 +283,11 @@ function decide(u){
  if(v==="YES"&&room)v="CLOSE CALL";
  const council=inPJ(a)&&u.btype?!TOK.has(u.btype):false;  // F7: known unit type the council will not license
  if(council)v="NO";else if(inPJ(a)&&!u.btype&&v==="YES")v="CLOSE CALL";  // PJ, type unknown: check before viewing
- return{p,cut,gain,loss,bp,v,gm,bf,lease,council,room}}
+ return{p,cut,gain,loss,bp,v,gm,bf,lease:lease*NEGM,council,room}}
 // the highest lease that still gives YES (verdict falls as the lease rises)
 function maxYesLease(u){if(!u.a.own_page||(inPJ(u.a)&&!u.btype))return null;const t=x=>decide({...u,lease:x,disc:0,noroom:true}).v==="YES";  // F8 judges the asking rent, not our offer
  if(!t(0))return-1;let lo=0,hi=Math.max(20000,u.lease*3);for(let k=0;k<22;k++){const mid=(lo+hi)/2;t(mid)?lo=mid:hi=mid}return lo}
-const beLease=(gm,adr,furn)=>gm*(K-BASE.clean/adr/A.stay)-BASE.util-BASE.net-furn/36;
+const beLease=(gm,adr,furn)=>gm*(K-BASE.clean/adr/A.stay)-BASE.util-BASE.net-furn*WEAR/36;
 function erf(x){const t=1/(1+0.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
 const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
 
@@ -396,16 +396,16 @@ function draw(){
  $("match").textContent=b?`${b.prop_name}: ${a.key} · ${b.n} of our listings in this building`:`${a.key} · ${a.n} of our listings in this area`;
  // the answer
  const my=maxYesLease(u),be=beLease(D.gm,a.adr,furn);
- const offer=D.council?"the council does not license short stays here":my===null?(be>0?`breaks even at ${rm(be)}`:"do not lease at any price"):my<0?"do not lease at any price":`offer up to ${rm(my)}`;
+ const offer=D.council?"the council does not license short stays here":my===null?(be>0?`breaks even at ${rm(be)}`:"do not lease at any price"):my<0?"do not lease at any price":`offer up to ${rm(my*NEGM)}`;
  $("h1").innerHTML=`<span class="pill ${VC(D.v)}">${LABEL[D.v]}</span> <span>${offer.charAt(0).toUpperCase()+offer.slice(1)}</span> <span class="ask">Asking ${rm(u.lease)}</span>`;
- const beg=(D.lease+BASE.util+BASE.net+furn/36)/(K-BASE.clean/a.adr/A.stay),bpct=Phi((Math.log(beg/D.bf)-Math.log(a.p50))/a.sigma);
+ const beg=(D.lease+BASE.util+BASE.net+furn*WEAR/36)/(K-BASE.clean/a.adr/A.stay),bpct=Phi((Math.log(beg/D.bf)-Math.log(a.p50))/a.sigma);
  const who=skill==="top"?"a top-quarter Airbnb":"a typical Airbnb";
  $("why").textContent=(D.bp<0?`At ${who} here it loses ${rm(-D.bp)} a month.`:`At ${who} here it makes ${rm(D.bp)} a month.`)
   +` To break even it must earn more than ${pct(bpct)} of local Airbnbs.`;
  // three numbers
  const med=skill==="top"?a.p75:a.p50,ratio=med/a.p50,HI={clean:A.cost.cleaning[2],util:A.cost.utilities[2],net:A.cost.internet[2]},LO={clean:A.cost.cleaning[0],util:A.cost.utilities[0],net:A.cost.internet[0]};
  const low=monthProfit(a.p25*ratio*D.bf,D.lease,a.adr,HI,furn*A.cost.furnishing[2]/15000),high=monthProfit(a.p75*ratio*D.bf,D.lease,a.adr,LO,furn*A.cost.furnishing[0]/15000);
- const cashm=D.bp+furn/36,pay=cashm>0?furn/cashm:Infinity;
+ const cashm=D.bp+furn*WEAR/36,pay=cashm>0?furn/cashm:Infinity;
  $("kp").innerHTML=`<div class="k"><div class="t">Profit a month</div><div class="n ${D.bp>=0?"v-YES":"v-NO"}">${rm(D.bp)}</div><div class="s">${rm(low)} to ${rm(high)} (bad to good case)</div></div>
   <div class="k"><div class="t">Repays furniture in 12 months</div><div class="n">${pct(D.p)}</div><div class="s">needs more than ${pct(D.cut)} to be worth the risk</div></div>
   <div class="k"><div class="t">Payback</div><div class="n">${isFinite(pay)?Math.round(pay)+" months":"never"}</div><div class="s">${rm(furn)} of furniture, 24-month lease</div></div>`;
@@ -424,7 +424,7 @@ function draw(){
  // breakdown, folded away
  const g=D.gm,stays=g/a.adr/A.stay;
  const rows=[["Airbnb income ("+(skill==="top"?"top-quarter":"median")+" unit, "+(u.rooms>=4?"4+":u.rooms)+" bedrooms)",g],["Airbnb host fee (15.5%)",-g*A.fee],["Maintenance (3%)",-g*A.maint],[`Cleaning (${stays.toFixed(1)} stays × RM ${BASE.clean})`,-BASE.clean*stays],
-  ["Utilities and internet",-(BASE.util+BASE.net)],[`Furniture used up (${rm(furn)} over 36 months)`,-furn/36],["Lease to the owner"+(u.disc>0?` (${pct(u.disc)} discount)`:""),-D.lease]];
+  ["Utilities and internet",-(BASE.util+BASE.net)],[`Furniture used up (${rm(furn)} over 36 months, 30% sold at the end)`,-furn*WEAR/36],["Lease to the owner ("+pct(1-NEGM)+" below asking"+(u.disc>0?`, then ${pct(u.disc)} more`:"")+")",-D.lease]];
  $("wf").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${rm(r[1])}</td></tr>`).join("")+`<tr class="tot"><td>Profit a month</td><td>${rm(D.bp)}</td></tr>`;
  const FR=fair(b,b?b.area:a.area,size,u.rooms);
  $("mnote").textContent=`Airbnb market: "${a.market}" (AirROI). Fair long-term rent for an empty unit like this: ${rm(FR.e)} (8 in 10 between ${rm(FR.e*Math.exp(FR.q[0]))} and ${rm(FR.e*Math.exp(FR.q[1]))}). `
@@ -463,9 +463,9 @@ function drawUnits(f,q){const r=UL.filter(u=>f==="CLOSE CALL"||u.verdict==="YES"
    <td>${pct(u.p)} <span style="color:var(--ink3)">(${pct(u.cut)})</span></td>
    <td class="lft rl">${u.rail?`${u.rail.approx?"≈ ":""}${esc(u.rail.n)}<span class="sub">${u.rail.d<1?Math.round(u.rail.d*1000)+" m":u.rail.d.toFixed(1)+" km"}${u.rail.approx?" from area centre":""}</span>`:""}</td>
    <td class="ck">${u.checks.map(esc).join("<br>")}</td></tr>`).join("");
- $("dnote").textContent="One row per listing, best profit first. Lease = asking rent (Mar 2023) raised by the DOSM rent index. Typical Airbnb income = the market's median, adjusted for bedrooms. Other costs = Airbnb fee 15.5%, maintenance 3%, cleaning, utilities RM 350, internet RM 99 and furniture used up (RM 15,000 over 36 months). Payback = months of cash to earn back the furnishing. Payback chance = chance 12 months of cash repays the furnishing; YES needs it above the cutoff (loss if wrong ÷ (loss + gain)) and profit ≥ 0. Furnishing is the screen's base case, the same for every unit; change it in Screen a unit. Click a row to open it there."+(PL?" Our plan (notebook 03): lease signed 15% below asking, cleaning RM 69 a stay, furnishing RM 9,000; untested with owners, and the YES list is still the screen's base-case list.":"")+" Money in = furnishing + deposits (3.5 months' lease, refundable) + RM 500 setup a unit. Return a year = 12 months' profit after furniture wear ÷ money in."}
+ $("dnote").textContent="One row per listing, best profit first. Lease = asking rent (Mar 2023) raised by the DOSM rent index, signed 10% below asking (assumption). Typical Airbnb income = the market's median, adjusted for bedrooms. Other costs = Airbnb fee 15.5%, maintenance 3%, cleaning RM 69 a stay (4 nights a stay), utilities RM 300, internet RM 89 and furniture used up (RM 15,000 over 36 months, 30% sold at the end). Payback = months of cash to earn back the furnishing. Payback chance = chance 12 months of cash repays the furnishing; YES needs it above the cutoff (loss if wrong ÷ (loss + gain)) and profit ≥ 0. Furnishing is the screen's base case, the same for every unit; change it in Screen a unit. Click a row to open it there."+(PL?" Our plan (notebook 03): the base case with 5 more points of occupancy than the market median; not yet tested, and the YES list is still the screen's base-case list.":"")+" Money in = furnishing + deposits (3.5 months' lease, refundable) + RM 500 setup a unit. Return a year = 12 months' profit after furniture wear ÷ money in."}
 $("dt").addEventListener("click",e=>{const tr=e.target.closest("tr.u");if(!tr)return;const u=UL[+tr.dataset.i];
- $("where").value=u.prop_name;$("rooms").value=String(Math.min(4,u.rooms));$("ask").value=$("askr").value=u.lease;$("size").value=u.size;
+ $("where").value=A.bregion[u.prop_name]===u.region?u.prop_name:findArea(u.area,u.region).key;$("rooms").value=String(Math.min(4,u.rooms));$("ask").value=$("askr").value=u.ask_l;$("size").value=u.size;
  document.querySelector('.tabs button[data-p="check"]').click();draw();window.scrollTo(0,0)});
 function drawDeals(){const f=$("dv").value,q=$("dq").value.trim().toLowerCase();
  if(f!=="ALL")return drawUnits(f,q);$("ukp").innerHTML=allTile;
@@ -486,16 +486,18 @@ draw();
 }</script></body></html>"""
 
 
-# Notebook 03's money assumptions (ASSUME): deposit 3.5 months, setup RM 500 a unit; "our plan" cost levers.
-PLAN = {"lease": 0.85, "clean": 69, "furn": 9000}
-K_NET = 1 - 0.155 - 0.03  # income kept after the Airbnb host fee and maintenance
+# Notebook 03's money assumptions (ASSUME): deposit 3.5 months, setup RM 500 a unit. "Our plan" = the base case plus
+# 5 points of occupancy (untested; notebook 03's plan case). Base costs as in notebook 14 (12 Dec).
+PLAN_OCC = 5
+LEASE_K, WEAR = A["neg"][0] / 2 + A["neg"][1] / 2, 1 - A["resale"]
+OCC = {r["market"]: float(r["occupancy_pct"]) for r in csv.DictReader(open(ROOT / "data" / "external" / "airbnb_markets.csv"))}
 
 
 def build_units():
     """YES and close-call listings from notebook 14's output (reports/arbitrage_screen.csv), one row per listing.
     Read only: no number is re-modelled. Typical income is recovered exactly from the screen's linear profit formula
-    (profit = income x margin - fixed costs), using its base costs: utilities 350, internet 99, furnishing 15,000 / 36."""
-    fixed = 350 + 99 + 15000 / 36
+    (profit = income x margin - fixed costs), using its base costs (utilities, internet, furniture used up net of resale)."""
+    fixed = A["cost"]["utilities"][1] + A["cost"]["internet"][1] + 15000 * WEAR / 36
     bps = {r[0]: (r[S["building_cols"].index("psf")], r[S["building_cols"].index("n")]) for r in S["buildings"]}
     out = []
     with open(ROOT / "reports" / "arbitrage_screen.csv", newline="") as f:
@@ -503,6 +505,8 @@ def build_units():
             if r["verdict"] not in ("YES", "CLOSE CALL"):
                 continue
             lease, bp, be = float(r["lease"]), float(r["base_profit"]), float(r["be_gross"])
+            ask_l = lease
+            lease = lease * LEASE_K                    # the lease we pay (asking x 0.90), as in the screen's profit
             c = lease + fixed
             gross = be * (bp + c) / c
             psf, n = bps.get(r["prop_name"], (None, 0))
@@ -526,13 +530,12 @@ def build_units():
                         round(rent), round(lease, 2), round(gross), round(bp, 1), round(float(r["max_lease_p50"])),
                         round(float(r["p_payback"]), 3), round(float(r["cutoff"]), 3), round(float(r["edge_rm"])),
                         int(float(r["n_building"])), r["market"], checks,
-                        # our-plan costs (notebook 03 PLAN): lease 15% below asking, cleaning RM 69 a stay, furnishing RM 9,000
-                        round(bp + (1 - PLAN["lease"]) * lease + (1 - PLAN["clean"] / 100) * gross * (K_NET - c / be)
-                              + (15000 - PLAN["furn"]) / 36, 1)])
+                        # our plan: income x (occupancy + 5) / occupancy; each extra RM of income keeps the margin c / be
+                        round(bp + gross * PLAN_OCC / OCC.get(r["market"], OCC["Kuala Lumpur"]) * c / be, 1), round(ask_l, 2)])  # no market page: KL city occupancy
     out.sort(key=lambda u: -u[10])
     return {"cols": ["prop_name", "area", "region", "verdict", "rooms", "size", "fur", "rent", "lease", "gross", "profit",
-                     "max_lease", "p", "cut", "edge", "n_bld", "market", "checks", "plan"], "rows": out, "furn": 15000, "fixed": fixed,
-            "dep": 3.5, "setup": 500, "plan_lease": PLAN["lease"], "plan_furn": PLAN["furn"]}
+                     "max_lease", "p", "cut", "edge", "n_bld", "market", "checks", "plan", "ask_l"], "rows": out, "furn": 15000, "fixed": fixed,
+            "dep": 3.5, "setup": 500, "plan_lease": 1, "plan_furn": 15000}
 
 
 UNITS = build_units()

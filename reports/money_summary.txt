@@ -1,54 +1,56 @@
 # Money case: a 5-unit pilot in two tranches
 
-Pool: 37 YES listings in 25 buildings (deal screen, rule: a loss at the base case is always NO). Exact-name market: 31; same council: 1; nearest town: 5.
+Pool: 722 YES listings in 305 buildings (deal screen, rule: a loss at the base case is always NO). Exact-name market: 617; same council: 16; nearest town: 89.
 
 ## Results over 24 months (10,000 pilots per case; 10th / 50th / 90th percentile)
 
 | Case | What it assumes | Tranche 2 goes ahead | Units that hit the stop rule (avg) | Maximum cash needed (RM) | Cash at month 24, incl. deposits and furniture at 30% (RM) |
 |---|---|---|---|---|---|
-| Low | average host; lease at asking; high costs (cleaning RM 250, furnishing RM 25k); slow start; founders' time costed | 28% | 1.3 | 91,139 / 109,454 / 230,462 | -189,068 / -104,400 / -31,659 |
-| Base | average host; lease 0-5% below asking; costs drawn low-high; staff RM 3k a month | 30% | 1.3 | 33,492 / 56,648 / 85,670 | -60,765 / -35,982 / 226,045 |
-| High | top-quarter host; lease 15% below asking; low costs (furnishing RM 9k) | 62% | 0.8 | 1,433 / 21,493 / 40,778 | -29,846 / 264,294 / 1,094,979 |
+| Low | average host; lease at asking; high costs (cleaning RM 250, furnishing RM 25k); slow start; founders' time costed | 27% | 1.3 | 95,578 / 108,601 / 266,424 | -227,434 / -106,213 / -70,796 |
+| Base | average host; lease 10% below asking; costs drawn low-high around the 12 Dec base; staff RM 3k a month | 31% | 1.3 | 35,421 / 56,709 / 90,872 | -59,144 / -39,199 / 165,055 |
+| High | top-quarter host; lease 15% below asking; low costs (furnishing RM 9k) | 59% | 0.9 | 9,334 / 24,427 / 45,611 | -35,118 / 125,956 / 703,895 |
 
-Tool forecast check on tranche-1 units, months 4-6 (reported, not a gate): low case: 15% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; base case: 15% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; high case: 12% within ±20% of the tool's median forecast, 41% inside its 25th-75th range.
+Tool forecast check on tranche-1 units, months 4-6 (reported, not a gate): low case: 15% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; base case: 16% within ±20% of the tool's median forecast, 50% inside its 25th-75th range; high case: 13% within ±20% of the tool's median forecast, 41% inside its 25th-75th range.
 The ±20% test was planned as a gate (checkpoint 4, improvement 2). It cannot be one: the tool forecasts the market's median unit, and the market's own spread (25th-75th = 0.45x-1.94x the median) puts most units outside ±20% even when the tool is right. The pilot reports both measures; the gate uses break-even only.
 
-Sensitivity, base case with no paid staff (founders unpaid): cash at month 24 -38,191 / -12,605 / 294,809. Overheads decide the case at 5 units.
+Sensitivity, base case with no paid staff (founders unpaid): cash at month 24 -36,707 / -15,764 / 227,689. Overheads decide the case at 5 units.
 
 ## The ask (Sean, 9 Dec): the first 2 units only
 
 - **We ask for RM 140,000**: 2 units + 7 months of overheads = the low case's 90th-percentile cash need for tranche 1 + 20%, rounded up to RM 10,000.
-- **At month 7 we decide.** Gate: both units at or above break-even on season-adjusted revenue in months 4-6. Chance it passes: low 29% / base 30% / high 62%. If it passes we raise a later round (RM 140,000 for 3 more units); if not, we wind down.
-- **Value of the RM 140,000 at month 7**, as if wound down (deposits back, furniture at 30%), 10th / 50th / 90th: low -112,184 / -97,096 / -51,537; base -59,109 / -35,624 / 35,693; high -29,612 / 21,094 / 175,594.
-- **Maximum loss** (worst 1 in 100 low-case pilots): **RM 118,900** of the RM 140,000.
-- For reference, the full 5-unit plan over 24 months (both rounds, RM 280,000): table above; worst 1 in 100 low-case loss RM 293,578.
+- **At month 7 we decide.** Gate: both units at or above break-even on season-adjusted revenue in months 4-6. Chance it passes: low 28% / base 30% / high 59%. If it passes we raise a later round (RM 180,000 for 3 more units); if not, we wind down.
+- **Value of the RM 140,000 at month 7**, as if wound down (deposits back, furniture at 30%), 10th / 50th / 90th: low -111,327 / -100,264 / -67,330; base -56,960 / -38,357 / 14,613; high -34,732 / 1,007 / 109,213.
+- **Maximum loss** (worst 1 in 100 low-case pilots): **RM 118,148** of the RM 140,000.
+- For reference, the full 5-unit plan over 24 months (both rounds, RM 320,000): table above; worst 1 in 100 low-case loss RM 308,092.
 - What investors buy: proof of whether we can run like a top-quarter host, and the data no portal has: actual nightly rates, occupancy, cleaning cost and agreed leases per building, plus a live test of the tool's forecast.
 
 ## Our plan: average demand, our cost levers (added 10 Dec)
 
-Lease 15% below asking (untested with owners), furnishing RM 9,000, cleaning RM 69 a stay (to be checked), utilities and internet at base. Demand stays at the market median.
-- 5-unit plan with the gate, cash at month 24 incl. deposits and furniture at 30%: -45,114 / -17,433 / 350,082; gate passes 32%.
-- First 2 units, value at month 7: -44,856 / -19,623 / 58,992.
+Base costs and lease (10% below asking), plus 5 points of occupancy above the market median (untested; the pilot measures it).
+- 5-unit plan with the gate, cash at month 24 incl. deposits and furniture at 30%: -54,134 / -30,197 / 262,208; gate passes 36%.
+- First 2 units, value at month 7: -52,718 / -31,630 / 34,622.
 
 ## Sizing without a gate: best units first (added 10 Dec; 2,000 runs per case and size)
 
-Shortlist: 25 buildings after one-per-building matching and dropping area-only names (from 25 YES building names; key and shrinkage from notebook 14). Shrunk base profit of the n-th best unit: n=5: RM 353, n=10: RM 183, n=20: RM 129.
+Shortlist: 305 buildings after one-per-building matching and dropping area-only names (from 305 YES building names; key and shrinkage from notebook 14). Shrunk base profit of the n-th best unit: n=5: RM 826, n=10: RM 582, n=20: RM 432, n=40: RM 294.
 
 Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 10,000. Multiple = (ask + cash at month 24 incl. deposits and furniture at 30%) / ask, median.
 
 | Units | Ask (RM) | Low: multiple (10th-90th) | Base: multiple (10th-90th) | Plan: multiple (10th-90th) | High: multiple (10th-90th) | Plan: profit a month by months 22-24, median (RM) |
 |---|---|---|---|---|---|---|
-| 5 | 370,000 | 0.62x (0.25-1.51) | 1.30x (0.80-2.43) | 1.56x (0.96-2.80) | 2.72x (1.54-5.09) | 10,111 |
-| 10 | 460,000 | 0.75x (0.30-1.68) | 1.60x (0.96-2.76) | 1.97x (1.26-3.24) | 3.80x (2.35-6.35) | 21,899 |
-| 20 | 750,000 | 0.91x (0.49-1.64) | 1.74x (1.16-2.61) | 2.10x (1.49-3.13) | 4.20x (2.90-6.27) | 44,663 |
+| 5 | 350,000 | 0.78x (0.27-1.87) | 1.55x (0.92-3.01) | 1.81x (1.03-3.44) | 2.99x (1.68-5.80) | 13,993 |
+| 10 | 430,000 | 1.01x (0.41-2.10) | 1.99x (1.21-3.41) | 2.46x (1.45-4.14) | 4.17x (2.61-6.90) | 33,747 |
+| 20 | 740,000 | 1.05x (0.57-1.83) | 2.04x (1.37-3.02) | 2.43x (1.66-3.63) | 4.23x (2.93-6.15) | 62,735 |
+| 40 | 1,230,000 | 0.81x (0.49-1.32) | 1.73x (1.30-2.38) | 2.08x (1.58-2.87) | 3.70x (2.78-5.00) | 118,125 |
 
 Use of funds (the low-case run at the 90th-percentile need; lines add up to the ask): deposits, furniture and setup for units started by the month of peak need; staff, software and insurance (and founders' time, low case) to that month; unit operations = rent and running costs minus guest income and exit refunds to that month; buffer = ask minus that need.
 
 | Units | Deposits | Furniture | Setup | Overheads | Unit operations | Buffer | Peak month |
 |---|---|---|---|---|---|---|---|
-| 5 | 18,026 | 125,000 | 2,500 | 199,200 | -42,308 | 67,582 | 24 |
-| 10 | 39,397 | 250,000 | 5,000 | 190,900 | -108,287 | 82,990 | 23 |
-| 20 | 67,823 | 500,000 | 10,000 | 91,300 | -50,025 | 130,901 | 11 |
+| 5 | 18,026 | 125,000 | 2,500 | 199,200 | -60,224 | 65,498 | 24 |
+| 10 | 41,252 | 250,000 | 5,000 | 41,500 | 17,638 | 74,610 | 5 |
+| 20 | 81,579 | 500,000 | 10,000 | 91,300 | -68,225 | 125,346 | 11 |
+| 40 | 153,122 | 1,000,000 | 20,000 | 226,000 | -378,384 | 209,262 | 20 |
 
 Read: pick the size where the plan and base multiples stop rising. Limits: the best units are ranked on area-level demand; the top-20 hand check (docs/ideation/arbitrage/hand_check_top20.csv) must clear them first; owners must accept the lease offer; signing 2 units a month is an assumption.
 
@@ -64,8 +66,7 @@ Read: pick the size where the plan and base multiples stop rising. Limits: the b
 - ramp: (0.6, 3)
 - gate_band: 0.2
 - seed_buffer: 0.2
-- plan_lease: 0.85
-- plan_cleaning: 69
+- plan_occ_points: 5
 - sign_per_month: 2
 - units_per_coordinator: 25
 - marketing_share: 0.07
@@ -78,29 +79,35 @@ Read: pick the size where the plan and base multiples stop rising. Limits: the b
 
 ## Scale run: 430 units (added 10 Dec; 300 runs per case)
 
-Units drawn with replacement from the 37 YES units (future YES units assumed to look like today's); 24 signed a month, all live by month 18; 1 coordinator per 25 units; marketing 7% of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
+Units drawn with replacement from the 722 YES units (future YES units assumed to look like today's); 24 signed a month, all live by month 18; 1 coordinator per 25 units; marketing 7% of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
 
 
-Units at month 24 (median of runs): low: 199 of 430 ended by the stop rule, 231 still running, guest income in year 2 RM 23,783,041; base: 196 of 430 ended by the stop rule, 234 still running, guest income in year 2 RM 24,893,805; plan: 184 of 430 ended by the stop rule, 246 still running, guest income in year 2 RM 25,411,524; high: 91 of 430 ended by the stop rule, 339 still running, guest income in year 2 RM 53,781,011.
+## Regulation shock and the RM 20 m structure (added 12 Dec; 300 runs a case)
+
+Short stays banned in every unit at month 12; leases run to month 24; units re-let by the month at 85% of asking (base) or 70% (low case). Cash at month 24, median: base RM -2,291,699 (100% of runs lose), low RM -7,395,817 (100% lose). Low-case 90th-percentile need RM 9,964,318; with +20% minus the ask: reserve RM 0.
+
+Raise RM 20,000,000 = KL operations (the ask) RM 13,800,000 + stress contingency RM 1,100,000 + regulation reserve RM 0 + capability RM 1,000,000 + Johor Bahru option (year 2, gated) RM 4,100,000. Only the ask is expected to be drawn; the rest is called only if its trigger happens, and is otherwise returned.
+
+Units at month 24 (median of runs): low: 204 of 430 ended by the stop rule, 226 still running, guest income in year 2 RM 16,788,788; base: 193 of 430 ended by the stop rule, 237 still running, guest income in year 2 RM 17,838,595; plan: 169 of 430 ended by the stop rule, 261 still running, guest income in year 2 RM 21,391,532; high: 98 of 430 ended by the stop rule, 332 still running, guest income in year 2 RM 36,248,950.
 
 Payback of the money drawn from operating cash (month cumulative cash returns to zero; after month 24, extrapolated at the months 22-24 run rate, leases assumed to renew on the same terms):
 
 | Case | Median month | Paid back by month 36 | By month 48 | Never (run rate <= 0) | Run rate, months 22-24 (RM a month) |
 |---|---|---|---|---|---|
-| low | 37 | 43% | 98% | 0% | 476,973 |
-| base | 20 | 100% | 100% | 0% | 773,734 |
-| plan | 12 | 100% | 100% | 0% | 983,493 |
-| high | 5 | 100% | 100% | 0% | 2,452,074 |
-Ask: RM 12,500,000.
+| low | 51 | 0% | 32% | 0% | 316,221 |
+| base | 21 | 100% | 100% | 0% | 633,028 |
+| plan | 19 | 100% | 100% | 0% | 809,214 |
+| high | 7 | 100% | 100% | 0% | 1,644,621 |
+Ask: RM 13,800,000.
 
 | Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |
 |---|---|---|---|
-| low | 0.72x (0.61-0.87) | -3,506,736 | 98% |
-| base | 1.49x (1.35-1.68) | 6,105,919 | 0% |
-| plan | 2.00x (1.81-2.23) | 12,522,333 | 0% |
-| high | 4.06x (3.65-4.49) | 38,205,130 | 0% |
+| low | 0.57x (0.49-0.66) | -6,001,267 | 100% |
+| base | 1.28x (1.17-1.41) | 3,883,220 | 0% |
+| plan | 1.56x (1.40-1.73) | 7,669,131 | 0% |
+| high | 2.76x (2.51-3.01) | 24,330,534 | 0% |
 
-Stress (low case; income per listing x0.818; marketing 10%; 18 leases a month; units from the weaker 18 of 37 YES): 90th-percentile need RM 11,083,555; with +20%: RM 13,400,000. Contingency over the scale ask: RM 900,000. Cash at month 24, median: RM -7,632,907; runs that lose money: 100%.
+Stress (low case; income per listing x0.818; marketing 10%; 18 leases a month; units from the weaker 361 of 722 YES): 90th-percentile need RM 12,359,035; with +20%: RM 14,900,000. Contingency over the scale ask: RM 1,100,000. Cash at month 24, median: RM -9,258,424; runs that lose money: 100%.
 
-Use of funds (low-case run at the 90th-percentile need): deposits 1,689,750, furniture 10,750,000, setup 215,000, overheads 1,067,400, marketing 1,198,824, operations -4,524,349, buffer 2,103,374, peak_month 18.
+Use of funds (low-case run at the 90th-percentile need): deposits 1,403,141, furniture 10,750,000, setup 215,000, overheads 1,067,400, marketing 779,239, operations -2,795,246, buffer 2,380,465, peak_month 18.
 Limits: 430 YES units do not exist in today's data (37 do); drawing with replacement repeats them and ignores that each new unit tends to be worse than the last; 24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds 430 listings to it.

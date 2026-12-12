@@ -4,8 +4,8 @@ Decided at checkpoint 2 (D2 + 11 improvements); framing (Sean, 9 Dec): selective
 saying NO and setting the maximum lease we would sign.
 
   D1  Monthly profit = gross x (1 - 15.5% host fee - 3% maintenance) - cleaning x stays - utilities - internet
-      - furnishing / 36 - lease.  Stays = gross / nightly rate / 2.5 nights (assumption). Lease = asking rent (Mar 2023)
-      x CPI uplift x negotiation (0.95-1.00, assumption). Deposit (3.5 months) = cash tied up, not a cost.
+      - furnishing x 70% / 36 (30% resold) - lease.  Stays = gross / nightly rate / 4 nights (12 Dec; was 2.5). Lease = asking
+      rent (Mar 2023) x CPI uplift x 0.90 (10% below asking, assumption; was 0.95-1.00). Deposit (3.5 months) = cash tied up, not a cost.
       Gross = market median monthly revenue x bedroom factor x month-of-year factor (AirROI; Stage C for areas without
       their own market page). Costs cited in docs/ideation/arbitrage/costs.md.
   D2  Monte Carlo (seed 42): which listing we turn out to be (lognormal fitted to the market's 25th/50th/75th),
@@ -56,10 +56,14 @@ from condo_rent.clean import area_only_name, building_key, strata_type_ok  # noq
 EXT = ROOT / "data" / "external"
 FAST = "--fast" in sys.argv
 CPI = json.loads((ROOT / "tool" / "model_params.json").read_text())["cpi_uplift"]
-FEE, MAINT, STAY, MONTHS = 0.155, 0.03, 2.5, 12
+# 12 Dec cost update (decisions.md; docs/ideation/arbitrage/costs.md). Before: 2.5 nights a stay, cleaning 70/100/250,
+# utilities 250/350/450, internet 89/99/139, furniture written off to zero, lease 0.95-1.00 x asking.
+FEE, MAINT, STAY, MONTHS = 0.155, 0.03, 4.0, 12   # 4 nights a stay: KL averages 4.6 (Airbtics) and 4.8-5.5 (bnbcalc); 4 is below both
 COST = {  # low, base, high (docs/ideation/arbitrage/costs.md)
-    "cleaning": (70, 100, 250), "utilities": (250, 350, 450), "internet": (89, 99, 139), "furnishing": (9000, 15000, 25000)}
-NEG = (0.95, 1.00)       # agreed lease / asking rent (assumption)
+    "cleaning": (50, 69, 100), "utilities": (250, 300, 450), "internet": (89, 89, 139), "furnishing": (9000, 15000, 25000)}
+NEG = (0.90, 0.90)       # agreed lease / asking rent: 10% below asking (assumption: an owner's agent fee + empty months)
+LEASE_K = sum(NEG) / 2   # the base case's lease factor
+RESALE = 0.30            # furniture sold for 30% at the end (costs.md; the money model already used it)
 Z75 = norm.ppf(0.75)
 out = []
 
@@ -148,14 +152,15 @@ d["edge_rm"] = d.fair_rent - d.lease
 
 
 # ------------------------------------------------------------------ D1 deterministic base case
-def month_profit(g, lease, adr, clean=100, util=350, net=99, furn=15000):
-    """Accounting profit for one month at gross g."""
-    return g * (1 - FEE - MAINT) - clean * g / adr / STAY - util - net - furn / 36 - lease
+def month_profit(g, lease, adr, clean=69, util=300, net=89, furn=15000, k=LEASE_K, resale=RESALE, stay=STAY):
+    """Accounting profit for one month at gross g. `lease` is the asking lease (2026); we pay k x lease.
+    Furniture is used up over 36 months, net of what it sells for at the end."""
+    return g * (1 - FEE - MAINT) - clean * g / adr / stay - util - net - furn * (1 - resale) / 36 - lease * k
 
 
-def be_gross(lease, adr, clean=100, util=350, net=99, furn=15000):
+def be_gross(lease, adr, clean=69, util=300, net=89, furn=15000, k=LEASE_K, resale=RESALE, stay=STAY):
     """Gross a month at which accounting profit is zero."""
-    return (lease + util + net + furn / 36) / (1 - FEE - MAINT - clean / adr / STAY)
+    return (lease * k + util + net + furn * (1 - resale) / 36) / (1 - FEE - MAINT - clean / adr / stay)
 
 
 d["g50"] = d.p50 * d.bed_factor
@@ -163,14 +168,17 @@ d["base_profit"] = month_profit(d.g50, d.lease, d.adr)
 d["be_gross"] = be_gross(d.lease, d.adr)
 d["sigma"] = (np.log(d.p75) - np.log(d.p25)) / (2 * Z75)
 d["be_pctile"] = norm.cdf((np.log(d.be_gross / d.bed_factor) - np.log(d.p50)) / d.sigma)
-d["max_lease_p50"] = d.g50 * (1 - FEE - MAINT - 100 / d.adr / STAY) - 350 - 99 - 15000 / 36
-d["max_lease_p75"] = d.p75 * d.bed_factor * (1 - FEE - MAINT - 100 / d.adr / STAY) - 350 - 99 - 15000 / 36
+_FIX = 300 + 89 + 15000 * (1 - RESALE) / 36   # base utilities + internet + furniture used up (lease we pay = max)
+d["max_lease_p50"] = d.g50 * (1 - FEE - MAINT - 69 / d.adr / STAY) - _FIX
+d["max_lease_p75"] = d.p75 * d.bed_factor * (1 - FEE - MAINT - 69 / d.adr / STAY) - _FIX
 
 # ------------------------------------------------------------------ D4 hand check (decisions.md, 9 Dec)
-hc = month_profit(1830, 1341, 213)
+OLD = dict(clean=100, util=350, net=99, k=1.0, resale=0.0, stay=2.5)   # the 9 Dec costs the hand check was done with
+hc = month_profit(1830, 1341, 213, **OLD)
 say("", "## D4 Hand check (Cheras KL, 900 sq ft, lease RM 1,341, median gross RM 1,830, bedroom factor 1)", "",
     f"- Formula here: RM {hc:,.0f} a month; hand check in decisions.md: RM -1,059. Difference RM {abs(hc + 1059):,.0f} "
-    f"({'within' if abs(hc + 1059) <= 150 else 'OUTSIDE'} RM 150). Break-even gross RM {be_gross(1341, 213):,.0f}.")
+    f"({'within' if abs(hc + 1059) <= 150 else 'OUTSIDE'} RM 150). Break-even gross RM {be_gross(1341, 213, **OLD):,.0f} (9 Dec costs); "
+    f"with the 12 Dec costs the same unit makes RM {month_profit(1830, 1341, 213):,.0f}.")
 
 
 # ------------------------------------------------------------------ D2 Monte Carlo
@@ -213,7 +221,7 @@ def simulate(n_draw, seed=SEED, demand="p50", lease_mult=1.0, ramp=False, kl_cit
         gain[i] = G[win].mean() if win.any() else 0.0
         cut[i] = loss[i] / (loss[i] + gain[i]) if gain[i] > 0 else 1.0
         if extra:
-            yr = cash - costs["furnishing"] * MONTHS / 36
+            yr = cash - costs["furnishing"] * (1 - RESALE) * MONTHS / 36
             m12[i], plose[i], med12[i] = yr.mean(), (yr < 0).mean(), np.median(yr)
     return (p, cut, gain, loss, m12, plose, med12) if extra else (p, cut, gain, loss)
 
@@ -351,7 +359,7 @@ d["profit_shrunk"] = w_b * d.base_profit + (1 - w_b) * yes_med
 # YES units
 y = d[d.verdict == "YES"]
 if len(y):
-    pay = 15000 / np.maximum(y.base_profit + 15000 / 36, 1)
+    pay = 15000 / np.maximum(y.base_profit + 15000 * (1 - RESALE) / 36, 1)
     say("", "## E3 YES units", "",
         f"- {len(y):,} listings in {y.bkey.nunique():,} buildings. Base profit: median RM {y.base_profit.median():,.0f} "
         f"a month (10th-90th RM {y.base_profit.quantile(.1):,.0f}-{y.base_profit.quantile(.9):,.0f}).",
@@ -385,10 +393,10 @@ say("", "Read: the rule's picks that lose money at the base case are the units a
 # ------------------------------------------------------------------ D5 sensitivities
 if not FAST:
     say("", "## D5 Sensitivities (share of YES per 100 listings)", "", "| Case | YES per 100 | Close call per 100 |", "|---|---|---|")
-    say(f"| Base (median demand, asking lease × 0.95-1.00) | {(d.verdict == 'YES').mean() * 100:.1f} | {(d.verdict == 'CLOSE CALL').mean() * 100:.1f} |")
+    say(f"| Base (median demand, asking lease × 0.90) | {(d.verdict == 'YES').mean() * 100:.1f} | {(d.verdict == 'CLOSE CALL').mean() * 100:.1f} |")
     for name, kw, gross_mult in [("Top-quarter host (p75 demand)", dict(demand="p75"), d.p75 / d.p50),
                                  ("Lease at 90th percentile (+15%)", dict(lease_mult=1.15), 1.0),
-                                 ("Lease negotiated 15% below asking", dict(lease_mult=0.85), 1.0),
+                                 ("Lease negotiated 15% below asking", dict(lease_mult=0.85 / LEASE_K), 1.0),
                                  ("Ramp-up: 60% of gross in months 1-3", dict(ramp=True), 1.0),
                                  ("KL areas at the KL city median", dict(kl_city=True), 1.0)]:
         pp, cc, _, _ = simulate(N, **kw)
@@ -421,7 +429,7 @@ if not FAST:
         ("Lease every listing", ~bar)]
     say("", "## G The decision tested against simple rules, in RM (10 Dec)", "",
         "Each policy leases the units it picks (all policies obey the Petaling Jaya council rule, F7). Year-1 result "
-        "= 12 months of operating cash minus 12 months of furniture used up (RM 15,000 over 36 months), over the same "
+        "= 12 months of operating cash minus 12 months of furniture used up (RM 15,000 over 36 months, 30% back at the end), over the same "
         f"{N:,} simulated years per unit. 'Typical' = median year; 'average' includes the few very good years (the "
         "income spread has a long upper tail). 'Loses money' = chance the year is negative, averaged over the picked "
         "units. This is not an outcome test (no unit has run yet): it shows what each rule costs under the stated "
@@ -507,7 +515,7 @@ if not FAST:
     ml = ml[ml.n >= 50]
     params = dict(
         made_by="notebooks/14_arbitrage_screen.py", seed=SEED, n_draws=N, months=MONTHS, fee=FEE, maint=MAINT, stay=STAY,
-        cost=COST, neg=NEG, cpi_uplift=CPI, flip_band=0.02, close_band=0.10, lease_term=24,
+        cost=COST, neg=NEG, resale=RESALE, cpi_uplift=CPI, flip_band=0.02, close_band=0.10, lease_term=24,
         draws_b64=base64.b64encode(raw).decode(), draws_sha256=hashlib.sha256(raw).hexdigest(),
         areas=areas, deal_cols=list(bl.columns), deals=bl.round(3).astype(object).where(bl.notna(), None).values.tolist(),
         counts=counts, max_lease=ml.round(0).values.tolist(), max_lease_cols=list(ml.columns),

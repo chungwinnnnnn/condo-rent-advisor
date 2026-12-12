@@ -16,9 +16,7 @@ How it works (every assumption is in ASSUME with its source or the word "assumpt
 
 Added 10 Dec (Sean: keep case A, maximise profit with levers we control; a simple ask with no gate). Run AFTER the
 existing simulations with the same random stream, so every earlier number is unchanged:
-- "Our plan" case: average (median) demand, as in the base case, but our cost levers: lease signed 15% below asking
-  (the maximum-lease offer; owners accepting it is NOT tested), furnishing RM 9k (low end, costs.md), cleaning RM 69 a
-  stay (AirROI median for company-run listings, from a search result; a teammate must check it by hand).
+- "Our plan" case (changed 12 Dec): the base case plus 5 points of occupancy above the market median (untested).
 - Sizing curve, no gate: N = 5, 10, 20, 40 units taken best-first, one per building. Each unit's base profit is shrunk
   toward the YES median by its building's listing count (w = n / (n + 3), assumption; computed in notebook 14), because ranking by an estimate
   favours estimates that are too high. Building names are matched ignoring case, punctuation, word order and the
@@ -47,7 +45,10 @@ A = json.loads((ROOT / "tool" / "arbitrage_params.json").read_text())
 S = pd.read_csv(ROOT / "reports" / "arbitrage_screen.csv")
 AREA = {(a["area"], a["region"]): a for a in A["areas"]}
 FEE, MAINT, STAY = A["fee"], A["maint"], A["stay"]
-C = A["cost"]
+C = A["cost"]   # base costs from notebook 14 (12 Dec: cleaning 69, utilities 300, internet 89, 4 nights a stay)
+# Low case keeps the cautious costs from before 12 Dec (the old high ends), so the ask is sized on the old worst case.
+LOWC = dict(cleaning=250, utilities=450, internet=139, furnishing=25000)
+OCC = pd.read_csv(ROOT / "data" / "external" / "airbnb_markets.csv").drop_duplicates("market").set_index("market").occupancy_pct.to_dict()
 
 ASSUME = {
     "deposit_months": 3.5,                     # costs.md: 2 + 0.5 utility + 1 advance, as usual in KL/Selangor
@@ -60,8 +61,7 @@ ASSUME = {
     "ramp": (0.6, 3),                          # low case: 60% of gross in the first 3 months
     "gate_band": 0.20,                         # tranche-2 gate: revenue within +/-20% of the tool's forecast
     "seed_buffer": 0.20,                       # seed = 90th-percentile maximum cash need (low case) + 20%
-    "plan_lease": 0.85,                        # our plan: lease signed 15% below asking (max-lease offer; untested)
-    "plan_cleaning": 69,                       # AirROI KL management companies page: median cleaning fee of company-run KL listings, Dec 2025-Nov 2026 (checked 12 Dec)
+    "plan_occ_points": 5,                      # our plan (12 Dec): 5 points of occupancy above the market median (untested; the pilot measures it)
     "sign_per_month": 2,                       # assumption: units signed and live per month
     "units_per_coordinator": 25,               # vendor heuristic: 20-35 units per coordinator (Smoobu, Hostfully)
     "marketing_share": 0.07,                   # scale run: marketing at 7% of guest income (SBA 7-8% for firms under $5m, via Buildium)
@@ -69,7 +69,7 @@ ASSUME = {
     "demand_stress": 1.0205 / 1.248,           # stress: income per listing if supply +24.8% and revenue +2.05% repeat (Airbtics 2025)
     "pace_stress": 18,                         # stress: leases signed a month, all 430 live by month 24 (assumption)
 }
-PLAN = dict(demand="p50", lease=(ASSUME["plan_lease"], ASSUME["plan_lease"]), costs="plan", ramp=False, founders=False)
+PLAN = dict(demand="p50", lease=tuple(A["neg"]), costs="plan", ramp=False, founders=False, occ=ASSUME["plan_occ_points"])
 CASES = {
     # demand multiple on the median, lease multiple on asking, costs (cleaning, utilities, internet, furnishing), ramp
     "low":  dict(demand="p50", lease=(1.00, 1.00), costs="high", ramp=True,  founders=True),
@@ -107,31 +107,38 @@ def draw_unit(u, case, rng):
     a = AREA[(u.area, u.region)]
     bf = a["bed"][min(max(int(u.rooms), 1), 4) - 1]
     med = a["p50"] * (a["p75"] / a["p50"] if case["demand"] == "p75" else 1.0) * bf
+    if case.get("occ"):                                        # plan: income x (occupancy + points) / occupancy
+        med = med * (OCC[u.market] + case["occ"]) / OCC[u.market]
     k = rng.standard_normal()
     lease = u.lease * rng.uniform(*case["lease"])
     if case["costs"] == "plan":
-        clean, util, net, furn = ASSUME["plan_cleaning"], C["utilities"][1], C["internet"][1], C["furnishing"][0]
+        clean, util, net, furn = (C[c][1] for c in ["cleaning", "utilities", "internet", "furnishing"])
     elif case["costs"] == "draw":
         clean, util, net, furn = (rng.triangular(*C[c]) for c in ["cleaning", "utilities", "internet", "furnishing"])
     else:
-        j = 2 if case["costs"] == "high" else 0
-        clean, util, net, furn = (C[c][j] for c in ["cleaning", "utilities", "internet", "furnishing"])
+        src = LOWC if case["costs"] == "high" else {c: C[c][0] for c in C}
+        clean, util, net, furn = (src[c] for c in ["cleaning", "utilities", "internet", "furnishing"])
     season = np.array(a["season"])
-    be = (lease + C["utilities"][1] + C["internet"][1] + C["furnishing"][1] / 36) / (
+    be = (lease + C["utilities"][1] + C["internet"][1] + C["furnishing"][1] * (1 - A["resale"]) / 36) / (
         1 - FEE - MAINT - C["cleaning"][1] / a["adr"] / STAY)  # the tool's break-even gross (base costs), a month
-    return dict(a=a, season=season, gross=med * np.exp(a["sigma"] * k) * season, forecast=a["p50"] * bf * season,
+    return dict(ask=u.lease, a=a, season=season, gross=med * np.exp(a["sigma"] * k) * season, forecast=a["p50"] * bf * season,
                 lo=a["p25"] * bf * season, hi=a["p75"] * bf * season, lease=lease, clean=clean, util=util, net=net,
                 furn=furn, be=be, ramp=case["ramp"])
 
 
-def run_unit(x, start, stop_at=None):
+def run_unit(x, start, stop_at=None, shock=None):
     """Cash a month for one unit from `start`. Stop rule: 3 months in a row below break-even after the first 3
-    months, on season-adjusted revenue (a slow April is not a failure). `stop_at`: forced exit (the gate failed)."""
+    months, on season-adjusted revenue (a slow April is not a failure). `stop_at`: forced exit (the gate failed).
+    `shock` = (month, share of asking rent): from that month short stays are banned; the owner holds us to the lease,
+    so we re-let the unit furnished by the month for that share of the asking rent (tenant pays utilities) to month 24."""
     cash = np.zeros(H)
     cash[start] -= x["furn"] + ASSUME["deposit_months"] * x["lease"] + ASSUME["setup_per_unit"]
     below, exit_m, adj, raw, fc, lo, hi = 0, None, [], [], [], [], []
     for t in range(H - start):
         m = (start + t) % 12                                   # pilot starts in January (season index 0)
+        if shock is not None and start + t >= shock[0]:       # regulation shock: monthly let, no stop rule
+            cash[start + t] += shock[1] * x["ask"] - x["net"] - x["lease"]
+            continue
         g = x["gross"][m] * (ASSUME["ramp"][0] if x["ramp"] and t < ASSUME["ramp"][1] else 1.0)
         cash[start + t] += g * (1 - FEE - MAINT) - x["clean"] * g / x["a"]["adr"] / STAY - x["util"] - x["net"] - x["lease"]
         adj.append(g / x["season"][m]); raw.append(g); fc.append(x["forecast"][m]); lo.append(x["lo"][m]); hi.append(x["hi"][m])
@@ -201,7 +208,7 @@ say("", "## Results over 24 months (10,000 pilots per case; 10th / 50th / 90th p
     "| Case | What it assumes | Tranche 2 goes ahead | Units that hit the stop rule (avg) | Maximum cash needed (RM) | "
     "Cash at month 24, incl. deposits and furniture at 30% (RM) |", "|---|---|---|---|---|---|")
 desc = {"low": "average host; lease at asking; high costs (cleaning RM 250, furnishing RM 25k); slow start; founders' time costed",
-        "base": "average host; lease 0-5% below asking; costs drawn low-high; staff RM 3k a month",
+        "base": "average host; lease 10% below asking; costs drawn low-high around the 12 Dec base; staff RM 3k a month",
         "high": "top-quarter host; lease 15% below asking; low costs (furnishing RM 9k)"}
 for name in CASES:
     r = R[name]
@@ -246,8 +253,8 @@ R_plan = [pilot(PLAN, rng) for _ in range(N_PILOT)]
 T1_plan = [pilot_t1(PLAN, rng) for _ in range(N_PILOT)]
 ep = [x["end"] for x in R_plan]
 say("", "## Our plan: average demand, our cost levers (added 10 Dec)", "",
-    f"Lease {1 - ASSUME['plan_lease']:.0%} below asking (untested with owners), furnishing RM {C['furnishing'][0]:,}, cleaning "
-    f"RM {ASSUME['plan_cleaning']} a stay (to be checked), utilities and internet at base. Demand stays at the market median.",
+    f"Base costs and lease (10% below asking), plus {ASSUME['plan_occ_points']} points of occupancy above the market median "
+    f"(untested; the pilot measures it).",
     f"- 5-unit plan with the gate, cash at month 24 incl. deposits and furniture at 30%: {q(ep, 10):,.0f} / "
     f"{q(ep, 50):,.0f} / {q(ep, 90):,.0f}; gate passes {np.mean([x['go'] for x in R_plan]):.0%}.",
     f"- First 2 units, value at month 7: {q([x['end'] for x in T1_plan], 10):,.0f} / {q([x['end'] for x in T1_plan], 50):,.0f} / "
@@ -261,7 +268,7 @@ SIZES = [n for n in (5, 10, 20, 40) if n <= len(best)]
 CURVE_CASES = {"low": CASES["low"], "base": CASES["base"], "plan": PLAN, "high": CASES["high"]}
 
 
-def company(units, case, rng, pace=None, mkt=0.0, dm=1.0):
+def company(units, case, rng, pace=None, mkt=0.0, dm=1.0, shock=None):
     """No gate: units start 2 a month (or `pace`), in the order given; stop rule per unit; overheads for the whole 24 months.
     `mkt`: marketing as a share of guest income (scale run only); `dm`: demand multiple on every unit (stress only)."""
     runs = []
@@ -271,7 +278,9 @@ def company(units, case, rng, pace=None, mkt=0.0, dm=1.0):
             x = draw_unit(units.iloc[i], case, rng)
             if dm != 1.0:
                 x["gross"] = x["gross"] * dm
-            runs.append(run_unit(x, start))
+            if shock is not None and start >= shock[0]:       # no new leases once short stays are banned
+                continue
+            runs.append(run_unit(x, start, shock=shock))
     cash = sum(r["cash"] for r in runs)
     staff = ASSUME["staff_per_month"] * int(np.ceil(len(units) / ASSUME["units_per_coordinator"]))
     over = staff + ASSUME["software_insurance_per_month"] + (ASSUME["founders_time_low"] if case["founders"] else 0)
@@ -395,6 +404,37 @@ scale_out = dict(units=SCALE_UNITS, pace=SCALE_PACE, runs=N_SCALE, ask=ask_s,
                  plan_run_rate_p50=float(q([x["run_rate"] for x in res_s["plan"]], 50)),
                  base_run_rate_p50=float(q([x["run_rate"] for x in res_s["base"]], 50)),
                  marketing_share=ASSUME["marketing_share"], stress=stress_out)
+
+# Regulation shock (added 12 Dec, Sean: size a lease reserve, not a guess). At month SHOCK_M short stays are banned in
+# every unit (e.g. a state cap or building bans; costs.md regulation list). Owners hold us to the 24-month leases, so
+# each live unit is re-let furnished by the month at a share of its asking rent until month 24, and no new leases are
+# signed. Reserve = 90th-percentile cash need in the low case under the shock + 20%, minus the ask (rounded up to
+# RM 100,000; never below zero). Own generator, so every number above stays the same.
+SHOCK_M, SHOCK_SHARE, SHOCK_SHARE_LOW = 12, 0.85, 0.70   # assumptions: monthly lets at 85% (70% in the bad case) of asking
+rng_r = np.random.default_rng(SEED + 12)
+res_r = {k: [company(Y.iloc[rng_r.integers(0, len(Y), SCALE_UNITS)].reset_index(drop=True), CURVE_CASES[c], rng_r,
+                     pace=SCALE_PACE, mkt=ASSUME["marketing_share"], shock=(SHOCK_M, sh)) for _ in range(N_SCALE)]
+         for k, c, sh in [("base", "base", SHOCK_SHARE), ("low", "low", SHOCK_SHARE_LOW)]}
+need_r90 = q([x["need"] for x in res_r["low"]], 90)
+reserve = max(float(np.ceil((need_r90 * (1 + ASSUME["seed_buffer"]) - ask_s) / 100_000) * 100_000), 0.0)
+# The RM 20 m raise (team decision): what each part of it is for (12 Dec structure)
+RAISE, CAPABILITY = 20_000_000, 1_000_000   # capability: direct-booking site, pricing and data (assumption, costed list)
+jb = RAISE - ask_s - stress_out["contingency"] - reserve - CAPABILITY
+scale_out["shock"] = dict(month=SHOCK_M, share=SHOCK_SHARE, share_low=SHOCK_SHARE_LOW, need_p90_low=float(need_r90),
+                          reserve=reserve, **{f"{k}_end_p50": float(q([x["end"] for x in r], 50)) for k, r in res_r.items()},
+                          **{f"{k}_loss_share": float(np.mean([x["end"] < 0 for x in r])) for k, r in res_r.items()},
+                          **{f"{k}_need_p50": float(q([x["need"] for x in r], 50)) for k, r in res_r.items()})
+scale_out["raise"] = dict(total=RAISE, kl_ops=ask_s, contingency=stress_out["contingency"], reserve=reserve,
+                          capability=CAPABILITY, jb_option=jb)
+say("", f"## Regulation shock and the RM {RAISE / 1e6:.0f} m structure (added 12 Dec; {N_SCALE} runs a case)", "",
+    f"Short stays banned in every unit at month {SHOCK_M}; leases run to month 24; units re-let by the month at "
+    f"{SHOCK_SHARE:.0%} of asking (base) or {SHOCK_SHARE_LOW:.0%} (low case). Cash at month 24, median: base RM "
+    f"{scale_out['shock']['base_end_p50']:,.0f} ({scale_out['shock']['base_loss_share']:.0%} of runs lose), low RM "
+    f"{scale_out['shock']['low_end_p50']:,.0f} ({scale_out['shock']['low_loss_share']:.0%} lose). Low-case 90th-percentile need "
+    f"RM {need_r90:,.0f}; with +20% minus the ask: reserve RM {reserve:,.0f}.", "",
+    f"Raise RM {RAISE:,.0f} = KL operations (the ask) RM {ask_s:,.0f} + stress contingency RM {stress_out['contingency']:,.0f} "
+    f"+ regulation reserve RM {reserve:,.0f} + capability RM {CAPABILITY:,.0f} + Johor Bahru option (year 2, gated) RM {jb:,.0f}. "
+    "Only the ask is expected to be drawn; the rest is called only if its trigger happens, and is otherwise returned.")
 
 
 def payback_month(x):
