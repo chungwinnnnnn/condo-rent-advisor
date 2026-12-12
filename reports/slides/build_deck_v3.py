@@ -207,11 +207,17 @@ if SC:
     gross = sum(v for v, _, _ in parts)
     assert abs(gross + f["operations"] - RAISE_RM) < 1
     arcs, legend, at = [], [], 0.0
-    for v, lab, col in parts:
+    # printed lines are rounded to RM 0.1 m; furniture is printed as the rounded gross less the other printed lines,
+    # so the printed lines add up to the printed gross and match the report (RM 7.4 m)
+    shown = [float(f"{v / 1e6:.1f}") for v, _, _ in parts]
+    _fi = [i for i, (_, lab, _) in enumerate(parts) if lab.startswith("Furniture")][0]
+    shown[_fi] = round(float(f"{gross / 1e6:.1f}") - sum(x for i, x in enumerate(shown) if i != _fi), 1)
+    assert abs(shown[_fi] - parts[_fi][0] / 1e6) < 0.1, shown
+    for (v, lab, col), v_show in zip(parts, shown):
         p = v / gross * 100
         arcs.append(f'<circle r="15.915" cx="21" cy="21" pathLength="100" stroke="{col}" style="--p:{max(p - .6, .3):.2f};'
                     f'stroke-dashoffset:{-at:.2f}"><title>{lab}: RM {v:,.0f} ({p:.0f}%)</title></circle>')
-        legend.append(f'<li><i style="background:{col}"></i><span>{lab}</span><b>RM {v / 1e6:,.1f} m</b></li>')  # shares are in the slice tooltips
+        legend.append(f'<li><i style="background:{col}"></i><span>{lab}</span><b>RM {v_show:,.1f} m</b></li>')  # shares are in the slice tooltips
         at += p
     net = f["operations"]
     funds = (f'<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of funds, RM {c(gross)} gross">'

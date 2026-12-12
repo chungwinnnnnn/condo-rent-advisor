@@ -53,8 +53,9 @@ _m1 = lambda v: f"RM {v / 1e6:,.1f} m"
 # line, so the printed lines add up to their group (largest-remainder rounding; the slide says lines are rounded)
 _r1 = lambda v: float(f"{v / 1e6:.1f}")
 SHOW = {lab: _r1(v) for _, lab, v in SL}
-SHOW[SL[2][1]] = round(_r1(RS["called_for_kl"]) - _r1(F["furniture"]), 1)
-assert abs(SHOW[SL[2][1]] - kl_other / 1e6) < 0.1
+# furniture is the line printed as the KL total less the printed remainder, so it matches the report's RM 7.4 m line
+SHOW[SL[1][1]] = round(_r1(RS["called_for_kl"]) - _r1(kl_other), 1)
+assert abs(SHOW[SL[1][1]] - F["furniture"] / 1e6) < 0.1
 assert abs(sum(SHOW[l] for _, l, _ in SL[1:3]) - SHOW[SL[0][1]]) < 1e-9 and abs(sum(SHOW[l] for _, l, _ in SL[4:]) - SHOW[SL[3][1]]) < 1e-9 \
     and abs(SHOW[SL[0][1]] + SHOW[SL[3][1]] - B.RAISE_RM / 1e6) < 1e-9, SHOW
 _m1 = lambda lab: f"RM {SHOW[lab]:,.1f} m"

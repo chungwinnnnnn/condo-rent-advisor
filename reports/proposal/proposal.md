@@ -1,4 +1,4 @@
-<!-- Master copy: the team Google Doc "DMD Final Project: Rental Arbitrage". This file is a plain-text export of it (12 Dec 2026). Edit the Google Doc, then re-export. -->
+<!-- Master copy: the team Google Doc "DMD Final Project: Rental Arbitrage". This file is a plain-text export of it (12 Dec 2026, after review round 5). Edit the Google Doc, then re-export. -->
 
 **ZZKS: Selective Airbnb Rental Arbitrage in Kuala Lumpur and Selangor**
 
@@ -7,108 +7,100 @@ Data, Models and Decisions · Final Project · Asia School of Business
 Kaiden See, Sean Foong, Zakri Cockrell, Zane Lau · December 2026
 
 ## 1. The problem and the proposal
+Rental arbitrage means leasing a condominium on a long-term lease, furnishing it and letting it by the night on Airbnb. In Kuala Lumpur and Selangor, most units lose money once the lease is paid: our modelled hand-check unit, 900 sq ft in Cheras paying RM 1,341 a month, loses about RM 540 a month at a typical Cheras Airbnb's income, and the typical listing would need to out-earn two in three local Airbnbs to break even. ZZKS therefore leases only the few units that pass a data-driven screen. For every listing, the company makes one decision: whether to sign a 2-year lease when the owner asks RM X (YES, close call or NO), and the highest rent it should accept. The screen is built into an in-house tool, the ZZKS Deal Desk, which shows each listing's verdict, profit range, payback and highest rent to offer.
 
-Rental arbitrage means leasing a condominium on a long-term lease, furnishing it and letting it by the night on Airbnb. In Kuala Lumpur and Selangor, most units lose money once the lease is paid: our modelled hand-check unit, 900 sq ft in Cheras leased at RM 1,341 a month, loses about RM 540 a month at a typical Airbnb's income, even with the rent negotiated 10% down, and the typical listing would need to out-earn two in three local Airbnbs to break even. ZZKS therefore leases only the few units that pass a data-driven screen. For every listing, the company makes one decision: whether to sign a 2-year lease at the asking rent of RM X (YES, close call or NO), and the highest rent it should accept. The screen is built into an in-house tool, the ZZKS Deal Desk: staff type in a listing and see the verdict, monthly profit with its range, payback and the highest rent to offer.
+The market is large but crowded. Holiday homes in Malaysia earned RM 2.2 billion in 2025 (DOSM). In the same year, Malaysian Airbnb listings grew 24.8% while revenue per listing grew only 2.05% (Airbtics), so the choice of unit now matters more than before. About 145 management firms run 6,277 Kuala Lumpur listings (Airbtics; AirROI counts 296 firms); they charge owners a fee and leave the loss with them. ZZKS carries the loss itself, which is why its edge lies in the units it declines.
 
-The market is large but crowded. Holiday homes in Malaysia earned RM 2.2 billion in 2025 (DOSM). In the same year, Airbnb supply grew 24.8% while revenue grew only 2.05% (Airbtics), so the choice of unit now matters more than before. About 145 management firms run 6,277 Kuala Lumpur listings (Airbtics); they charge owners a fee and leave the loss with them. ZZKS carries the loss itself, which is why its edge lies in the units it declines.
-
-ZZKS seeks RM 20 million, called in stages (Section 4). The core RM 9.6 million leases, furnishes and operates the best 300 of the 722 condominiums its screen passes, and the first RM 0.43 million funds 10 units. On the full RM 20 million, the money returned at month 24 is 1.26 times for an average host, 1.42 times under the company's plan and 0.88 times in the low case (99% of runs lose money); an average host repays the capital from operating cash by month 18.
+ZZKS seeks RM 20 million, called in stages (Section 4). The core RM 9.8 million leases, furnishes and operates the best 300 of the 705 condo-type units its screen passes; the first RM 0.46 million tests 10 units before more is called. At month 24, an average host returns 1.24 times the money called (1.12 times on the full RM 20 million, uncalled money returned) and repays it by month 23; the low case returns 0.58 times (0.85 times), and every run loses money. With one income level for every unit, the base case returns 0.99 times on RM 20 million.
 
 ## 2. The data
+Long-term rents (the cost side). The lease estimates use 19,991 mudah.my rental listings for Kuala Lumpur and Selangor from March 2023 (Kaggle, CC BY 4.0). After placeholder and extreme values were removed, 5,252 re-posts of the same unit were removed before any test, so no unit sits in both training and test data. The cleaned data reproduces the brief's medians exactly (RM 1,800 fully furnished and RM 1,000 not furnished) and leaves 13,592 listings in about 2,700 buildings (13,534 of them condo-type). Cheras and Kajang, including Bandar Mahkota Cheras, hold 2,156 of these, enough to test the area separately.
 
-Long-term rents (the cost side). The lease estimates use 19,991 mudah.my rental listings for Kuala Lumpur and Selangor from March 2023 (Kaggle, CC BY 4.0). After text fields were converted and placeholder and extreme values removed, 5,252 re-posts of the same unit were removed before any test, so no unit sits in both training and test data. The cleaned data reproduces the brief's medians exactly (RM 1,800 fully furnished and RM 1,000 not furnished) and leaves 13,592 listings in about 2,700 buildings (13,534 of them condo-type). Cheras and Kajang, including Bandar Mahkota Cheras, hold 2,156 of these, enough to test the area separately.
+Airbnb income (the revenue side). No open dataset of Malaysian Airbnb results exists; Inside Airbnb covers no Malaysian city. Income therefore comes from AirROI pages for 27 markets in Kuala Lumpur and Selangor up to October 2026, which give the nightly rate, occupancy, seasonality and income by bedroom count. Each listing area is matched to a market through OpenStreetMap area centre points. An area without its own page borrows the page of the nearest town or its city council (102 of the 705 YES units). Where no page fits, about 4 in 10 listings and mostly in Kuala Lumpur, income is estimated and the unit can receive a close call at most.
 
-Airbnb income (the revenue side). No open dataset of Malaysian Airbnb results exists; Inside Airbnb covers no Malaysian city. Income therefore comes from AirROI pages for 27 markets in Kuala Lumpur and Selangor up to October 2026, which give the nightly rate, occupancy, seasonality and income by bedroom count. Each listing area is matched to a market through OpenStreetMap area centre points. An area without its own page borrows the page of the nearest town or its city council (105 of the 722 YES units). Where no page fits, about 4 in 10 listings and mostly in Kuala Lumpur, income is estimated and the unit can receive a close call at most.
-
-Other inputs. Every 2023 rent is raised by 6.2%, the rise in the DOSM rent index to October 2026. All costs are cited or labelled as assumptions. Base case: the Airbnb host fee (15.5%); cleaning at RM 69 a stay, the median fee of company-run KL listings (AirROI), with stays of 4 nights (Airbtics: 4.6 in KL); utilities RM 300 and internet RM 89 a month; maintenance at 3% of income; furniture at RM 15,000, used up over 3 years and resold at 30%; a lease 10% below asking; and a deposit of 3.5 months' rent. The low case uses RM 250 cleaning, RM 450 utilities, RM 139 internet, RM 25,000 furniture and the full asking rent.
+Other inputs. Every 2023 rent is raised by 6.2%, the rise in the DOSM rent index to October 2026. All costs are cited or labelled as assumptions. Base case: the Airbnb host fee (15.5%); cleaning at RM 69 a stay, the median fee company-run KL listings charge guests (AirROI, a proxy for cost), with stays of 4 nights (KL: 4.6 to 5.1, Airbtics, AirROI); utilities RM 300 (assumed) and internet RM 89 a month; maintenance at 3% of income; furniture at RM 15,000 (SpeedHome), used up over 3 years and resold at 30%; a lease 10% below asking; and 3.5 months' rent up front (2.5 refundable, 1 in advance). The low case uses RM 250 cleaning, RM 450 utilities, RM 139 internet, RM 25,000 furniture and the full asking rent.
 
 ## 3. The analysis and its test
-
-The decision rests on three estimates, each tested against a simple rule an operator can use today, on data the model had not seen.
+Three estimates support the decision, each tested on unseen data against a simple rule an operator can use today; the verdict itself uses the asking rent, and the lease model's fair rent flags under-priced listings.
 
 | Part | Method | Simple rule | Result (error in RM a month) |
 | ----- | ----- | ----- | ----- |
-| What the lease costs | Boosted trees (LightGBM), tested on unseen buildings | Building's RM/sq ft × size | RM 274 vs RM 373 average miss; typical miss RM 170 vs RM 267; 32% vs 22% within ±RM 100, 56% vs 40% within ±RM 200 (Cheras + Kajang: RM 223 vs RM 283) |
-| Where to look for under-priced units | Random forest ranking listings | Area average | Ranking score 0.69 vs 0.49 (0.5 = coin toss); fewer wasted viewings |
+| What the lease costs | Boosted trees (LightGBM), tested on unseen buildings | Building's RM/sq ft × size | RM 274 vs RM 373 average miss; typical miss RM 170 vs RM 267 (Cheras + Kajang: RM 223 vs RM 283) |
+| Where to look for under-priced units | Random forest ranking listings | Area average | Ranking score 0.69 vs 0.49 (0.5 = coin toss) |
 | What Airbnb pays in an area | Regression on distance to KLCC | Average of other markets | RM 343 vs RM 346: no better, so the simple rule is kept |
 
 Test design. The lease model was tested on both a random split and a split by building. For buildings already in the data, the simple building rule performs as well as the model (RM 224 against RM 232 in Cheras and Kajang, over 10 repeated tests); the model adds value only for new buildings, so the tool blends the two. LightGBM was selected on development data alone (RM 304, against RM 310 for XGBoost). The sealed test was read twice and its buildings had appeared in earlier checks, so its result is slightly optimistic.
 
-From estimates to a decision. For each unit, 4,000 possible years are simulated (seed 42), drawing income (with seasonality), costs and the lease from their ranges. A unit receives YES only if it makes a profit in a normal month and has a high enough chance of repaying its furniture within 12 months. The required chance is the loss if wrong ÷ (loss if wrong + gain if right), where the loss if wrong is 70% of the furniture cost plus two months' lease to exit. A typical YES unit makes RM 159 a month (after furniture wear: RM 15,000 over 3 years, 30% resold), has a 32% chance of repaying its furniture in the first year and repays it in 33 months.
+From estimates to a decision. For each unit, 4,000 possible years are simulated, drawing income (with seasonality), costs and the lease from their ranges. A unit receives YES only if it makes a profit in a normal month and has a high enough chance of repaying its furniture within 12 months. The required chance is the loss if wrong ÷ (loss if wrong + gain if right), where the loss if wrong is 70% of the furniture cost plus two months' lease to exit. A typical YES unit makes RM 159 a month after furniture wear, has a 32% chance of repaying its furniture in the first year and repays it in 33 months if the 2-year lease is renewed once; over the first lease alone it makes about RM 13 a month.
 
-The decision tested in money. Until the first units produce real Airbnb results, each leasing policy is scored on the same simulated first years.
+The decision in money (not yet a test). No unit has run yet, so each leasing policy is scored on the same simulated first years that built the screen.
 
 | Policy | Units it would lease | Typical first year a unit | Chance of a loss | Expected first year, all its units |
 | ----- | ----- | ----- | ----- | ----- |
-| ZZKS screen: YES | 722 | +RM 849 | 47% | +RM 11.6 m |
+| ZZKS screen: YES | 705 | +RM 849 | 47% | +RM 11.3 m |
 | Published rule: income ≥ 3 × lease (top of 2.5–3×) | 184 | +RM 3,076 | 42% | +RM 3.5 m |
 | Lease every listing | 12,752 | −RM 10,298 | 69% | −RM 0.2 m |
 
-Per unit, the operators' 3× rule picks better units (a typical first year of RM 3,076 against RM 849), but it finds only a quarter as many. Nearly half of YES units still lose money in a given first year: the screen wins on the portfolio, not on every unit.
+Typical is the median year; totals use the average (RM 16,024 a YES unit), which rests on units earning above their area's median. A 2× rule totals more (RM 17.2 m, 1,289 units), but 31% of its picks lose money at a typical income; the 3× rule picks better units but finds only a quarter as many.
 
-Errors found by the team. Sean's hand check found that 176 of the first 215 YES units were in Petaling Jaya council areas, which license short stays only in serviced apartments, and that some listings were single rooms; 56 buildings under two spellings had also leaked into the new-building test. After these fixes and the 12 December cost update, 722 of the 13,534 condo-type listings pass (5 in 100), in 305 buildings; 273 are in Cheras and Kajang areas, almost all in Cheras (Kajang: 6 of 685).
+Errors found by the team. Sean's hand check found that 176 of the first 215 YES units were in Petaling Jaya council areas, which license short stays only in serviced apartments and SOHO-type units, and that some listings were single rooms; 56 buildings under two spellings had also leaked into the new-building test. After these fixes and the 12 December cost update, 705 of the 13,534 condo-type listings pass (5 in 100), in 293 buildings; 262 are in Cheras and Kajang areas, almost all in Cheras (Kajang: 6 of 685).
 
 ## 4. The money
-
-The financial model simulates 300 units over 300 runs per case: the best 300 of today's 722 YES units, ranked by expected profit, signed in a random order. Leases are signed at 24 a month (an untested assumption), so all units are live by month 13, with one coordinator per 25 units and marketing at 7% of guest income (US SBA guide, 7–8%). The money needed for Kuala Lumpur and Selangor, RM 9.6 million, is the 90th-percentile cash need in the low case plus 20%. A stress test adds, at the same time, 18% lower income per listing, marketing at 10%, 18 leases a month and only the weaker half of the 300 units. It needs RM 10.4 million, which sets the contingency at RM 0.8 million.
+The financial model simulates the best 300 of the 705 YES units among the March 2023 listings, ranked by expected profit, over 300 runs per case. Stage 1 signs 10 units at month 0; only if their operating cash in months 4–6 reaches the base case at area-median income (RM 30,781) do the other 290 sign, from month 7 at 24 a month (an untested assumption). This gate passes in 60%, 89%, 94% and 100% of runs (low, base, plan, high). One coordinator serves 25 units, and marketing is 7% of guest income (US SBA guide, 7–8%). The money needed for Kuala Lumpur and Selangor, RM 9.8 million, is the 90th-percentile cash need in the low case, gate open, plus 20%. A stress test (an assumed 18% fall in income per listing, marketing at 10%, 18 leases a month, the weaker half of the units) needs RM 10.0 million, which sets the contingency at RM 0.2 million.
 
 | Use of funds | Amount |
 | ----- | ----- |
-| Furniture (RM 25,000 a unit, low case) | RM 7.5 m |
-| Marketing (7% of guest income) | RM 0.5 m |
-| Buffer (20% + rounding) | RM 1.6 m |
+| Furniture (RM 25,000 a unit, low-case sizing) | RM 7.4 m |
+| Marketing (7% of guest income) | RM 0.4 m |
+| Buffer (20% + rounding) | RM 1.7 m |
 | Staff, setup, software, insurance | RM 0.7 m |
-| Lease deposits (refundable) | RM 1.0 m |
-| Contingency (stress test) | RM 0.8 m |
-| Regulation reserve (ban at month 12) | RM 1.6 m |
+| Deposits and advance rent | RM 1.0 m |
+| Contingency (stress test) | RM 0.2 m |
+| Regulation reserve (ban at month 20) | RM 1.0 m |
 | Direct booking, pricing and data | RM 1.0 m |
-| Extension to 430 units (gated) | RM 3.9 m |
-| Johor Bahru option (year 2) | RM 3.1 m |
-| Less guest income, net of rent and running costs | −RM 1.7 m |
+| Extension to 430 units (gated) | RM 3.2 m |
+| Unallocated (earmarked for a Johor Bahru option) | RM 4.8 m |
+| Less guest income, net of rent and running costs | −RM 1.4 m |
 | Total raise (lines rounded to RM 0.1 m) | RM 20 m |
 
-Return at month 24 on the RM 20 m raise (median; deposits and money not called returned, furniture sold at 30% of cost; on the RM 9.6 m called in brackets):
+Return at month 24 on the RM 20 m raise (median of the gated run; deposits and money not called returned, furniture sold at 30% of cost; on the money called in brackets):
 
-| Case | Multiple | Runs that lose money | Capital repaid from operating cash (median month) |
+| Case | Multiple on RM 20 m (money called) | Runs that lose money | Money called repaid from operating cash (median month) |
 | ----- | ----- | ----- | ----- |
-| High (top-quarter host) | 2.09× (3.27×) | 0% | 6 |
-| Company plan (base + 5 points of occupancy, untested) | 1.42× (1.87×) | 0% | 15 |
-| Base (average host, lease 10% below asking) | 1.26× (1.54×) | 0% | 18 |
-| Low (average host, lease at asking, high costs) | 0.88× (0.74×) | 99% | 43 |
+| High (top-quarter host) | 1.76× (2.55×) | 0% | 3 |
+| Company plan (base + 5 points of occupancy, untested) | 1.24× (1.50×) | 2% | 20 |
+| Base (average host, lease 10% below asking) | 1.12× (1.24×) | 9% | 23 |
+| Low (average host, lease at asking, high costs) | 0.85× (0.58×) | 100% | 49 |
 
-When investors are repaid. Investors receive all free cash until their capital is returned; later profit sharing is set in the term sheet. Operating cash repays the capital called by month 18 for an average host and by month 15 under the company plan. In the low case, it takes until about month 43 if operations continue and leases renew on the same terms (16% of runs by month 36, 71% by month 48). The low case's 0.88× is thus a wind-down value at month 24; operating on recovers the capital later.
+When investors are repaid. Investors receive all free cash until the money called is returned; profit sharing is set in the term sheet. The low case repays it only by about month 49, if leases renew on the same terms; 27% of its runs never do, so its 0.85× is a wind-down value.
 
-Staged release. The RM 20 million is committed at the outset and called in four stages. Stage 1 (RM 0.43 m) funds 10 units, which must meet the base case in months 4–6, season-adjusted, or the company winds down. Stage 2 (the rest of the RM 9.6 m) scales to 300 units, which assumes that about 4 in 10 owners of today's 722 YES units accept our rent (untested). Stage 3 (RM 3.9 m) grows to 430 units only if the first 300 run like a top-quarter host: in the model, units 301–430 cost RM 0.4 m by month 24 for an average host and add RM 3.4 m only for a top-quarter host. Stage 4 (RM 3.1 m) is an option to enter Johor Bahru (about 7,700 listings, growing 17% a year) in year 2, only if Kuala Lumpur meets the base case and investors vote; Penang was rejected because of its new short-stay licensing rules (August 2026). The contingency, the regulation reserve and the RM 1.0 m for direct booking and pricing are called only when needed; the reserve covers a ban at month 12 with owners holding us to the leases, which raises the low-case need, with its buffer, to RM 11.2 m.
+Staged release. Of the RM 20 million committed at the outset, RM 9.8 million is called for Kuala Lumpur: RM 0.46 m for Stage 1 and the rest only if the gate passes, which assumes that about 4 in 10 owners of the 705 YES listings accept our rent (untested); otherwise ZZKS stops at 10 units and returns the uncalled money. The other RM 10.2 million is called only on a trigger: the contingency; the RM 1.0 m for direct booking and pricing; the extension to 430 units (RM 3.2 m), if the first 300 run like a top-quarter host, although units 301–430 would sign in months 19–23 and lower month-24 cash in every case; the regulation reserve, which covers a ban at month 20 with owners holding us to the leases until they end (low-case need with buffer: RM 10.8 m); and RM 4.8 m unallocated, earmarked for a Johor Bahru option (about 7,700 listings, AirDNA, July 2026) sized only after Kuala Lumpur meets the base case. Penang was rejected (new licensing rules, August 2026).
 
-Reading these numbers. A 0% share of losing runs does not mean low risk. Each unit draws its own income, so good and bad units average out; if one income level hits every unit at once, the base case returns 0.91×, 55% of runs lose money and the funding need rises to RM 12.6 million, still inside the raise. If short stays are banned at month 12 and owners hold us to the leases, re-letting by the month at 85% of asking ends the base case with a loss of RM 1.5 million. With no month-to-month noise, the model's stop rule exits only true losers, so every case is optimistic. Later units also earn less, because the best are leased first: the median unit makes RM 738 a month among the best 37, RM 301 among the best 300 and RM 250 among the best 430, which is why the plan stops at 300 unless hosting proves better.
+Reading these numbers. A low share of losing runs does not mean low risk. Each unit draws its own income, so good and bad units average out; if one income level hits every unit at once, the gate passes in 49% of base-case runs, the base case returns 0.87× on the money called, 57% of runs lose money and the funding need rises to RM 12.5 million, still inside the raise. If short stays are banned at month 12 and owners hold us to the leases, re-letting by the month at 85% of asking ends the base case with a loss of RM 1.9 million. With no month-to-month noise, the stop rule exits only true losers, so every case is optimistic. Later units earn less (median RM 298 a month among the best 300, RM 250 among the best 430), so the plan stops at 300 unless hosting proves better.
 
 ## 5. What can go wrong
+Data. The rents are asking rents rather than agreed rents; the listings date from 2023 and are adjusted by a national index; and the Airbnb figures are area averages rather than results for specific units.
 
-Data. The rents are asking rents rather than agreed rents; the listings date from 2023 and are adjusted by a national index; the Airbnb figures are area averages rather than results for specific units; and there is no information on floor, view or condition.
+Regulation. Council rules differ. Petaling Jaya bans most residential units (already built into the screen), Subang Jaya may require a licence, Kuala Lumpur's rules are disputed and Selayang's are unpublished. Building management can lawfully ban short stays, Selangor has studied a 180-night yearly cap since 2025, and national guidelines were still being finalised in October 2026. Before any lease, ZZKS will confirm the council rule and obtain the building's and the owner's written consent, in a company tenancy with a break clause. Serviced residences are the safest type, but only 14 of the best 300 units (27 of the 705 YES units) are serviced residences, in six buildings; Stage 1 takes one in each and four other units.
 
-Regulation. Council rules differ. Petaling Jaya bans most residential units (already built into the screen), Subang Jaya may require a licence, Kuala Lumpur's rules are disputed and Selayang's are unpublished. Building management can lawfully ban short stays, Selangor has studied a 180-night yearly cap since 2025, and national guidelines were still being finalised in October 2026. Before any lease, ZZKS will confirm the council rule and obtain the building's written consent. Serviced residences are the safest type, but only 16 of the best 300 units (36 of the 722 YES units) are serviced residences; the first stage starts with these.
+Demand and execution. A weak season or new supply in a building can cut income; after month 3, any unit below break-even for three consecutive months exits its lease. Owners may refuse our rent, and costs may exceed plan; the low case already assumes high costs and the full asking rent. Service tax (8% once guest income passes RM 500,000 a year) is not modelled.
 
-Demand and execution. A weak season or new supply in a building can cut income; after month 3, any unit below break-even for three consecutive months exits its lease. Owners may refuse the maximum rent, and cleaning and furnishing may cost more than planned; the low case already assumes high costs and the full asking rent.
-
-The model. The lease model misses by about RM 274 a month on new buildings (RM 223 in Cheras and Kajang), so the tool shows a range that holds 8 in 10 rents. The largest limitation is the assumption that every unit earns its area's typical Airbnb income for its bedroom count. Without floor, view or condition data, cheap units look better than they are; if income rises even slightly with a unit's rent, the YES share falls from 5.3 to 2.0 in 100. In addition, 136 of the 722 YES units (95 of the best 300) have four or five bedrooms. Their income uplift (up to 1.78 times) rests on few, mostly landed listings, and their furniture is costed at a two-to-three-bedroom price. The 722 units sit in 305 buildings, so one building ban can close several. Finally, host skill drives the result: 5 in 100 listings pass for an average host, against 35 in 100 for a top-quarter host. The YES units are therefore viewing candidates, not proven deals.
+The model. The screen is sensitive to costs: reverting all six 12 December cost changes leaves 35 YES units, and reverting any one leaves 349 to 694 (Appendix E). The largest limitation is the assumption that every unit earns its area's typical Airbnb income for its bedroom count. Without floor, view or condition data, cheap units look better than they are; if income rises even slightly with a unit's rent, the YES share falls from 5.2 to 1.9 in 100. In addition, 130 of the 705 YES units (91 of the best 300) have four or five bedrooms. Their income uplift (up to 1.78 times) rests on few, mostly landed listings, and their furniture is costed at a two-to-three-bedroom price. The 705 units sit in 293 buildings, so one building ban can close several. Finally, host skill drives the result: 5 in 100 listings pass for an average host, against 34 in 100 for a top-quarter host. The YES units are therefore viewing candidates, not proven deals.
 
 ## 6. Conclusion
-
-Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS earns its return from the units it declines. The screen passes 5 in 100 listings and, in simulation, expects about RM 11.6 million from a first year across its picks, against RM 3.5 million for the operators' 3× rule. Whether ZZKS can operate like a top-quarter host is a question the data cannot answer; the first RM 0.43 million and 10 units test it before further capital is called.
+Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS earns its return from the units it declines. The screen passes 5 in 100 listings, none of which loses money at a typical income, against 31% of a 2× rule's picks. The data cannot show whether ZZKS can host above the median; the first RM 0.46 million and 10 units test it before more capital is called.
 
 ## Appendix A. AI disclosure
-
-The team used Claude Code, an AI coding agent, throughout the project. The agent downloaded and cleaned the data, wrote and ran the analysis code, built the screening tool, and drafted text and slides for the team to edit. The team set the owner and the decision; chose the data sources, the test design and the decision rule; approved each step before the next began; and is responsible for every number in this proposal. To check the agent's work, the team reproduced the brief's medians, re-ran every number from code with a fixed seed, and hand-checked the top-ranked buildings against real Airbnb listings and council rules. The team logged 41 agent mistakes; the largest (Petaling Jaya licensing and rooms listed as units) removed 385 of 1,107 YES units.
+The team used Claude Code, an AI coding agent, throughout the project. The agent downloaded and cleaned the data, wrote and ran the analysis code, built the screening tool, and drafted text and slides for the team to edit. The team set the owner and the decision; chose the data sources, the test design and the decision rule; approved each step before the next began; and is responsible for every number in this proposal. To check the agent's work, the team reproduced the brief's medians, re-ran every number from code with a fixed seed, and hand-checked the top-ranked buildings against real Airbnb listings and council rules. The team logged 47 agent mistakes, the last five found by separate-context reviewer agents in the final review; the largest (Petaling Jaya licensing and rooms listed as units) removed 402 of 1,107 YES units.
 
 ## Appendix B. Main prompts
-
 Short form, in the order the analysis was built; the full log is in the project repository (docs/prompts_log.md).
 
 | # | Prompt | What it produced |
 | ----- | ----- | ----- |
 | 1 | Check the plan against every requirement in the brief, in a separate context | 6 gaps found |
 | 2 | Recast Project 3 as an operator: one decision per listing | Lease at RM X: YES / close call / NO |
-| 3 | Size the market and the competition from public sources | RM 2.2 bn (DOSM); supply +24.8% vs revenue +2.05%; about 145 firms (Airbtics) |
+| 3 | Size the market and the competition from public sources | RM 2.2 bn (DOSM); listings +24.8% vs revenue per listing +2.05%; about 145 firms (Airbtics) |
 | 4 | Clean the listings; remove re-posts before any split; reproduce the brief's medians | 5,252 re-posts removed; RM 1,800 / RM 1,000 |
 | 5 | Find Airbnb income, a price index and area locations without scraping; cross-check against other sources | 27 AirROI markets matched to areas by OSM centre points; rents +6.2% (DOSM); AirDNA, Airbtics and bnbcalc as a check |
 | 6 | Score the owner's two simple rules in RM, on random and by-building tests | Building rule RM 252 (known) vs RM 389 (new buildings) |
@@ -118,14 +110,13 @@ Short form, in the order the analysis was built; the full log is in the project 
 | 10 | Test a demand model against the average of other markets | No better; simple rule kept |
 | 11 | Calibrate the rent range on unseen buildings; measure furnishing within the same building | 8 in 10 rents in range; +24%, not +80% |
 | 12 | Build the screen from cited costs and the cost of a wrong lease | 215 YES units |
-| 13 | Hand-check the top YES buildings (Sean) | Council and room-let fixes; YES 1,107 → 722 (12 Dec costs) |
-| 14 | Score the screen against the 3× rule and leasing everything | First year, all picks: +RM 11.6 m vs +RM 3.5 m vs −RM 0.2 m |
+| 13 | Hand-check the top YES buildings (Sean) | Council and room-let fixes; YES 215 → 37 (9 Dec costs); 1,107 → 705 (12 Dec costs) |
+| 14 | Score the screen against the 3× rule and leasing everything | First year, all picks: +RM 11.3 m vs +RM 3.5 m vs −RM 0.2 m |
 | 15 | Turn the screen into a tool an operator can use on a typed-in listing | Deal Desk tool; verdicts match the screen |
-| 16 | Simulate 300 and 430 units in low, base, plan, high and stress cases; pick the size | Units 301–430 lose money unless top-quarter: need RM 9.6 m + RM 0.8 m; 0.88×–2.09× on RM 20 m; 301–430 gated; Johor Bahru option, Penang rejected |
-| 17 | Size a pilot with a stop rule before the full raise | First stage RM 0.43 m, 10 units; stop rule after 3 months below break-even |
+| 16 | Simulate 300 and 430 units in low, base, plan, high and stress cases; pick the size | Units 301–430 lower month-24 cash in every case: need RM 9.8 m + RM 0.2 m; 0.85×–1.76× on RM 20 m; 301–430 gated; RM 4.8 m unallocated (Johor Bahru option), Penang rejected |
+| 17 | Size a pilot with a stop rule before the full raise | First stage RM 0.46 m, 10 units, gate at month 6; stop rule after 3 months below break-even |
 
 ## Appendix C. Work of each member (equal contribution)
-
 * Kaiden See: shaped the business idea with Zane and the data-analysis decisions with Sean: the selective-leasing model, market sizing and the rule behind each YES or NO.
 
 * Sean Foong: led the data-analysis decisions with Kaiden: cleaning, the split by building, model choice against simple rules, and the hand checks that caught the agent's largest mistakes.
@@ -135,8 +126,7 @@ Short form, in the order the analysis was built; the full log is in the project 
 * Zane Lau: shaped the business idea and proposal with Kaiden: the arbitrage model, the customer and competitor case, and the staged funding ask.
 
 ## Appendix D. Agent mistakes identified
-
-All 41 mistakes made by the AI agent and caught during the project, in the order found. The full log, with the effect of each, is in docs/agent_mistakes_log.md.
+All 47 mistakes made by the AI agent and caught during the project, in the order found. The full log, with the effect of each, is in docs/agent_mistakes_log.md.
 
 | # | Mistake | How it was found | Fix |
 | ----- | ----- | ----- | ----- |
@@ -176,11 +166,33 @@ All 41 mistakes made by the AI agent and caught during the project, in the order
 | 37 | Noisy AirROI bedroom factors inflated large units (up to 3.28×) | Top buildings all in two areas | Capped at 1.78; must rise with rooms |
 | 38 | Figures from search summaries not on the cited pages | Each source page opened | Removed; sources listed as checked |
 | 39 | Two named developments treated as place names, never YES | First run on the real file | Exceptions added |
-| 40 | No council check: 176 of 215 YES units in Petaling Jaya | Team asked for a hand check | Council rule added; YES 215 → 40 |
-| 41 | Single rooms listed as whole units ranked at the top | Same hand check | Low rents capped at close call; YES 40 → 37 |
+| 40 | No council check: 176 of 215 YES units in Petaling Jaya | Team asked for a hand check | Council rule added; YES 215 → 40 (9 Dec costs) |
+| 41 | Single rooms listed as whole units ranked at the top | Same hand check | Low rents capped at close call; YES 40 → 37 (9 Dec costs) |
+| 42 | Retired figures came back when the report was regenerated | Merging with the team’s Google Doc edits | Google Doc made the master; six figures rechecked |
+| 43 | Room-let rule missed Suriamas room lets | Reviewer agent | Rule tightened; YES 722 → 705 |
+| 44 | Tool payback added back the whole furniture cost (26 vs 33 months) | Reviewer agent re-ran the tool | Pipeline fixed; tile shows 33 months |
+| 45 | Supply growth taken off revenue per listing (−18% double count) | Reviewer agent | Labelled an assumption |
+| 46 | Money run ignored the Stage 1 gate | Reviewer agent | Gate modelled; base 1.26× → 1.12× |
+| 47 | Pitch script stale (7:22, old numbers) | Reviewer agent | Script rewritten (about 6:50) |
+
+## Appendix E. Cost sensitivity of the screen
+YES units among the 13,534 condo-type listings when one 12 December cost change is put back to its 9 December value. The cleaning figure of RM 69 is the fee that company-run listings charge guests, used here as a proxy for the cleaning cost.
+
+| Cost change put back to its 9 December value | YES units |
+| ----- | :---: |
+| None (12 December base) | 705 |
+| Cleaning RM 69 → RM 100 a stay | 349 |
+| Stay 4 → 2.5 nights | 390 |
+| Utilities RM 300 → RM 350 a month | 619 |
+| Internet RM 89 → RM 99 a month | 694 |
+| Furniture resale 30% → 0% | 423 |
+| Lease 10% below asking → at asking | 504 |
+| All six put back | 35 |
+| Stay of 3 nights (other costs as 12 December) | 521 |
+
+### 
 
 ## References
-
 Data
 
 * Ariewijaya (2023). *Rent pricing Kuala Lumpur, Malaysia* (mudah.my listings), Kaggle, CC BY 4.0. https://www.kaggle.com/datasets/ariewijaya/rent-pricing-kuala-lumpur-malaysi
@@ -199,35 +211,35 @@ Market and competitors
 
 * Airbtics (2026). Short-term rental market report 2025, Malaysia. https://airbtics.com/short-term-rental-market-report-2025-malaysia
 
-* Airbtics (2026). Top Airbnb management companies in Kuala Lumpur. https://airbtics.com/top-airbnb-management-companies-in-kuala-lumpur-malaysia
+* Airbtics (updated Oct 2026). Top Airbnb management companies in Kuala Lumpur. https://airbtics.com/top-airbnb-management-companies-in-kuala-lumpur-malaysia
 
 * Cross-checks of Kuala Lumpur figures: AirDNA, https://www.airdna.co/vacation-rental-data/app/my/default/kuala-lumpur/overview; Airbtics, https://airbtics.com/annual-airbnb-revenue-in-kuala-lumpur-malaysia/; bnbcalc, https://www.bnbcalc.com/markets/my/kuala-lumpur
 
-* Truvi. Airbnb arbitrage (income-to-lease rule of 2.5–3×). https://truvi.com/blog/airbnb-arbitrage/
+* Truvi (updated 30 Jul 2026). Airbnb arbitrage (income-to-lease rule of 2.5–3×). https://truvi.com/blog/airbnb-arbitrage/
 
-* Johor Bahru (year-2 option): AirDNA, https://www.airdna.co/vacation-rental-data/app/my/johor/johor-bahru/overview; bnbcalc, https://www.bnbcalc.com/markets/my/johor; Airbtics, https://airbtics.com/annual-airbnb-revenue-in-johor-bahru-malaysia
+* Johor Bahru (option earmarked from unallocated funds): AirDNA (Jul 2026, 7,715 active listings), https://www.airdna.co/vacation-rental-data/app/my/johor/johor-bahru/overview; bnbcalc, https://www.bnbcalc.com/markets/my/johor; Airbtics, https://airbtics.com/annual-airbnb-revenue-in-johor-bahru-malaysia
 
 * Penang (rejected): Malay Mail (21 Aug 2026). Penang introduces new licensing laws for short-term rentals. https://www.malaymail.com/news/malaysia/2026/08/21/airbnb-crackdown-penang-introduces-new-licensing-laws-for-short-term-rentals/232183; NST (Aug 2026). Penang tightens short-term rental rules. https://www.nst.com.my/amp/news/nation/2026/08/1515917/penang-tightens-short-term-rental-rules-gives-operators-2-month
 
 Costs
 
-* Airbnb Help Centre, article 1857: host service fee (15.5% for most hosts, 2026).
+* Airbnb (2026). What are Airbnb service fees? Help Centre article 1857 (most hosts pay 15.5%). https://www.airbnb.com/help/article/1857
 
-* Airbtics. Starting an Airbnb in Malaysia (furnishing RM 6,697–11,894 by bedroom count), https://airbtics.com/starting-an-airbnb-malaysia/; SpeedHome and PropertyGuru tenancy guides (deposits, furnishing).
+* Airbtics (data Oct 2023 to Sep 2024). Starting an Airbnb in Malaysia (furnishing RM 6,697–11,894 by bedroom count). https://airbtics.com/starting-an-airbnb-malaysia/; SpeedHome (updated 2 Nov 2026). How much furnishing a unit is going to cost you (two bedrooms, mid-range RM 15,000–22,000). https://speedhome.com/blog/how-much-furnishing-a-unit-is-going-to-cost-you/; SpeedHome (updated 11 Nov 2026). What is 2+1 deposit in Malaysia? https://speedhome.com/blog/what-is-2-1-deposit-malaysia/; PropertyGuru (updated 2 Feb 2026). Demystifying the 3 types of rental deposits. https://www.propertyguru.com.my/property-guides/demystifying-the-3-types-of-rental-deposits-5115
 
-* AirROI (2026). Kuala Lumpur management companies (median cleaning fee of company-run listings, Dec 2025 to Nov 2026). https://www.airroi.com/airbnb-data/malaysia/wilayah-persekutuan-kuala-lumpur/kuala-lumpur/management-companies
+* AirROI (2026). Kuala Lumpur management companies (median cleaning fee that company-run listings charge guests; 296 firms with 5+ listings; Dec 2025 to Nov 2026). https://www.airroi.com/airbnb-data/malaysia/wilayah-persekutuan-kuala-lumpur/kuala-lumpur/management-companies
 
-* Malaysia4U. Airbnb Malaysia Review 2026 (average cleaning fee per stay, about RM 100); Unifi fibre price list (internet).
+* Malaysia4U (updated 29 Jul 2026). Airbnb Malaysia Review 2026 (cleaning about RM 100 a stay in KL). https://malaysia4u.com/review/airbnb; RinggitPlus (2026). Unifi Home 100 Mbps (RM 89 promotional, RM 99 retail). https://ringgitplus.com/en/internet/home-broadband/Unifi-Home-100-Mbps.html
 
-* US Small Business Administration guidance on marketing budgets (7–8% of revenue), as reported by Buildium.
+* Buildium (updated 11 Jul 2022). 4 steps for setting your property management marketing budget (US SBA guidance, 7–8%). https://www.buildium.com/blog/setting-your-property-management-marketing-budget-4-steps/
 
-* Airbtics. Annual Airbnb revenue in Kuala Lumpur (average stay 4.6 nights). https://airbtics.com/annual-airbnb-revenue-in-kuala-lumpur-malaysia
+* Airbtics. Kuala Lumpur tourism statistics (average stay 4.6 days, Oct 2023 to Sep 2024). https://airbtics.com/tourism-statistics-kuala-lumpur-my; AirROI Kuala Lumpur page above (average stay 5.1 nights, Nov 2025 to Oct 2026).
 
-* TNB tariff from July 2025, https://www.tnb.com.my/assets/newsclip/23062025a.pdf; GetCostIdea, average utility costs in Kuala Lumpur, https://getcostidea.com/average-utility-costs-in-kuala-lumpur/ (utilities RM 300 a month).
+* TNB tariff from July 2025, https://www.tnb.com.my/assets/newsclip/23062025a.pdf; GetCostIdea (modified 22 Nov 2026). Average utility costs in Kuala Lumpur (one-bedroom condo: electricity RM 120–220, water RM 10–30 a month). https://getcostidea.com/average-utility-costs-in-kuala-lumpur/; RM 300 for a guest unit is our assumption. PwC (2026). Malaysian Tax Booklet 2026/27: service tax (8%; accommodation operators register above RM 500,000 a year). https://www.pwc.com/my/en/publications/mtb/service-tax.html
 
 Regulation
 
-* Majlis Bandaraya Petaling Jaya (2019, in force 1 January 2020). Garis panduan rumah penginapan. https://www.mbpj.gov.my/sites/default/files/garis_panduan_rumah_penginapan_mbpj_2024.pdf
+* Majlis Bandaraya Petaling Jaya (approved 27 Nov 2019, in force 1 January 2020; file dated 2024). Garis panduan rumah penginapan. https://www.mbpj.gov.my/sites/default/files/garis_panduan_rumah_penginapan_mbpj_2024.pdf
 
 * The Star (9 Jan 2026). Cap on short-term rental stays still under review in Selangor. https://www.thestar.com.my/metro/metro-news/2026/01/09/cap-on-short-term-rental-stays-still-under-review-in-sgor
 
