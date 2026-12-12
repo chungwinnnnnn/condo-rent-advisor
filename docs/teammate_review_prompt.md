@@ -1,7 +1,7 @@
 # Prompt for teammates: end-to-end review in your own Claude Code session
 
 How to use it:
-1. Clone the repo and check out `main`: `git clone https://github.com/chungwinnnnnn/condo-rent-advisor && cd condo-rent-advisor`.
+1. Clone the repo and check out the latest work: `git clone https://github.com/chungwinnnnnn/condo-rent-advisor && cd condo-rent-advisor && git checkout zzks-v4-fixes` (use `main` instead once Sean has merged it).
 2. Optional but useful: put your own lecture slides or notes (PDF) in `docs/course_notes/` before you start, so the review checks against the real course material and not only the repo's summary (`docs/lecture_concepts.md`).
 3. Start Claude Code in the repo folder and paste everything in the box below. Replace `<YOUR NAME>` and `<YOUR AREA>` first.
 4. Suggested split, so four people do not check the same thing: Kaiden: data and cleaning (sections A, B). Zane: models and tests (C). Zakri: money, market and pitch (D, E). Sean: tool, report vs deck consistency, and the AI log (F, G). Everyone runs section H.
