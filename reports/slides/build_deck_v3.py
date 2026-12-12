@@ -165,7 +165,9 @@ if SC:
     assert held >= -1, "the raise must cover the model's need plus the stress contingency"
     RS = SC["raise"]  # notebook 03 (12 Dec): what the money above the need and contingency is for
     assert abs(RS["kl_ops"] - SC["ask"]) < 1 and abs(RS["reserve"] + RS["capability"] + RS.get("extension", 0) + RS["jb_option"] - held) < 1, RS
-    furn_unit = f["furniture"] / SC["units"]
+    S1N = SC["stage1"]["n"] if "stage1" in SC else 0
+    SC_LAST = (SC["gate"]["month"] + -(-(SC["units"] - S1N) // SC["pace"])) if "gate" in SC else -(-SC["units"] // SC["pace"])
+    furn_unit = f["furniture"] / f.get("units_by_peak", SC["units"])  # staged plan: units signed by the month of peak need
     # low case furniture a unit: notebook 14's high furnishing cost, an assumption (Airbtics gives RM 6,697-11,894 by size)
     assert abs(furn_unit - A["cost"]["furnishing"][2]) < 1, furn_unit
     lab_of = {"furniture": f"Furniture (RM {furn_unit:,.0f} a unit, assumed)"}
@@ -233,14 +235,15 @@ fill = {
     "LISTINGS_NEED": (f"{RAISE_UNITS / (cnt['YES'] / cnt['n']) / 1000:,.0f},000" if SC else PEND),
     "SC_ASK": (f"{SC['ask'] / 1e6:,.1f}" if SC else PEND), "SC_CONT": (f"{SC['stress']['contingency'] / 1e6:,.1f}" if SC else PEND),
     "SC_PACE": str(SC["pace"]) if SC else PEND, "SC_RUNS": str(SC["runs"]) if SC else PEND,
-    "SC_LIVE": str(-(-SC["units"] // SC["pace"])) if SC else PEND, "SC_LIVE1": str(-(-SC["units"] // SC["pace"]) + 1) if SC else PEND,
+    # staged plan (notebook 03, review round 5): Stage 1 at month 0, the rest from the gate month at SC_PACE a month
+    "SC_LIVE": str(SC_LAST) if SC else PEND, "SC_LIVE1": str(SC_LAST + 1) if SC else PEND,
     "SC_LOWLOSS": (f"{SC['low_loss_share'] * 100:.0f}" if SC else PEND),
     "SC_XLOSS": f"{SC['stress']['loss_share'] * 100:.0f}",
     "LIVE24": f"{SC['live_m24_p50']['base']:.0f}",
     "UNDRAWN": f"{(RAISE_RM - SC['ask']) / 1e6:,.1f}",
     **{f"PB_{k.upper()}": f"{SC['payback'][k]['p50']:.0f}" for k in ("low", "base", "plan", "high")},
     "SD_BASE": f"{SD['shared']['base']['mult20_p50']:.2f}×", "SD_ASK": f"{SD['shared']['ask'] / 1e6:,.1f}",
-    "HELD": f"{held / 1e6:,.1f}", "ASK10": f"{curve['10']['ask'] / 1e6:,.2f}",
+    "HELD": f"{held / 1e6:,.1f}", "ASK10": f"{(SC['stage1']['ask'] if SC and 'stage1' in SC else curve['10']['ask']) / 1e6:,.2f}",
     # policy comparison, typical first year a unit (notebook 14, section G1)
     "G_SCREEN": G1["Screen: YES"], "G_RULE3": G1["Rule: income ≥ 3 × lease"], "G_ALL": G1["Lease every listing"], "SD_BASE_LOSS": f"{SD['shared']['base']['loss_share'] * 100:.0f}",
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
