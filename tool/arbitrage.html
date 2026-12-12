@@ -319,11 +319,13 @@ function locate(a,b){const yb=b&&MP.yes[b.prop_name],ap=MP.areas[a.area+"|"+a.re
   +`<div class="chips">${within.length?within.map(chip).join(""):`<span style="color:var(--ink3)">No rail line within 3 km</span>`}</div>`
   +`<div style="color:var(--ink3)">${here.exact?"Building position from OpenStreetMap":b?"Building not mapped: shown at the area centre":"Area centre"} · <a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}" target="_blank" rel="noopener" style="color:var(--acc)">Open in OpenStreetMap ↗</a></div>`}
 
+// a listing whose "building" is a place name opens its area, but keeps the name so the F3 cap still applies (as in the list)
+let placeRow=null;
 function draw(){
  const w=where();$("discv").textContent=$("disc").value+"%";
  if(!w){here=null;paint();$("transit").innerHTML="";$("match").textContent="Pick an area or building from the list.";$("h1").textContent="";$("why").textContent="";$("kp").innerHTML="";$("flags").innerHTML="";$("wf").innerHTML="";$("mnote").textContent="";return}
  const a=w.a,b=w.b,furn=Math.max(1000,+$("furn").value||15000),size=Math.max(250,Math.min(4000,+$("size").value||900));
- const u={a,rooms:+$("rooms").value,lease:Math.max(0,+$("ask").value||0),skill,disc:(+$("disc").value||0)/100,furn,bname:b?b.prop_name:"",btype:b?b.type:"",size};
+ const u={a,rooms:+$("rooms").value,lease:Math.max(0,+$("ask").value||0),skill,disc:(+$("disc").value||0)/100,furn,bname:b?b.prop_name:(placeRow&&$("where").value===placeRow.key?placeRow.name:""),btype:b?b.type:"",size};
  const D=decide(u);
  const lk=a.key+"|"+(b?b.prop_name:"");if(lk!==draw.lk){draw.lk=lk;locate(a,b)}
  $("match").textContent=b?`${b.prop_name}: ${a.key} · ${b.n} of our listings in this building`:`${a.key} · ${a.n} of our listings in this area`;
@@ -398,7 +400,8 @@ function drawUnits(f,q){const r=UL.filter(u=>f==="CLOSE CALL"||u.verdict==="YES"
    <td class="ck">${u.checks.map(esc).join("<br>")}</td></tr>`).join("");
  $("dnote").textContent="One row per listing, best profit first. Lease = asking rent (Mar 2023) raised by the DOSM rent index, signed 10% below asking (assumption). Typical Airbnb income = the market's median, adjusted for bedrooms. Other costs = Airbnb fee 15.5%, maintenance 3%, cleaning RM 69 a stay (4 nights a stay), utilities RM 300, internet RM 89 and furniture used up (RM 15,000 over 36 months, 30% sold at the end). Payback = months of cash to earn back the furnishing. Payback chance = chance 12 months of cash repays the furnishing; YES needs it above the cutoff (loss if wrong ÷ (loss + gain)) and profit ≥ 0. Furnishing is the screen's base case, the same for every unit; change it in Screen a unit. Click a row to open it there."+(PL?" Our plan (notebook 03): the base case with 5 more points of occupancy than the market median; not yet tested, and the YES list is still the screen's base-case list.":"")+" Money in = furnishing + deposits (3.5 months' lease, refundable) + RM 500 setup a unit. Return a year = 12 months' profit after furniture wear ÷ money in."}
 $("dt").addEventListener("click",e=>{const tr=e.target.closest("tr.u");if(!tr)return;const u=UL[+tr.dataset.i];
- $("where").value=A.bregion[u.prop_name]===u.region&&!PLACE.has(u.prop_name.toLowerCase().trim())?u.prop_name:findArea(u.area,u.region).key;$("rooms").value=String(Math.min(4,u.rooms));$("ask").value=$("askr").value=u.ask_l;$("size").value=u.size;
+ const pl=PLACE.has(u.prop_name.toLowerCase().trim()),ak=findArea(u.area,u.region).key;placeRow=pl?{key:ak,name:u.prop_name}:null;
+ $("where").value=A.bregion[u.prop_name]===u.region&&!pl?u.prop_name:ak;$("rooms").value=String(Math.min(4,u.rooms));$("ask").value=$("askr").value=u.ask_l;$("size").value=u.size;
  document.querySelector('.tabs button[data-p="check"]').click();draw();window.scrollTo(0,0)});
 function drawDeals(){const f=$("dv").value,q=$("dq").value.trim().toLowerCase();
  if(f!=="ALL")return drawUnits(f,q);$("ukp").innerHTML=allTile;
