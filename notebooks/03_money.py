@@ -66,8 +66,10 @@ ASSUME = {
     "units_per_coordinator": 25,               # vendor heuristic: 20-35 units per coordinator (Smoobu, Hostfully)
     "marketing_share": 0.07,                   # scale run: marketing at 7% of guest income (SBA 7-8% for firms under $5m, via Buildium)
     "marketing_share_stress": 0.10,            # stress: 10% of revenue, "best practice" for a short-term rental company (The Lodge newsletter)
-    "demand_stress": 1.0205 / 1.248,           # stress: income per listing if supply +24.8% and revenue +2.05% repeat (Airbtics 2025)
+    "demand_stress": 1.0205 / 1.248,           # stress ASSUMPTION: income per listing down 18% (x0.818). Not a measured figure: Airbtics'
+                                               # 2025 +2.05% is already revenue per listing, so dividing by supply (+24.8%) double-counts (review round 5)
     "pace_stress": 18,                         # stress: leases signed a month, all units live by month 24 (assumption)
+    "lease_months": 24,                        # leases run 24 months from signing (regulation shock counts losses to lease end)
 }
 PLAN = dict(demand="p50", lease=tuple(A["neg"]), costs="plan", ramp=False, founders=False, occ=ASSUME["plan_occ_points"])
 CASES = {
@@ -130,17 +132,21 @@ def run_unit(x, start, stop_at=None, shock=None):
     """Cash a month for one unit from `start`. Stop rule: 3 months in a row below break-even after the first 3
     months, on season-adjusted revenue (a slow April is not a failure). `stop_at`: forced exit (the gate failed).
     `shock` = (month, share of asking rent): from that month short stays are banned; the owner holds us to the lease,
-    so we re-let the unit furnished by the month for that share of the asking rent (tenant pays utilities) to month 24."""
-    cash = np.zeros(H)
+    so we re-let the unit furnished by the month for that share of the asking rent (tenant pays utilities) to the lease's
+    end (review round 5): months past month 24 are booked at month 24 as a provision ("tail").
+    `op` = operating cash a month (guest income less lease and running costs; no furniture, deposits or exit refunds)."""
+    cash, op = np.zeros(H), np.zeros(H)
     cash[start] -= x["furn"] + ASSUME["deposit_months"] * x["lease"] + ASSUME["setup_per_unit"]
     below, exit_m, adj, raw, fc, lo, hi = 0, None, [], [], [], [], []
     for t in range(H - start):
         m = (start + t) % 12                                   # pilot starts in January (season index 0)
         if shock is not None and start + t >= shock[0]:       # regulation shock: monthly let, no stop rule
             cash[start + t] += shock[1] * x["ask"] - x["net"] - x["lease"]
+            op[start + t] += shock[1] * x["ask"] - x["net"] - x["lease"]
             continue
         g = x["gross"][m] * (ASSUME["ramp"][0] if x["ramp"] and t < ASSUME["ramp"][1] else 1.0)
         cash[start + t] += g * (1 - FEE - MAINT) - x["clean"] * g / x["a"]["adr"] / STAY - x["util"] - x["net"] - x["lease"]
+        op[start + t] += g * (1 - FEE - MAINT) - x["clean"] * g / x["a"]["adr"] / STAY - x["util"] - x["net"] - x["lease"]
         adj.append(g / x["season"][m]); raw.append(g); fc.append(x["forecast"][m]); lo.append(x["lo"][m]); hi.append(x["hi"][m])
         if t >= 3:
             below = below + 1 if adj[-1] < x["be"] else 0
@@ -149,10 +155,14 @@ def run_unit(x, start, stop_at=None, shock=None):
             cash[exit_m] += (ASSUME["deposit_months"] - ASSUME["exit_lease_months"]) * x["lease"] \
                 + ASSUME["furniture_resale"] * x["furn"]
             break
+    tail = 0.0
+    if shock is not None and exit_m is None:                   # lease runs past month 24 under the ban: loss to lease end
+        tail = max(start + ASSUME["lease_months"] - H, 0) * (shock[1] * x["ask"] - x["net"] - x["lease"])
+        cash[H - 1] += tail
     tied = 0.0 if exit_m is not None else ASSUME["deposit_months"] * x["lease"] + ASSUME["furniture_resale"] * x["furn"]
     up = dict(deposits=ASSUME["deposit_months"] * x["lease"], furniture=x["furn"], setup=ASSUME["setup_per_unit"])
     gross_m = np.zeros(H); gross_m[start:start + len(raw)] = raw
-    return dict(cash=cash, gross_m=gross_m, tied=tied, exit=exit_m, start=start, up=up, adj=np.array(adj), raw=np.array(raw), fc=np.array(fc),
+    return dict(cash=cash, op=op, tail=tail, gross_m=gross_m, tied=tied, exit=exit_m, start=start, up=up, adj=np.array(adj), raw=np.array(raw), fc=np.array(fc),
                 lo=np.array(lo), hi=np.array(hi))
 
 
@@ -298,6 +308,135 @@ def company(units, case, rng, pace=None, mkt=0.0, dm=1.0, shock=None):
                 started=len(runs), gross=sum(r["gross_m"] for r in runs))
 
 
+# ------------------------------------------------------------------ Stage 1 and its gate (review round 5, 12 Dec)
+# The report and decks describe the plan as: Stage 1 = 10 units signed at month 0; more leases only if months 4-6 meet
+# the base case. company_gated() models that plan; company() above (no gate) is kept for the sizing curve and as the
+# no-gate sensitivity of the scale run.
+STAGE1_N, GATE_MONTH = 10, 6                      # Stage 1 units; gate at the end of month 6, the rest sign from month 7
+GATE_SL = slice(3, 6)                             # months 4-6 of Stage 1 (it starts at month 1 = index 0)
+STAGE1_TYPES = {"Service Residence", "Studio"}    # councils license short stays most readily here (MBPJ: serviced
+                                                  # apartments, SOHO/SOVO/SOFO); the listings have no SOHO type
+LEASE_BASE = sum(A["neg"]) / 2                    # base case: we pay 90% of asking
+
+
+def stage_one(pool, n=STAGE1_N):
+    """Stage 1: the best n units of the pool (by shrunk profit) that are serviced residences or studios, one per
+    building; topped up with the best other units only if fewer than n exist. Returns (stage 1, the rest)."""
+    pool = pool.sort_values("profit_shrunk", ascending=False)
+    s1 = pool[pool.property_type.isin(STAGE1_TYPES)].drop_duplicates("bkey").head(n)
+    if len(s1) < n:
+        top = pool.drop(s1.index)
+        s1 = pd.concat([s1, top[~top.bkey.isin(s1.bkey)].drop_duplicates("bkey").head(n - len(s1))])
+    return s1.reset_index(drop=True), pool.drop(s1.index).reset_index(drop=True)
+
+
+def gate_target(s1):
+    """The gate's bar, computed once: Stage 1's combined operating cash in months 4-6 in the base case at area-median
+    income (market median x bedroom factor x month factor; lease 90% of asking; base cleaning, utilities, internet)."""
+    tot = 0.0
+    for i in range(len(s1)):
+        u = s1.iloc[i]
+        a = AREA[(u.area, u.region)]
+        g = a["p50"] * a["bed"][min(max(int(u.rooms), 1), 4) - 1] * np.array(a["season"])[GATE_SL]
+        tot += float((g * (1 - FEE - MAINT) - C["cleaning"][1] * g / a["adr"] / STAY - C["utilities"][1] - C["internet"][1]
+                      - u.lease * LEASE_BASE).sum())
+    return tot
+
+
+def settle(runs, over, mkt):
+    """Company cash from unit runs and a month-by-month overhead line (as in company())."""
+    cash = sum(r["cash"] for r in runs)
+    mk = mkt * sum(r["gross_m"] for r in runs) if mkt else np.zeros(H)
+    cash = cash - over - mk
+    cum = np.cumsum(cash)
+    k = int(np.argmin(cum))
+    parts = {c: sum(r["up"][c] for r in runs if r["start"] <= k) for c in ("deposits", "furniture", "setup")}
+    parts["overheads"] = float(over[:k + 1].sum())
+    parts["marketing"] = float(mk[:k + 1].sum())
+    parts["operations"] = -cum[k] - sum(parts.values())
+    return dict(end=cum[-1] + sum(r["tied"] for r in runs), need=-cum.min(), run_rate=float(cash[-3:].mean()),
+                exits=sum(r["exit"] is not None for r in runs), parts=parts, peak_month=k + 1, cum=cum,
+                started=len(runs), gross=sum(r["gross_m"] for r in runs), tail=sum(r["tail"] for r in runs),
+                n_by_peak=sum(r["start"] <= k for r in runs))
+
+
+def company_gated(s1, rest, case, rng, target, pace=None, mkt=0.0, dm=1.0, shock=None):
+    """Staged company: the s1 units sign at month 0. At the end of month GATE_MONTH the gate compares their combined
+    operating cash in months 4-6 (after lease and running costs, before furniture) with `target`. Pass: the `rest` sign
+    from month GATE_MONTH + 1 at `pace` a month and the full overheads start. Fail: the company keeps the Stage 1 units
+    (the stop rule still runs), pays Stage 1 overheads while any of them is live, and returns the uncalled money.
+    Stage 1 overheads = the existing lines for 10 units: 1 coordinator (RM 3,000) + software and insurance (RM 300)
+    (+ founders' time RM 5,000 in the low case). Both outcomes come from the same draws: "gated" is what happens;
+    "open" is the same run with the gate forced open, used to size the money (it must be there if the gate passes)."""
+    runs1 = []
+    for i in range(len(s1)):
+        x = draw_unit(s1.iloc[i], case, rng)
+        if dm != 1.0:
+            x["gross"] = x["gross"] * dm
+        runs1.append(run_unit(x, 0, shock=shock))
+    gate_cash = float(sum(r["op"][GATE_SL].sum() for r in runs1))
+    go = gate_cash >= target
+    runs2 = []
+    for j in range(len(rest)):
+        start = GATE_MONTH + j // (pace or ASSUME["sign_per_month"])
+        if start < H:
+            x = draw_unit(rest.iloc[j], case, rng)
+            if dm != 1.0:
+                x["gross"] = x["gross"] * dm
+            if shock is not None and start >= shock[0]:       # no new leases once short stays are banned
+                continue
+            runs2.append(run_unit(x, start, shock=shock))
+    found = ASSUME["founders_time_low"] if case["founders"] else 0
+    over1 = ASSUME["staff_per_month"] * int(np.ceil(len(s1) / ASSUME["units_per_coordinator"])) + ASSUME["software_insurance_per_month"] + found
+    over_all = ASSUME["staff_per_month"] * int(np.ceil((len(s1) + len(rest)) / ASSUME["units_per_coordinator"])) \
+        + ASSUME["software_insurance_per_month"] + found
+    m = np.arange(H)
+    opened = settle(runs1 + runs2, np.where(m < GATE_MONTH, over1, over_all).astype(float), mkt)
+    if go:
+        gated = opened
+    else:
+        last = max(H - 1 if r["exit"] is None else r["exit"] for r in runs1)
+        gated = settle(runs1, np.where(m <= last, over1, 0).astype(float), mkt)
+    return dict(go=go, gate_cash=gate_cash, open=opened, gated=gated)
+
+
+def payback_month(x):
+    """Month when cumulative operating cash (deposits and furniture still held) is back to zero after its low point.
+    Past month 24, extrapolated at the run rate of months 22-24 (assumption: leases renew on the same terms)."""
+    k = int(np.argmin(x["cum"]))
+    hit = np.where(x["cum"][k:] >= 0)[0]
+    if len(hit):
+        return float(k + hit[0] + 1)
+    return float(H + -x["cum"][-1] / x["run_rate"]) if x["run_rate"] > 0 else float("inf")
+
+
+def gated_summary(r, ask, s1_ask, raise_rm=20_000_000):
+    """One case of a gated run (a list of company_gated outputs). Money called in a run = the Stage 1 money if the gate
+    fails, the full KL ask if it passes. Unit counts and year-2 income are read from the runs where the gate passed
+    (the company that scales), and also over all runs (_all)."""
+    g = [x["gated"] for x in r]
+    go = np.array([x["go"] for x in r])
+    end = np.array([x["end"] for x in g])
+    called = np.where(go, ask, s1_ask)
+    pb = np.array([payback_month(x) for x in g])
+    up = [x["gated"] for x in r if x["go"]] or [x["open"] for x in r]   # no run passed: the open runs
+    m20 = (raise_rm + end) / raise_rm
+    return dict(
+        gate_pass=float(go.mean()), runs=len(r), end_p10=float(q(end, 10)), end_p50=float(q(end, 50)), end_p90=float(q(end, 90)),
+        loss_share=float(np.mean(end < 0)),
+        mult20_p10=float(q(m20, 10)), mult20_p50=float(q(m20, 50)), mult20_p90=float(q(m20, 90)),
+        mult_called_p50=float(np.median((called + end) / called)), called_p50=float(np.median(called)),
+        called_mean=float(np.mean(called)), mult_ask_p50=float(np.median((ask + end) / ask)),
+        payback_p50=float(np.median(pb)), payback_by_36=float(np.mean(pb <= 36)), payback_by_48=float(np.mean(pb <= 48)),
+        payback_never=float(np.mean(np.isinf(pb))), run_rate_p50=float(q([x["run_rate"] for x in g], 50)),
+        scaled_runs=int(go.sum()),
+        exits_p50=float(q([x["exits"] for x in up], 50)),
+        live_m24_p50=float(q([x["started"] - x["exits"] for x in up], 50)),
+        gross_y2_p50=float(q([x["gross"][12:24].sum() for x in up], 50)),
+        live_m24_p50_all=float(q([x["started"] - x["exits"] for x in g], 50)),
+        gross_y2_p50_all=float(q([x["gross"][12:24].sum() for x in g], 50)))
+
+
 say("", f"## Sizing without a gate: best units first (added 10 Dec; {N_CURVE:,} runs per case and size)", "",
     f"Shortlist: {len(best):,} buildings after one-per-building matching and dropping area-only names "
     f"(from {Y.prop_name.nunique():,} YES building names; key and shrinkage from notebook 14). Shrunk base profit of the n-th best unit: "
@@ -367,122 +506,198 @@ else:
     ax.set_title("Pilot cash: 5 units in two tranches (excludes deposits and furniture coming back)", fontsize=10)
     ax.legend(fontsize=8, frameon=False); ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "pilot_cumulative_cash.png")
-# ------------------------------------------------------------------ scale run: SCALE_UNITS units (added 10 Dec; 300 from 12 Dec)
-# The team raises RM 20 m, about 430 units at the 10-unit model's cash per unit. Today's screen has only 37 YES units, so
-# each run draws 430 units WITH REPLACEMENT from them: it assumes that the YES units found in future listing files look
-# like today's YES units (all 37, not only the best). Units sign at SCALE_PACE a month (assumption), so all are live by
-# month 18. Staff grow with units (1 coordinator per 25). Own generator, so every number above stays the same.
+# ------------------------------------------------------------------ scale run: SCALE_UNITS units (added 10 Dec; 300 from 12 Dec; Stage 1 gate from 12 Dec, review round 5)
+# The best SCALE_UNITS of today's YES units by shrunk profit, each listing once. Since review round 5 (12 Dec) the run
+# follows the staged plan the report and decks describe: Stage 1 (the 10 best serviced residences / studios among the
+# SCALE_UNITS) signs at month 0; at the end of month 6 the gate compares their operating cash in months 4-6 with the base
+# case at area-median income; if it passes, the other units sign from month 7 at SCALE_PACE a month; if not, the company
+# keeps the 10 units and returns the uncalled money. The money (ask, contingency, reserve, extension) is sized on the same
+# runs with the gate forced open, because it must be there if the gate passes. Staff grow with units (1 coordinator per
+# 25). Each part has its own generator, so every number above stays the same.
 SCALE_UNITS, SCALE_PACE = 300, 24   # 12 Dec (Sean: agent's judgement): profit at month 24 peaks near 300; 301-430 are a gated extension (below)
 EXT_UNITS = 430
 N_SCALE = 30 if FAST else 300
-rng_s = np.random.default_rng(SEED + SCALE_UNITS)
-say("", f"## Scale run: {SCALE_UNITS} units (added 10 Dec; {N_SCALE:,} runs per case)", "",
-    f"The best {SCALE_UNITS} of the {len(Y)} YES units by shrunk profit, each once, in a random signing order; "
-    f"{SCALE_PACE} signed a month, all live by month {int(np.ceil(SCALE_UNITS / SCALE_PACE))}; 1 coordinator per "
-    f"{ASSUME['units_per_coordinator']} units; marketing {ASSUME['marketing_share']:.0%} of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.", "")
-# 12 Dec: the screen now finds 722 YES units, so the run takes the best 430 by shrunk profit (each listing once), in a
-# random signing order; before, with 37 YES units, it drew 430 with repeats.
+RAISE, CAPABILITY = 20_000_000, 1_000_000   # capability: direct-booking site, pricing and data (assumption, costed list)
 POOL = Y.sort_values("profit_shrunk", ascending=False).head(SCALE_UNITS).reset_index(drop=True)
-res_s = {c: [company(POOL.iloc[rng_s.permutation(len(POOL))].reset_index(drop=True), case, rng_s, pace=SCALE_PACE,
-                     mkt=ASSUME["marketing_share"])
-             for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
-ask_s = float(np.ceil(q([x["need"] for x in res_s["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 100_000) * 100_000)
-mult_s = {c: [(ask_s + x["end"]) / ask_s for x in r] for c, r in res_s.items()}
-need90_s = q([x["need"] for x in res_s["low"]], 90)
-rep_s = min(res_s["low"], key=lambda x: abs(x["need"] - need90_s))
-# Stress (real-estate and market risk): low case, plus income per listing down as in 2025 (supply +24.8%, revenue
-# +2.05%), marketing at 10%, slower signing, and units drawn only from the weaker half of today's YES units.
-weak = POOL.sort_values("profit_shrunk").head(len(POOL) // 2).reset_index(drop=True)
-res_x = [company(weak.iloc[rng_s.integers(0, len(weak), SCALE_UNITS)].reset_index(drop=True), CURVE_CASES["low"], rng_s,
-                 pace=ASSUME["pace_stress"], mkt=ASSUME["marketing_share_stress"], dm=ASSUME["demand_stress"]) for _ in range(N_SCALE)]
-need_x90 = q([x["need"] for x in res_x], 90)
-ask_x = float(np.ceil(need_x90 * (1 + ASSUME["seed_buffer"]) / 100_000) * 100_000)
-stress_out = dict(ask=ask_x, need_p90=float(need_x90), contingency=max(ask_x - ask_s, 0.0),
-                  end_p50=float(q([x["end"] for x in res_x], 50)), loss_share=float(np.mean([x["end"] < 0 for x in res_x])),
-                  weak_units=len(weak))
-scale_out = dict(units=SCALE_UNITS, pace=SCALE_PACE, runs=N_SCALE, ask=ask_s,
-                 funds={c: float(v) for c, v in rep_s["parts"].items()} | {"buffer": ask_s - float(rep_s["need"]), "peak_month": rep_s["peak_month"]},
-                 **{f"{c}_mult_p{p}": float(q(mult_s[c], p)) for c in CURVE_CASES for p in (10, 50, 90)},
-                 **{f"{c}_end_p50": float(q([x["end"] for x in res_s[c]], 50)) for c in CURVE_CASES},
-                 **{f"{c}_loss_share": float(np.mean([x["end"] < 0 for x in res_s[c]])) for c in CURVE_CASES},
-                 plan_run_rate_p50=float(q([x["run_rate"] for x in res_s["plan"]], 50)),
-                 base_run_rate_p50=float(q([x["run_rate"] for x in res_s["base"]], 50)),
-                 marketing_share=ASSUME["marketing_share"], stress=stress_out)
+S1, REST = stage_one(POOL)
+GATE_TARGET = gate_target(S1)
+OVER1 = ASSUME["staff_per_month"] * int(np.ceil(STAGE1_N / ASSUME["units_per_coordinator"])) + ASSUME["software_insurance_per_month"]
+r100k = lambda v: float(np.ceil(v / 100_000) * 100_000)   # noqa: E731
 
-# Extension (added 12 Dec): units 301-430 are funded but called only if the first SCALE_UNITS run above plan. Same
-# model on the best EXT_UNITS; extension money = its ask minus the 300-unit ask; its value in each case = median cash
-# at month 24 with EXT_UNITS minus with SCALE_UNITS. Own generator, so every number above stays the same.
+# Stage 1 money: the 10 units alone for 24 months (gate forced open), low case 90th-percentile need + 20%, rounded up to RM 10,000
+rng_1 = np.random.default_rng(SEED + STAGE1_N)
+res_1 = {c: [company_gated(S1, S1.iloc[:0], case, rng_1, GATE_TARGET) for _ in range(N_CURVE)] for c, case in CURVE_CASES.items()}
+s1_ask = float(np.ceil(q([x["open"]["need"] for x in res_1["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 10_000) * 10_000)
+stage1_out = dict(n=len(S1), types=sorted(STAGE1_TYPES), ask=s1_ask, gate_target=GATE_TARGET, gate_month=GATE_MONTH,
+                  overheads_month=OVER1, runs=N_CURVE,
+                  gate_pass={c: float(np.mean([x["go"] for x in r])) for c, r in res_1.items()},
+                  units=[dict(prop_name=u.prop_name, area=u.area, rooms=int(u.rooms), property_type=u.property_type,
+                              asking_2026=round(float(u.lease), 2), base_profit=round(float(u.base_profit), 1)) for u in S1.itertuples()])
+say("", f"## Stage 1 and the month-{GATE_MONTH} gate (review round 5, 12 Dec; {N_CURVE:,} runs a case)", "",
+    f"Stage 1 = the {len(S1)} best {' / '.join(sorted(STAGE1_TYPES)).lower()} units among the best {SCALE_UNITS} (one per building), "
+    f"signed at month 0: " + "; ".join(f"{u.prop_name} ({u.area}, {int(u.rooms)} rooms, {u.property_type.lower()}, asking RM {u.lease:,.0f})"
+                                       for u in S1.itertuples()) + ". "
+    f"Only {int(S1.property_type.isin(STAGE1_TYPES).sum())} buildings of these types are among the best {SCALE_UNITS} (the data has "
+    f"no SOHO type), so the rest are the best other buildings.",
+    f"Gate (end of month {GATE_MONTH}): Stage 1's combined operating cash in months 4-6 (after lease and running costs, before "
+    f"furniture) must reach the base case at area-median income: RM {GATE_TARGET:,.0f} (computed once, deterministically). "
+    f"Stage 1 overheads until the gate passes: 1 coordinator RM {ASSUME['staff_per_month']:,} + software and insurance "
+    f"RM {ASSUME['software_insurance_per_month']:,} = RM {OVER1:,} a month (+ founders' time RM {ASSUME['founders_time_low']:,} in the low case).",
+    f"Stage 1 money (the 10 units for 24 months, low-case 90th-percentile need + 20%, rounded up to RM 10,000): RM {s1_ask:,.0f}. "
+    "Gate passes (Stage 1 alone): " + "; ".join(f"{c} {v:.0%}" for c, v in stage1_out["gate_pass"].items()) + ".")
+
+# Sensitivity kept for traceability: the scale run as committed on 12 Dec before review round 5 (no gate: all units
+# sign from month 0 at SCALE_PACE a month), same generator and seed as then.
+rng_s = np.random.default_rng(SEED + SCALE_UNITS)
+res_ng = {c: [company(POOL.iloc[rng_s.permutation(len(POOL))].reset_index(drop=True), case, rng_s, pace=SCALE_PACE,
+                      mkt=ASSUME["marketing_share"]) for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
+ask_ng = r100k(q([x["need"] for x in res_ng["low"]], 90) * (1 + ASSUME["seed_buffer"]))
+no_gate = dict(ask=ask_ng, **{c: dict(end_p50=float(q([x["end"] for x in r], 50)),
+                                      mult20_p50=float(q([(RAISE + x["end"]) / RAISE for x in r], 50)),
+                                      mult_ask_p50=float(q([(ask_ng + x["end"]) / ask_ng for x in r], 50)),
+                                      payback_p50=float(np.median([payback_month(x) for x in r])),
+                                      live_m24_p50=float(q([x["started"] - x["exits"] for x in r], 50))) for c, r in res_ng.items()})
+
+# The gated scale run
+rng_g = np.random.default_rng(SEED + SCALE_UNITS + 1)
+res_s = {c: [company_gated(S1, REST.iloc[rng_g.permutation(len(REST))].reset_index(drop=True), case, rng_g, GATE_TARGET,
+                           pace=SCALE_PACE, mkt=ASSUME["marketing_share"]) for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
+need90_s = q([x["open"]["need"] for x in res_s["low"]], 90)
+ask_s = r100k(need90_s * (1 + ASSUME["seed_buffer"]))
+rep_s = min((x["open"] for x in res_s["low"]), key=lambda x: abs(x["need"] - need90_s))
+GS = {c: gated_summary(r, ask_s, s1_ask, RAISE) for c, r in res_s.items()}
+END = {c: [x["gated"]["end"] for x in r] for c, r in res_s.items()}
+mult_s = {c: [(ask_s + e) / ask_s for e in v] for c, v in END.items()}
+say("", f"## Scale run: {SCALE_UNITS} units with the Stage 1 gate ({N_SCALE:,} runs per case)", "",
+    f"The best {SCALE_UNITS} of the {len(Y)} YES units by shrunk profit, each once. Stage 1 ({len(S1)} units) at month 0; if the gate "
+    f"passes, the other {len(REST)} sign from month {GATE_MONTH + 1} at {SCALE_PACE} a month (all live by month "
+    f"{GATE_MONTH + int(np.ceil(len(REST) / SCALE_PACE))}); 1 coordinator per {ASSUME['units_per_coordinator']} units once scaled; "
+    f"marketing {ASSUME['marketing_share']:.0%} of guest income. Ask = 90th-percentile cash need in the low case with the gate "
+    "forced open (the money must be there if the gate passes) + 20%, rounded up to RM 100,000.",
+    f"Gate passes: " + "; ".join(f"{c} {GS[c]['gate_pass']:.0%}" for c in CURVE_CASES) + f" of runs. Ask: RM {ask_s:,.0f} "
+    f"(low-case 90th-percentile need RM {need90_s:,.0f}); base case 90th-percentile need RM "
+    f"{q([x['open']['need'] for x in res_s['base']], 90):,.0f}.")
+
+# Stress (real-estate and market risk), gate forced open: low case, plus income per listing down 18% (an assumption),
+# marketing at 10%, slower signing, and the units after Stage 1 drawn only from the weaker half of the other units.
+weak = REST.sort_values("profit_shrunk").head(len(POOL) // 2).reset_index(drop=True)
+rng_x = np.random.default_rng(SEED + SCALE_UNITS + 2)
+res_x = [company_gated(S1, weak.iloc[rng_x.integers(0, len(weak), SCALE_UNITS - len(S1))].reset_index(drop=True), CURVE_CASES["low"],
+                       rng_x, GATE_TARGET, pace=ASSUME["pace_stress"], mkt=ASSUME["marketing_share_stress"], dm=ASSUME["demand_stress"])
+         for _ in range(N_SCALE)]
+need_x90 = q([x["open"]["need"] for x in res_x], 90)
+ask_x = r100k(need_x90 * (1 + ASSUME["seed_buffer"]))
+stress_out = dict(ask=ask_x, need_p90=float(need_x90), contingency=max(ask_x - ask_s, 0.0),
+                  end_p50=float(q([x["open"]["end"] for x in res_x], 50)), loss_share=float(np.mean([x["open"]["end"] < 0 for x in res_x])),
+                  end_p50_gated=float(q([x["gated"]["end"] for x in res_x], 50)), gate_pass=float(np.mean([x["go"] for x in res_x])),
+                  weak_units=len(weak), income_cut="income per listing down 18% (an assumption)")
+scale_out = dict(units=SCALE_UNITS, pace=SCALE_PACE, runs=N_SCALE, ask=ask_s, gated=True,
+                 funds={c: float(v) for c, v in rep_s["parts"].items()} | {"buffer": ask_s - float(rep_s["need"]), "peak_month": rep_s["peak_month"],
+                                                                         "units_by_peak": int(rep_s["n_by_peak"])},
+                 **{f"{c}_mult_p{p}": float(q(mult_s[c], p)) for c in CURVE_CASES for p in (10, 50, 90)},
+                 **{f"{c}_end_p50": GS[c]["end_p50"] for c in CURVE_CASES},
+                 **{f"{c}_loss_share": GS[c]["loss_share"] for c in CURVE_CASES},
+                 plan_run_rate_p50=GS["plan"]["run_rate_p50"], base_run_rate_p50=GS["base"]["run_rate_p50"],
+                 marketing_share=ASSUME["marketing_share"], stress=stress_out, stage1=stage1_out,
+                 gate=dict(target=GATE_TARGET, month=GATE_MONTH, pass_share={c: GS[c]["gate_pass"] for c in CURVE_CASES}),
+                 summary=GS, no_gate=no_gate,
+                 # A4 (review round 5): multiples on the RM 20 m (uncalled money counted as returned) and on the money called
+                 mult20_p50={c: GS[c]["mult20_p50"] for c in CURVE_CASES}, mult_called_p50={c: GS[c]["mult_called_p50"] for c in CURVE_CASES},
+                 called_p50={c: GS[c]["called_p50"] for c in CURVE_CASES})
+
+# Extension (added 12 Dec): units 301-430 are funded but called only if the first SCALE_UNITS run like a top-quarter host.
+# Same gated model on the best EXT_UNITS (same Stage 1); extension money = its ask minus the 300-unit ask; its value in
+# each case = median cash at month 24 with EXT_UNITS minus with SCALE_UNITS. Own generator.
 POOL_X = Y.sort_values("profit_shrunk", ascending=False).head(EXT_UNITS).reset_index(drop=True)
+REST_X = POOL_X[~POOL_X.ads_id.isin(S1.ads_id)].reset_index(drop=True)
 rng_e = np.random.default_rng(SEED + EXT_UNITS)
-res_e = {c: [company(POOL_X.iloc[rng_e.permutation(len(POOL_X))].reset_index(drop=True), case, rng_e, pace=SCALE_PACE,
-                     mkt=ASSUME["marketing_share"]) for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
-ask_e = float(np.ceil(q([x["need"] for x in res_e["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 100_000) * 100_000)
+res_e = {c: [company_gated(S1, REST_X.iloc[rng_e.permutation(len(REST_X))].reset_index(drop=True), case, rng_e, GATE_TARGET,
+                           pace=SCALE_PACE, mkt=ASSUME["marketing_share"]) for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
+ask_e = r100k(q([x["open"]["need"] for x in res_e["low"]], 90) * (1 + ASSUME["seed_buffer"]))
+GE = {c: gated_summary(r, ask_e, s1_ask, RAISE) for c, r in res_e.items()}
 scale_out["extension"] = dict(units=EXT_UNITS, ask=ask_e, extra=ask_e - ask_s,
-                              **{f"{c}_end_p50": float(q([x["end"] for x in res_e[c]], 50)) for c in CURVE_CASES},
-                              **{f"{c}_gain": float(q([x["end"] for x in res_e[c]], 50) - scale_out[f"{c}_end_p50"]) for c in CURVE_CASES},
-                              **{f"{c}_mult_on_ask": float(q([(ask_e + x["end"]) / ask_e for x in res_e[c]], 50)) for c in CURVE_CASES})
-say("", f"## Extension to {EXT_UNITS} units (added 12 Dec; {N_SCALE} runs a case)", "",
-    f"Ask for the best {EXT_UNITS}: RM {ask_e:,.0f} (RM {ask_e - ask_s:,.0f} more than for {SCALE_UNITS}). Change in median cash "
+                              **{f"{c}_end_p50": GE[c]["end_p50"] for c in CURVE_CASES},
+                              **{f"{c}_gain": GE[c]["end_p50"] - GS[c]["end_p50"] for c in CURVE_CASES},
+                              **{f"{c}_mult_on_ask": GE[c]["mult_ask_p50"] for c in CURVE_CASES})
+say("", f"## Extension to {EXT_UNITS} units (added 12 Dec; with the Stage 1 gate; {N_SCALE} runs a case)", "",
+    f"Ask for the best {EXT_UNITS} (gate forced open): RM {ask_e:,.0f} (RM {ask_e - ask_s:,.0f} more than for {SCALE_UNITS}). Change in median cash "
     f"at month 24 from units {SCALE_UNITS + 1}-{EXT_UNITS}: " + "; ".join(f"{c} RM {scale_out['extension'][c + '_gain']:+,.0f}" for c in CURVE_CASES)
-    + ". The extension is called only if the first units run above the plan case.")
+    + ". The extension is called only if the first units run like a top-quarter host.")
 
 # Regulation shock (added 12 Dec, Sean: size a lease reserve, not a guess). At month SHOCK_M short stays are banned in
 # every unit (e.g. a state cap or building bans; costs.md regulation list). Owners hold us to the 24-month leases, so
-# each live unit is re-let furnished by the month at a share of its asking rent until month 24, and no new leases are
-# signed. Reserve = 90th-percentile cash need in the low case under the shock + 20%, minus the ask (rounded up to
-# RM 100,000; never below zero). Own generator, so every number above stays the same.
+# each live unit is re-let furnished by the month at a share of its asking rent until its lease ends (review round 5:
+# months past month 24 are counted, booked at month 24), and no new leases are signed. Gate forced open (the company has
+# scaled when the ban comes). Reserve = 90th-percentile cash need in the low case under the shock + 20%, minus the ask
+# (rounded up to RM 100,000; never below zero). Own generator.
 SHOCK_M, SHOCK_SHARE, SHOCK_SHARE_LOW = 12, 0.85, 0.70   # assumptions: monthly lets at 85% (70% in the bad case) of asking
 rng_r = np.random.default_rng(SEED + 12)
-res_r = {k: [company(POOL.iloc[rng_r.permutation(len(POOL))].reset_index(drop=True), CURVE_CASES[c], rng_r,
-                     pace=SCALE_PACE, mkt=ASSUME["marketing_share"], shock=(SHOCK_M, sh)) for _ in range(N_SCALE)]
+res_r = {k: [company_gated(S1, REST.iloc[rng_r.permutation(len(REST))].reset_index(drop=True), CURVE_CASES[c], rng_r, GATE_TARGET,
+                           pace=SCALE_PACE, mkt=ASSUME["marketing_share"], shock=(SHOCK_M, sh)) for _ in range(N_SCALE)]
          for k, c, sh in [("base", "base", SHOCK_SHARE), ("low", "low", SHOCK_SHARE_LOW)]}
-need_r90 = q([x["need"] for x in res_r["low"]], 90)
-reserve = max(float(np.ceil((need_r90 * (1 + ASSUME["seed_buffer"]) - ask_s) / 100_000) * 100_000), 0.0)
-# The RM 20 m raise (team decision): what each part of it is for (12 Dec structure)
-RAISE, CAPABILITY = 20_000_000, 1_000_000   # capability: direct-booking site, pricing and data (assumption, costed list)
+need_r90 = q([x["open"]["need"] for x in res_r["low"]], 90)
+reserve = max(r100k(need_r90 * (1 + ASSUME["seed_buffer"]) - ask_s), 0.0)
 EXT = scale_out["extension"]["extra"]
+# Sensitivity (review round 5): with the gate, only Stage 1 + 144 units are signed by month 12, so the ban hits a half-built
+# company. The same shock once every unit is live (month SHOCK_LATE) shows the reserve that timing would need. Own generator.
+SHOCK_LATE = GATE_MONTH + int(np.ceil(len(REST) / SCALE_PACE)) + 1
+rng_l = np.random.default_rng(SEED + SHOCK_LATE)
+res_l = {k: [company_gated(S1, REST.iloc[rng_l.permutation(len(REST))].reset_index(drop=True), CURVE_CASES[c], rng_l, GATE_TARGET,
+                           pace=SCALE_PACE, mkt=ASSUME["marketing_share"], shock=(SHOCK_LATE, sh)) for _ in range(N_SCALE)]
+         for k, c, sh in [("base", "base", SHOCK_SHARE), ("low", "low", SHOCK_SHARE_LOW)]}
+need_l90 = q([x["open"]["need"] for x in res_l["low"]], 90)
+shock_late = dict(month=SHOCK_LATE, need_p90_low=float(need_l90),
+                  reserve=max(r100k(need_l90 * (1 + ASSUME["seed_buffer"]) - ask_s), 0.0),
+                  **{f"{k}_end_p50": float(q([x["open"]["end"] for x in r], 50)) for k, r in res_l.items()},
+                  **{f"{k}_tail_p50": float(q([x["open"]["tail"] for x in r], 50)) for k, r in res_l.items()})
+# The reserve covers the worse of the two timings (review round 5, agent's judgement): the gate moves most signings
+# after month 12, so a month-12 ban alone would understate what a ban after the ramp costs.
+reserve_m12 = reserve
+reserve = max(reserve_m12, shock_late["reserve"])
+# What is left of the raise after KL operations, contingency, reserve, capability and the extension. It is a residual,
+# not a sized option: unallocated, earmarked for a Johor Bahru option, sized only after KL meets the base case.
 jb = RAISE - ask_s - stress_out["contingency"] - reserve - CAPABILITY - EXT
 scale_out["shock"] = dict(month=SHOCK_M, share=SHOCK_SHARE, share_low=SHOCK_SHARE_LOW, need_p90_low=float(need_r90),
-                          reserve=reserve, **{f"{k}_end_p50": float(q([x["end"] for x in r], 50)) for k, r in res_r.items()},
-                          **{f"{k}_loss_share": float(np.mean([x["end"] < 0 for x in r])) for k, r in res_r.items()},
-                          **{f"{k}_need_p50": float(q([x["need"] for x in r], 50)) for k, r in res_r.items()})
-scale_out["raise"] = dict(total=RAISE, kl_ops=ask_s, contingency=stress_out["contingency"], reserve=reserve,
-                          capability=CAPABILITY, extension=EXT, jb_option=jb)
+                          reserve=reserve, reserve_m12=reserve_m12, reserve_late=shock_late["reserve"], lease_months=ASSUME["lease_months"],
+                          **{f"{k}_end_p50": float(q([x["open"]["end"] for x in r], 50)) for k, r in res_r.items()},
+                          **{f"{k}_loss_share": float(np.mean([x["open"]["end"] < 0 for x in r])) for k, r in res_r.items()},
+                          **{f"{k}_need_p50": float(q([x["open"]["need"] for x in r], 50)) for k, r in res_r.items()},
+                          **{f"{k}_tail_p50": float(q([x["open"]["tail"] for x in r], 50)) for k, r in res_r.items()},
+                          **{f"{k}_end_p50_gated": float(q([x["gated"]["end"] for x in r], 50)) for k, r in res_r.items()},
+                          late=shock_late)
+UNALLOC = "unallocated; earmarked for a Johor Bahru option, sized only after KL meets the base case"
+scale_out["raise"] = dict(total=RAISE, kl_ops=ask_s, stage1=s1_ask, contingency=stress_out["contingency"], reserve=reserve,
+                          capability=CAPABILITY, extension=EXT, jb_option=jb, unallocated=jb, unallocated_label=UNALLOC,
+                          called_for_kl=ask_s, committed_on_trigger=RAISE - ask_s)
 say("", f"## Regulation shock and the RM {RAISE / 1e6:.0f} m structure (added 12 Dec; {N_SCALE} runs a case)", "",
-    f"Short stays banned in every unit at month {SHOCK_M}; leases run to month 24; units re-let by the month at "
-    f"{SHOCK_SHARE:.0%} of asking (base) or {SHOCK_SHARE_LOW:.0%} (low case). Cash at month 24, median: base RM "
-    f"{scale_out['shock']['base_end_p50']:,.0f} ({scale_out['shock']['base_loss_share']:.0%} of runs lose), low RM "
-    f"{scale_out['shock']['low_end_p50']:,.0f} ({scale_out['shock']['low_loss_share']:.0%} lose). Low-case 90th-percentile need "
-    f"RM {need_r90:,.0f}; with +20% minus the ask: reserve RM {reserve:,.0f}.", "",
-    f"Raise RM {RAISE:,.0f} = KL operations (the ask) RM {ask_s:,.0f} + stress contingency RM {stress_out['contingency']:,.0f} "
-    f"+ regulation reserve RM {reserve:,.0f} + capability RM {CAPABILITY:,.0f} + extension to {EXT_UNITS} units (gated) RM {EXT:,.0f} + Johor Bahru option (year 2, gated) RM {jb:,.0f}. "
-    "Only the ask is expected to be drawn; the rest is called only if its trigger happens, and is otherwise returned.")
+    f"Short stays banned in every unit at month {SHOCK_M}; each lease runs to its end ({ASSUME['lease_months']} months from signing; "
+    f"months past month 24 counted at month 24); units re-let by the month at {SHOCK_SHARE:.0%} of asking (base) or "
+    f"{SHOCK_SHARE_LOW:.0%} (low case); gate forced open. Cash at month 24, median: base RM {scale_out['shock']['base_end_p50']:,.0f} "
+    f"({scale_out['shock']['base_loss_share']:.0%} of runs lose; loss after month 24 RM {-scale_out['shock']['base_tail_p50']:,.0f}), low RM "
+    f"{scale_out['shock']['low_end_p50']:,.0f} ({scale_out['shock']['low_loss_share']:.0%} lose; loss after month 24 RM "
+    f"{-scale_out['shock']['low_tail_p50']:,.0f}). Low-case 90th-percentile need RM {need_r90:,.0f}; with +20% minus the ask: RM {reserve_m12:,.0f}. "
+    f"The same ban at month {SHOCK_LATE}, once every unit is live: low-case 90th-percentile need RM {need_l90:,.0f}, "
+    f"with +20% minus the ask RM {shock_late['reserve']:,.0f}. Regulation reserve = the larger: RM {reserve:,.0f}. Month-{SHOCK_LATE} ban, cash at month 24, median: base RM {shock_late['base_end_p50']:,.0f}, low RM "
+    f"{shock_late['low_end_p50']:,.0f} (loss after month 24: base RM {-shock_late['base_tail_p50']:,.0f}, low RM {-shock_late['low_tail_p50']:,.0f}).", "",
+    f"Raise RM {RAISE:,.0f} = called for KL operations (the ask, of which Stage 1 RM {s1_ask:,.0f}) RM {ask_s:,.0f} + committed on a "
+    f"trigger RM {RAISE - ask_s:,.0f}: stress contingency RM {stress_out['contingency']:,.0f} + regulation reserve RM {reserve:,.0f} "
+    f"+ capability RM {CAPABILITY:,.0f} + extension to {EXT_UNITS} units (gated) RM {EXT:,.0f} + RM {jb:,.0f} {UNALLOC}. "
+    "Beyond Stage 1, the ask is drawn only if the gate passes; the rest is called only if its trigger happens, and is otherwise returned.")
 
-
-def payback_month(x):
-    """Month when cumulative operating cash (deposits and furniture still held) is back to zero after its low point.
-    Past month 24, extrapolated at the run rate of months 22-24 (assumption: leases renew on the same terms)."""
-    k = int(np.argmin(x["cum"]))
-    hit = np.where(x["cum"][k:] >= 0)[0]
-    if len(hit):
-        return float(k + hit[0] + 1)
-    return float(H + -x["cum"][-1] / x["run_rate"]) if x["run_rate"] > 0 else float("inf")
-
-
-pb = {c: [payback_month(x) for x in r] for c, r in res_s.items()}
-scale_out["payback"] = {c: dict(p50=float(np.median(v)), share_by_36=float(np.mean(np.array(v) <= 36)),
-                                share_by_48=float(np.mean(np.array(v) <= 48)), never=float(np.mean(np.isinf(v))))
-                        for c, v in pb.items()}
-scale_out["run_rate_p50"] = {c: float(q([x["run_rate"] for x in r], 50)) for c, r in res_s.items()}
-# Added 12 Dec (review round 1): how many units the stop rule has ended by month 24, how many are still running, and
-# the guest income the run earns in its second year (months 13-24). Read from the runs above; no new random draws.
-scale_out["exits_p50"] = {c: float(q([x["exits"] for x in r], 50)) for c, r in res_s.items()}
-scale_out["live_m24_p50"] = {c: float(q([x["started"] - x["exits"] for x in r], 50)) for c, r in res_s.items()}
-scale_out["gross_y2_p50"] = {c: float(q([x["gross"][12:24].sum() for x in r], 50)) for c, r in res_s.items()}
-say("", "Units at month 24 (median of runs): " + "; ".join(
-    f"{c}: {scale_out['exits_p50'][c]:.0f} of {SCALE_UNITS} ended by the stop rule, {scale_out['live_m24_p50'][c]:.0f} still running, "
-    f"guest income in year 2 RM {scale_out['gross_y2_p50'][c]:,.0f}" for c in CURVE_CASES) + ".")
-say("", "Payback of the money drawn from operating cash (month cumulative cash returns to zero; after month 24, extrapolated "
+pb = {c: [payback_month(x["gated"]) for x in r] for c, r in res_s.items()}
+scale_out["payback"] = {c: dict(p50=GS[c]["payback_p50"], share_by_36=GS[c]["payback_by_36"], share_by_48=GS[c]["payback_by_48"],
+                                never=GS[c]["payback_never"]) for c in CURVE_CASES}
+scale_out["run_rate_p50"] = {c: GS[c]["run_rate_p50"] for c in CURVE_CASES}
+# Units and year-2 guest income (SOM): read from the runs where the gate passed (the company that scales); _all = all runs.
+scale_out["exits_p50"] = {c: GS[c]["exits_p50"] for c in CURVE_CASES}
+scale_out["live_m24_p50"] = {c: GS[c]["live_m24_p50"] for c in CURVE_CASES}
+scale_out["gross_y2_p50"] = {c: GS[c]["gross_y2_p50"] for c in CURVE_CASES}
+scale_out["live_m24_p50_all"] = {c: GS[c]["live_m24_p50_all"] for c in CURVE_CASES}
+scale_out["gross_y2_p50_all"] = {c: GS[c]["gross_y2_p50_all"] for c in CURVE_CASES}
+say("", "Units at month 24 (median of the runs where the gate passed): " + "; ".join(
+    f"{c} ({GS[c]['scaled_runs']} of {N_SCALE} runs): {scale_out['exits_p50'][c]:.0f} of {SCALE_UNITS} ended by the stop rule, "
+    f"{scale_out['live_m24_p50'][c]:.0f} still running, guest income in year 2 RM {scale_out['gross_y2_p50'][c]:,.0f}" for c in CURVE_CASES) + ".")
+say("", "Payback of the money called from operating cash (month cumulative cash returns to zero; after month 24, extrapolated "
     "at the months 22-24 run rate, leases assumed to renew on the same terms):", "",
     "| Case | Median month | Paid back by month 36 | By month 48 | Never (run rate <= 0) | Run rate, months 22-24 (RM a month) |",
     "|---|---|---|---|---|---|")
@@ -490,20 +705,30 @@ for c in CURVE_CASES:
     b = scale_out["payback"][c]
     say(f"| {c} | {b['p50']:.0f} | {b['share_by_36']:.0%} | {b['share_by_48']:.0%} | {b['never']:.0%} | "
         f"{scale_out['run_rate_p50'][c]:,.0f} |")
-say(f"Ask: RM {ask_s:,.0f}.", "", "| Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |",
-    "|---|---|---|---|")
+say(f"Ask: RM {ask_s:,.0f}; Stage 1 money RM {s1_ask:,.0f}. Money called in a run = Stage 1 money if the gate fails, the ask if it passes.", "",
+    f"| Case | Gate passes | Money called, median (RM) | Multiple on RM {RAISE / 1e6:.0f} m, median (10th-90th) | Multiple on money called, median | "
+    "Multiple on the ask, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |", "|---|---|---|---|---|---|---|---|")
 for c in CURVE_CASES:
-    say(f"| {c} | {q(mult_s[c], 50):.2f}x ({q(mult_s[c], 10):.2f}-{q(mult_s[c], 90):.2f}) | "
-        f"{scale_out[f'{c}_end_p50']:,.0f} | {scale_out[f'{c}_loss_share']:.0%} |")
-say("", f"Stress (low case; income per listing x{ASSUME['demand_stress']:.3f}; marketing {ASSUME['marketing_share_stress']:.0%}; "
-    f"{ASSUME['pace_stress']} leases a month; units from the weaker {len(weak)} of {len(Y)} YES): 90th-percentile need RM {need_x90:,.0f}; "
-    f"with +20%: RM {ask_x:,.0f}. Contingency over the scale ask: RM {stress_out['contingency']:,.0f}. "
-    f"Cash at month 24, median: RM {stress_out['end_p50']:,.0f}; runs that lose money: {stress_out['loss_share']:.0%}.")
-say("", "Use of funds (low-case run at the 90th-percentile need): " + ", ".join(
+    g = GS[c]
+    say(f"| {c} | {g['gate_pass']:.0%} | {g['called_p50']:,.0f} | {g['mult20_p50']:.2f}x ({g['mult20_p10']:.2f}-{g['mult20_p90']:.2f}) | "
+        f"{g['mult_called_p50']:.2f}x | {q(mult_s[c], 50):.2f}x ({q(mult_s[c], 10):.2f}-{q(mult_s[c], 90):.2f}) | "
+        f"{g['end_p50']:,.0f} | {g['loss_share']:.0%} |")
+say("", f"Sensitivity, no gate (the run as committed on 12 Dec before review round 5: all {SCALE_UNITS} units sign from month 0 at "
+    f"{SCALE_PACE} a month; same seed; on today's {len(Y)} YES units, so it differs slightly from the committed RM 9.6 m): ask RM {ask_ng:,.0f}; multiple on RM {RAISE / 1e6:.0f} m " + ", ".join(
+        f"{c} {no_gate[c]['mult20_p50']:.2f}x" for c in CURVE_CASES) + "; on the ask " + ", ".join(
+        f"{c} {no_gate[c]['mult_ask_p50']:.2f}x" for c in CURVE_CASES) + "; cash at month 24 " + ", ".join(
+        f"{c} RM {no_gate[c]['end_p50']:,.0f}" for c in CURVE_CASES) + f"; payback base month {no_gate['base']['payback_p50']:.0f}.")
+say("", f"Stress (gate forced open; low case; {stress_out['income_cut']}, x{ASSUME['demand_stress']:.3f}; marketing "
+    f"{ASSUME['marketing_share_stress']:.0%}; {ASSUME['pace_stress']} leases a month after the gate; units after Stage 1 from the weaker "
+    f"{len(weak)} of the other {len(REST)}): 90th-percentile need RM {need_x90:,.0f}; with +20%: RM {ask_x:,.0f}. Contingency over the "
+    f"ask: RM {stress_out['contingency']:,.0f}. Cash at month 24, median: RM {stress_out['end_p50']:,.0f}; runs that lose money: "
+    f"{stress_out['loss_share']:.0%}. With the gate working, the gate passes in {stress_out['gate_pass']:.0%} of these runs and the "
+    f"median cash at month 24 is RM {stress_out['end_p50_gated']:,.0f}.")
+say("", "Use of funds (low-case run at the 90th-percentile need, gate forced open): " + ", ".join(
     f"{k} {v:,.0f}" for k, v in scale_out["funds"].items()) + ".",
     f"Limits: the {SCALE_UNITS} units are the best of today's {len(Y)} YES listings (one 2023 snapshot); owners must agree to sign; "
-    "24 leases signed a month is untested; one market's demand is assumed "
-    "not to fall when ZZKS adds its listings to it.")
+    "24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds its listings to it; "
+    "the gate reads 3 months of 10 units, so it can pass on luck or fail on bad luck.")
 
 summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),
            "pool_yes": len(Y), "pool_buildings": int(Y.prop_name.nunique())} | {
