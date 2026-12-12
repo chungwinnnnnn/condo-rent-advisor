@@ -77,37 +77,41 @@ Read: pick the size where the plan and base multiples stop rising. Limits: the b
 - If the gate fails, tranche 1 is wound down at month 7 (deposits back, furniture sold, 2 months' lease to leave) and overheads stop.
 - Pilot starts in January; tranche 2 starts in July. Asking rents are March 2023 raised by the CPI to Oct 2026.
 
-## Scale run: 430 units (added 10 Dec; 300 runs per case)
+## Scale run: 300 units (added 10 Dec; 300 runs per case)
 
-The best 430 of the 722 YES units by shrunk profit, each once, in a random signing order; 24 signed a month, all live by month 18; 1 coordinator per 25 units; marketing 7% of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
+The best 300 of the 722 YES units by shrunk profit, each once, in a random signing order; 24 signed a month, all live by month 13; 1 coordinator per 25 units; marketing 7% of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
 
+
+## Extension to 430 units (added 12 Dec; 300 runs a case)
+
+Ask for the best 430: RM 13,500,000 (RM 3,900,000 more than for 300). Change in median cash at month 24 from units 301-430: low RM -3,029,989; base RM -439,022; plan RM -47,908; high RM +3,375,580. The extension is called only if the first units run above the plan case.
 
 ## Regulation shock and the RM 20 m structure (added 12 Dec; 300 runs a case)
 
-Short stays banned in every unit at month 12; leases run to month 24; units re-let by the month at 85% of asking (base) or 70% (low case). Cash at month 24, median: base RM -2,154,414 (100% of runs lose), low RM -7,235,513 (100% lose). Low-case 90th-percentile need RM 9,846,265; with +20% minus the ask: reserve RM 0.
+Short stays banned in every unit at month 12; leases run to month 24; units re-let by the month at 85% of asking (base) or 70% (low case). Cash at month 24, median: base RM -1,458,881 (99% of runs lose), low RM -6,676,515 (100% lose). Low-case 90th-percentile need RM 9,321,071; with +20% minus the ask: reserve RM 1,600,000.
 
-Raise RM 20,000,000 = KL operations (the ask) RM 13,500,000 + stress contingency RM 1,100,000 + regulation reserve RM 0 + capability RM 1,000,000 + Johor Bahru option (year 2, gated) RM 4,400,000. Only the ask is expected to be drawn; the rest is called only if its trigger happens, and is otherwise returned.
+Raise RM 20,000,000 = KL operations (the ask) RM 9,600,000 + stress contingency RM 800,000 + regulation reserve RM 1,600,000 + capability RM 1,000,000 + extension to 430 units (gated) RM 3,900,000 + Johor Bahru option (year 2, gated) RM 3,100,000. Only the ask is expected to be drawn; the rest is called only if its trigger happens, and is otherwise returned.
 
-Units at month 24 (median of runs): low: 193 of 430 ended by the stop rule, 237 still running, guest income in year 2 RM 17,593,110; base: 183 of 430 ended by the stop rule, 247 still running, guest income in year 2 RM 18,815,312; plan: 160 of 430 ended by the stop rule, 270 still running, guest income in year 2 RM 22,018,946; high: 91 of 430 ended by the stop rule, 339 still running, guest income in year 2 RM 37,072,543.
+Units at month 24 (median of runs): low: 130 of 300 ended by the stop rule, 170 still running, guest income in year 2 RM 13,945,878; base: 124 of 300 ended by the stop rule, 176 still running, guest income in year 2 RM 14,104,963; plan: 108 of 300 ended by the stop rule, 192 still running, guest income in year 2 RM 16,874,926; high: 60 of 300 ended by the stop rule, 240 still running, guest income in year 2 RM 28,037,754.
 
 Payback of the money drawn from operating cash (month cumulative cash returns to zero; after month 24, extrapolated at the months 22-24 run rate, leases assumed to renew on the same terms):
 
 | Case | Median month | Paid back by month 36 | By month 48 | Never (run rate <= 0) | Run rate, months 22-24 (RM a month) |
 |---|---|---|---|---|---|
-| low | 48 | 1% | 51% | 0% | 337,302 |
-| base | 20 | 100% | 100% | 0% | 672,096 |
-| plan | 18 | 100% | 100% | 0% | 844,939 |
-| high | 6 | 100% | 100% | 0% | 1,675,219 |
-Ask: RM 13,500,000.
+| low | 43 | 16% | 71% | 0% | 232,966 |
+| base | 18 | 100% | 100% | 0% | 472,551 |
+| plan | 15 | 100% | 100% | 0% | 611,145 |
+| high | 6 | 100% | 100% | 0% | 1,214,595 |
+Ask: RM 9,600,000.
 
 | Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |
 |---|---|---|---|
-| low | 0.59x (0.50-0.71) | -5,502,354 | 100% |
-| base | 1.35x (1.22-1.49) | 4,786,815 | 0% |
-| plan | 1.61x (1.48-1.79) | 8,265,329 | 0% |
-| high | 2.86x (2.59-3.14) | 25,144,357 | 0% |
+| low | 0.74x (0.62-0.87) | -2,472,365 | 99% |
+| base | 1.54x (1.38-1.75) | 5,225,838 | 0% |
+| plan | 1.87x (1.69-2.09) | 8,313,237 | 0% |
+| high | 3.27x (2.93-3.74) | 21,768,778 | 0% |
 
-Stress (low case; income per listing x0.818; marketing 10%; 18 leases a month; units from the weaker 215 of 722 YES): 90th-percentile need RM 12,147,062; with +20%: RM 14,600,000. Contingency over the scale ask: RM 1,100,000. Cash at month 24, median: RM -8,983,120; runs that lose money: 100%.
+Stress (low case; income per listing x0.818; marketing 10%; 18 leases a month; units from the weaker 150 of 722 YES): 90th-percentile need RM 8,643,311; with +20%: RM 10,400,000. Contingency over the scale ask: RM 800,000. Cash at month 24, median: RM -5,472,223; runs that lose money: 100%.
 
-Use of funds (low-case run at the 90th-percentile need): deposits 1,392,942, furniture 10,750,000, setup 215,000, overheads 1,067,400, marketing 828,044, operations -3,018,756, buffer 2,265,369, peak_month 18.
-Limits: the 430 units are the best of today's 722 YES listings (one 2023 snapshot); owners must agree to sign; 24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds 430 listings to it.
+Use of funds (low-case run at the 90th-percentile need): deposits 978,518, furniture 7,500,000, setup 150,000, overheads 536,900, marketing 493,933, operations -1,707,831, buffer 1,648,479, peak_month 13.
+Limits: the 300 units are the best of today's 722 YES listings (one 2023 snapshot); owners must agree to sign; 24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds its listings to it.
