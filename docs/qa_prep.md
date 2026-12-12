@@ -1,6 +1,6 @@
 # Q&A prep: the investor questions from the brief (p.2), plus likely follow-ups (arbitrage pitch, 9 Dec)
 
-Every number here comes from the files in the Evidence column. If a file changes, re-check the number. Speaker routing is in `reports/slides/outline.md`.
+Every number here comes from the files in the Evidence column. If a file changes, re-check the number. The pitch script is in `reports/slides/outline_v3_draft.md` (the old routing file is in `reports/archive/slides/outline.md`).
 
 | Question | Short answer | Evidence |
 |---|---|---|

@@ -5,8 +5,8 @@
 **Current pitch (since 9 Dec): ZZKS, a selective Airbnb rental arbitrage company.** ZZKS leases condos long-term,
 furnishes them and lets them on Airbnb. The one decision per listing: *lease this unit at RM X: YES, close call or NO,
 and what is the most rent we would pay?* The deal screen combines a lease-rent model (~20,000 mudah.my listings),
-Airbnb income by market (AirROI) and cited costs. It says NO to about 98 in 100 listings. The ask is RM 140,000 for a
-2-unit pilot with a gate at month 7. Plan and history: `docs/ideation/arbitrage/plan.md`, `docs/decisions.md`.
+Airbnb income by market (AirROI) and cited costs. It says NO to 99.5 in 100 condo listings (37 YES of 13,534). The ask
+is RM 20 million to lease and run 430 units, drawn in stages as units are signed (deck v3). Plan and history: `docs/ideation/arbitrage/plan.md`, `docs/decisions.md`.
 
 Earlier framings (Rent & Furnish Check for a Cheras/Kajang landlord; SewaTepat) are kept in the repo for the record.
 
@@ -26,8 +26,8 @@ notebooks/      # numbered exploration and analysis notebooks (01_, 02_, ...)
 src/condo_rent/ # reusable code: cleaning, features, baselines, models, evaluation
 reports/
   figures/      # charts used in the proposal and slides
-  proposal/     # proposal drafts and final PDF
-  slides/       # pitch deck
+  slides/       # pitch deck v3 (deck_v3_src.html + build_deck_v3.py -> deck_v3.html) and pitch script
+  archive/      # superseded proposal drafts, PDFs and the old deck (see reports/archive/README.md)
 docs/
   assignment_brief.pdf   # the course brief
   decisions.md           # analysis decisions and why
@@ -51,15 +51,16 @@ python notebooks/11_rent_tuning.py         # Stage A: lease-rent tuning (slow; r
 python notebooks/12_price_edge_classifier.py  # Stage B: where to hunt
 python notebooks/13_airbnb_demand.py       # Stage C: Airbnb income by market
 python notebooks/14_arbitrage_screen.py    # Stages D-E: deal screen, writes tool/arbitrage_params.json
-python notebooks/03_money.py               # money case: 2-tranche pilot, low/base/high
+python notebooks/03_money.py               # money case: pilot, sizing curve, 430-unit scale run (low/base/plan/high, payback)
+python notebooks/16_shared_draw_check.py   # scale run with one income draw for every unit (risk disclosure)
 python tool/build_arbitrage.py             # writes tool/arbitrage.html (open in any browser, works offline)
-python reports/slides/build_deck.py        # fills the deck from the outputs above
+python reports/slides/build_deck_v3.py     # fills deck v3 from the outputs above (needs node; reads the built tool)
 node tests/test_arbitrage_tool.cjs         # tool vs deal screen: 200 listings, same verdicts
 ```
 Notebooks 01-09 build the cleaned data and the lease-rent model that the steps above reuse.
 Rerun them only if `src/condo_rent/clean.py` or the rent model changes.
 
-Start here: `reports/slides/outline.md` (pitch flow and Q&A routing), `tool/arbitrage.html`, `docs/qa_prep.md`.
+Start here: `reports/slides/outline_v3_draft.md` (pitch flow and Q&A lines), `tool/arbitrage.html`, `docs/qa_prep.md`.
 
 ## Hosted pages (private to Sean until shared)
 - Report (Google Doc, **still the Rent & Furnish Check version of 2 Dec**): https://docs.google.com/document/d/1WYqIVqp2bQChcjwnPe7elBQLtbuCMiGaAX-AXsL6WKg/edit

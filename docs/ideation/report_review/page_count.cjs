@@ -1,9 +1,9 @@
 // Page count of the proposal's main body (everything before "## Appendix"), printed as A4,
 // Times New Roman 12 pt, 2.54 cm margins, single spacing, justified. Usage:
-//   node docs/ideation/report_review/page_count.cjs reports/proposal/proposal_v2_draft.md
+//   node docs/ideation/report_review/page_count.cjs reports/archive/proposal/proposal_v2_draft.md
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process"), { chromium } = require("playwright");
 (async () => {
-  const src = process.argv[2] || "reports/proposal/proposal_v2_draft.md";
+  const src = process.argv[2] || "reports/archive/proposal/proposal_v2_draft.md";
   const md = fs.readFileSync(src, "utf8"), cut = md.search(/^## Appendix/m);
   const out = {};
   for (const [name, part] of [["main body", cut > 0 ? md.slice(0, cut) : md], ["appendix", cut > 0 ? md.slice(cut) : ""]]) {

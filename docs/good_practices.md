@@ -57,4 +57,4 @@
 | Hand check of one unit before trusting the simulation | Catches formula errors | Done: Cheras unit −RM 1,059 a month, difference RM 0 |
 | Areas without their own market data are capped at "close call" | Borrowed demand figures should not produce a confident YES | Done |
 | The pilot as the true test set, with a stop rule fixed in advance | Prevents moving the goalposts after the money is spent | Done: gate at months 4–6, maximum loss RM 123k |
-| Deck numbers filled by code from the analysis outputs | No hand-typed numbers that drift from the notebooks | Done (`reports/slides/build_deck.py` asserts every placeholder) |
+| Deck numbers filled by code from the analysis outputs | No hand-typed numbers that drift from the notebooks | Done (`reports/slides/build_deck_v3.py` asserts every placeholder) |
