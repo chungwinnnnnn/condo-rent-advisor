@@ -72,3 +72,9 @@ We raise RM 20 million to lease and run 430 condos. The first draw is RM 0.46 mi
 - "Why is the low case not lower than 0.82×?" Slide 11 footnote: the RM 7.5 m not called by month 24 (RM 6.6 m growth reserve plus RM 0.9 m contingency) stays with investors and counts as returned.
 - "Is there a smaller start?" A 2-unit pilot (RM 0.14 m, in the proposal). Neither the 10-unit gate nor the pilot is modelled in the 430-unit run.
 - "How many listings do you need to screen?" About 157,000 for 430 units at today's YES rate (3 in 1,000).
+
+## To add in the full update (Sean, 12 Dec)
+Backup slides, filled from the rerun outputs:
+1. Datasets used and the one job each does.
+2. High-level flow of the models and the decision taken at each step.
+3. ROI calculation: every number used, and a worked example showing the figure at each stage.
