@@ -26,20 +26,20 @@ const CURSOR = `(() => {
   await p.evaluate(CURSOR);
   await p.mouse.move(640, 400); await p.waitForTimeout(1000);
 
-  mark("Type the area, bedrooms and asking rent");
+  mark("Type the area and asking rent");
   await clickOn("#where"); await p.fill("#where", ""); await p.keyboard.type("Cheras (Kuala Lumpur)", { delay: 45 });
   await clickOn("#ask"); await p.fill("#ask", ""); await p.keyboard.type("1500", { delay: 120 }); await p.waitForTimeout(600);
   mark("Answer: NO, and the most we would pay");
   const h = await (await p.$("#h1")).boundingBox(); await p.mouse.move(h.x + 200, h.y + h.height / 2, { steps: 30 }); await p.waitForTimeout(3500);
   mark("Where the money goes");
-  await clickOn("#more summary"); await p.waitForTimeout(600);
-  await p.evaluate(() => document.getElementById("wf").scrollIntoView({ behavior: "smooth", block: "center" })); await p.waitForTimeout(3000);
-  await clickOn("#more summary"); await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await p.waitForTimeout(800);
+  await p.evaluate(() => document.getElementById("wf").scrollIntoView({ behavior: "smooth", block: "center" })); await p.waitForTimeout(3600);
   mark("This unit pays only if we host like the top quarter");
-  await clickOn("#assume summary"); await p.waitForTimeout(500);
-  await clickOn("#skill button[data-v=top]"); await p.waitForTimeout(3200);
-  await clickOn("#skill button[data-v=avg]"); await clickOn("#assume summary"); await p.waitForTimeout(500);
-  mark("The deal list: the few buildings worth a viewing");
+  await p.evaluate(() => document.getElementById("skill").scrollIntoView({ behavior: "smooth", block: "center" })); await p.waitForTimeout(900);
+  await clickOn("#skill button[data-v=top]"); await p.waitForTimeout(600);
+  await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await p.waitForTimeout(3000);
+  await p.evaluate(() => document.getElementById("skill").scrollIntoView({ behavior: "smooth", block: "center" })); await p.waitForTimeout(700);
+  await clickOn("#skill button[data-v=avg]"); await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" })); await p.waitForTimeout(700);
+  mark("The pipeline: units worth viewing");
   await clickOn(".tabs button[data-p=deals]"); await p.waitForTimeout(3800);
   mark("end");
   const vid = p.video(); await ctx.close(); await b.close();

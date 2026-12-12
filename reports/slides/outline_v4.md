@@ -31,7 +31,7 @@ Rental arbitrage means we lease a condo from its owner, furnish it and let it by
 
 **3. Solution and Deal Desk demo (0:55–1:42)**
 
-Our answer is to say no to almost everything. Our owner is ZZKS: for every listing we decide whether to lease, and at what rent. Because we carry the loss, we must refuse most units. This is our Deal Desk. Staff type in the area, bedrooms and asking rent. For this Cheras 3-room asking about RM 1,500, the answer is no, and the most we would pay is RM 452. It shows where the money goes. This one unit pays only if we host like the top quarter of local hosts. The deal list shows the few buildings worth a viewing.
+Our answer is to say no to almost everything. Our owner is ZZKS: for every listing we decide whether to lease, and at what rent. Because we carry the loss, we must refuse most units. This is our Deal Desk. Staff type in the area, bedrooms and asking rent. For this Cheras 3-room asking RM 1,500, the answer is no: it loses about RM 431 a month, and the most we would pay is RM 919. It shows where the money goes. This one unit pays only if we host like the top quarter of local hosts (about RM 872 a month). The pipeline lists the 722 units worth a viewing.
 
 **4. Test and model (1:42–2:16)**
 
