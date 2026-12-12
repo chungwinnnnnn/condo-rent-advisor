@@ -340,7 +340,7 @@ function draw(){
  if(inPJ(a))fl.push(D.council?`Petaling Jaya City Council licenses short stays only in serviced apartments, SOHO/SOVO/SOFO or units in limited-commercial zones, never in low-cost flats. This building is listed as ${b.type}.`
   :b?`Petaling Jaya City Council licenses short stays here only with a yearly licence held by a registered company, with the building management's consent.`
   :"Petaling Jaya City Council licenses short stays only in serviced apartments, SOHO/SOVO/SOFO or units in limited-commercial zones, never in low-cost flats. Pick the building to check.");
- if(skill==="top")fl.push("Assumes we earn like a top-quarter host. Use this only once the pilot proves it.");
+ if(skill==="top")fl.push("Assumes we earn like a top-quarter host. Use this only once our first units prove it.");
  if(Math.abs(D.p-D.cut)<A.flip_band)fl.push("Borderline: a small change in costs could flip the answer.");
  if(isFinite(pay)&&pay>24&&D.v!=="NO")fl.push(`Repaying the furniture takes ${Math.round(pay)} months, longer than a 24-month lease: we would need a renewal.`);
  if(D.v!=="NO")fl.push("Before signing: check the building allows short stays (management can ban them).");
@@ -399,7 +399,7 @@ function drawDeals(){const f=$("dv").value,q=$("dq").value.trim().toLowerCase();
  $("dnote").textContent=`${r.length>shown.length?`Top ${shown.length} by profit shown. `:""}Medians over each building's listings. Break-even rent: the most rent that still breaks even at a typical Airbnb. Dot: best status in the building.`}
 $("dv").onchange=drawDeals;$("dq").oninput=drawDeals;drawDeals();
 $("stamp").textContent=`${cnt["All listings"].n.toLocaleString()} listings · ${N.toLocaleString()} draws · seed ${A.seed}`;
-$("foot").textContent=`Rents: mudah.my listings (Mar 2023) raised ${((A.cpi_uplift-1)*100).toFixed(1)}% by the DOSM rent index. Airbnb figures: AirROI, 27 KL and Selangor markets, to Oct 2026. The answer uses the same ${N.toLocaleString()} simulated years (seed ${A.seed}) as the deal screen. Tested parts: reports/arbitrage_analysis.md.`;
+$("foot").textContent=`Rents: mudah.my listings (Mar 2023) raised ${((A.cpi_uplift-1)*100).toFixed(1)}% by the DOSM rent index. Airbnb figures: AirROI, 27 KL and Selangor markets, to Oct 2026. The answer uses the same ${N.toLocaleString()} simulated years (seed ${A.seed}) as the screen in our analysis (notebook 14). Tested parts: reports/arbitrage_analysis.md.`;
 
 window.__arb={decide,maxYesLease,areas:AREAS,findArea,n:N,F,where};
 $("where").value=findArea("Cheras","Kuala Lumpur").key;
