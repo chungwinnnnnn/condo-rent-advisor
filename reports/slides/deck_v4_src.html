@@ -29,7 +29,7 @@
  <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr;align-items:stretch">
   <div class="card fade d1"><div class="n xl" style="color:var(--red)">__NO_PER100__</div><div class="t">in 100 condo listings get a <b>NO</b> from our screen</div></div>
   <div class="card fade d2"><div class="n" style="color:var(--ink2)">−__INC_DROP__%</div><div class="t">Airbnb income per listing in 2025: supply +24.8%, revenue +2.05%</div></div>
-  <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM __RAISE_M__ m</div><div class="t">our ask, drawn in stages. Base case: <b>money back in the account by month __PB_BASE__</b></div></div>
+  <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM __RAISE_M__ m</div><div class="t">our ask, drawn in stages. Base case: <b>capital repaid from operating cash by month __PB_BASE__</b></div></div>
  </div>
  <div class="src">Sources: our screen of __N_S__ condo listings (notebook 14); Airbtics 2025 (income per listing = 1.0205 ÷ 1.248); notebook 03.</div>
 </section>
@@ -40,7 +40,7 @@
   <div>
    <div class="kick">Solution · Deal Desk</div>
    <h2 style="font-size:52px;margin-bottom:18px">We lease only condos our screen passes, at our price.</h2>
-   <p class="sub" style="font-size:26px;margin-bottom:18px">Fixed rent to the owner, our furniture, guests on Airbnb</p>
+   <p class="sub" style="font-size:26px;margin-bottom:18px">The decision: lease this unit at RM X? YES, close call, or NO, with the most we would pay</p>
    <ol class="steps" id="steps">
 __STEPS__
    </ol>
@@ -63,7 +63,7 @@ __STEPS__
   </div>
  </div>
  <p class="sub fade d4" style="margin-top:30px;font-size:28px">No model beat the simple rule for Airbnb income, <b style="color:var(--ink)">so we kept it</b>.</p>
- <div class="src">Sealed set read once for the result and once in a tuning check. Where to hunt: random forest, AUC __B_M__ vs __B_R__ (reports/sealed_test.md, price_edge.md, airbnb_demand.md). DMD: seal the test, split by building, simple benchmark.</div>
+ <div class="src">Sealed set read once for the result and once in a tuning check, so slightly optimistic. Where to hunt: random forest, AUC __B_M__ vs __B_R__ (reports/sealed_test.md, price_edge.md, airbnb_demand.md). DMD: seal the test, split by building, simple benchmark.</div>
 </section>
 
 <section class="s" data-sec="Technology">
@@ -87,7 +87,7 @@ __STEPS__
  <div class="kick">Unit Economics</div>
  <h2>We make money by paying the owner less, not by charging guests more.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;gap:36px">
-  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Typical Cheras 3-room</b></div><div class="n" style="color:var(--green)">RM __ML_YES__</div><div class="t">our most, vs <b>RM __ML_ASK__</b> asked. Break-even RM __ML_MAX__, so we walk away</div></div>
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Typical Cheras 3-room</b></div><div class="n" style="color:var(--green)">RM __ML_YES__</div><div class="t">our most (break-even RM __ML_MAX__) against <b>RM __ML_ASK__</b> asked, so we walk away</div></div>
   <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="color:var(--green)">+RM __YP__</div><div class="t">a month after furniture (RM __FURN_B__), repaid in <b>__PB__ months</b></div></div>
  </div>
  <p class="sub fade d3" style="margin-top:30px">Guests pay the market rate. We claim no better nightly price.</p>
@@ -101,7 +101,7 @@ __STEPS__
   <div class="grid" style="gap:22px">
    <div class="fade d1"><div class="n" style="font-size:64px;color:var(--ink2)">RM 2.2 bn</div><div class="t" style="margin-top:4px"><b>TAM</b> · holiday homes, Malaysia</div></div>
    <div class="fade d2"><div class="n" style="font-size:64px;color:var(--blue)">RM __SAM_RM__</div><div class="t" style="margin-top:4px"><b>SAM</b> · KL and Selangor</div></div>
-   <div class="fade d3"><div class="n" style="font-size:64px;color:var(--green)">__SOM_RM__</div><div class="t" style="margin-top:4px"><b>SOM</b> · our year-2 guest income, if the screen finds __RAISE_UNITS__ units</div></div>
+   <div class="fade d3"><div class="n" style="font-size:64px;color:var(--green)">__SOM_RM__</div><div class="t" style="margin-top:4px"><b>SOM</b> · our base-case year-2 guest income, if the screen finds __RAISE_UNITS__ units</div></div>
   </div>
   <ul class="big fade d4">
    <li><b>About 145 managers</b> run 6,277 KL listings; owners carry the loss</li>
@@ -131,7 +131,7 @@ __STEPS__
   <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>If one income level hits all __RAISE_UNITS__ units</b></div><div class="n" style="color:var(--red)">__SD_BASE__</div><div class="t">base case; __SD_BASE_LOSS__% of runs lose and the need rises to RM __SD_ASK__ m</div></div>
   <div class="card fade d2" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Our answer</b></div><div class="n" style="font-size:72px;color:var(--green)">Staged draws</div><div class="t">first __ASK_UNITS__ units; more only if months 4 to 6 meet the base case</div></div>
  </div>
- <p class="sub fade d3" style="margin-top:30px;font-size:28px">Other risks: 2023 rents, area-level income, council bans (backup).</p>
+ <p class="sub fade d3" style="margin-top:30px;font-size:28px">Data cannot show: agreed rents (we have 2023 asking rents), Airbnb income by building, our hosting skill.</p>
  <div class="src">Notebook 16 (one income draw for every unit). The model has no monthly noise, so its stop rule exits only true losers; real exits come later and are sometimes wrong.</div>
 </section>
 
@@ -152,17 +152,17 @@ __STEPS__
  <h2 style="font-size:58px;margin-bottom:26px">__ASK_H__</h2>
  <div class="grid" style="grid-template-columns:0.8fr 1.2fr;gap:30px;align-items:stretch">
   <div class="card fade d1" style="padding:26px 32px;display:flex;flex-direction:column;justify-content:center"><div class="n" style="font-size:72px;color:var(--green)">RM __ASK10__ m</div><div class="t"><b>first draw</b>, __ASK_UNITS__ units; the rest in stages</div></div>
-  <div class="card fade d2" style="padding:26px 32px"><div class="t" style="margin:0 0 10px"><b>Return on RM __RAISE_M__ m, month 24</b> · back in the account by month</div>
-   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end">
+  <div class="card fade d2" style="padding:26px 32px"><div class="t" style="margin:0 0 10px"><b>Return on RM __RAISE_M__ m, month 24</b> · capital repaid from operating cash by month</div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start">
     <div><div class="n" style="font-size:56px;color:var(--red)">__M_LOW__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b><br>month __PB_LOW__</div></div>
     <div><div class="n" style="font-size:56px">__M_BASE__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base</b><br>month __PB_BASE__</div></div>
-    <div><div class="n" style="font-size:56px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>month __PB_PLAN__</div></div>
+    <div><div class="n" style="font-size:56px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>month __PB_PLAN__</div><div class="t" style="margin-top:6px;font-size:18px;color:var(--ink2)">__PLAN_DEF__</div></div>
     <div><div class="n" style="font-size:56px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b><br>month __PB_HIGH__</div></div>
    </div>
   </div>
  </div>
- <p class="sub fade d3" style="margin-top:26px;font-size:28px">The RM __UNDRAWN__ m not drawn by month 24 stays in the account and counts as returned.</p>
- <div class="src">Notebook 03: __RAISE_UNITS__ units drawn from today's __YES__ YES units, __SC_RUNS__ runs a case, no draw gate. Need RM __SC_ASK__ m (low case, 90th-percentile need + 20%); undrawn = RM __HELD__ m growth reserve (new cities in year 3, after a separate investor decision) + RM __SC_CONT__ m contingency. Low case: __SC_LOWLOSS__% of runs lose; month __PB_LOW__ is extrapolated. Stress test: __SC_XLOSS__% of runs lose. Shared income draw: base __SD_BASE__. No monthly noise, so each case is optimistic.</div>
+ <p class="sub fade d3" style="margin-top:26px;font-size:28px">__RM_LINE__</p>
+ <div class="src">Notebook 03: __SC_RUNS__ runs a case from today's __YES__ YES units; no draw gate and no monthly noise, so each case is optimistic. Low case month __PB_LOW__ extrapolated. The RM __UNDRAWN__ m not called by month 24 (RM __HELD__ m growth reserve plus RM __SC_CONT__ m contingency) stays with investors and counts as returned. Use of funds: backup.</div>
 </section>
 
 <section class="s" data-sec="" id="qa">
@@ -186,7 +186,7 @@ __LADDER__
  <h2 style="font-size:56px">Where the RM __RAISE_M__ million goes (__RAISE_UNITS__ units, low case).</h2>
  <div class="card" style="padding:24px 32px;max-width:1100px">
 __FUNDS__</div>
- <div class="src">Notebook 03, low case. Furniture a unit is our assumption (Airbtics gives RM 6,697 to 11,894 by size). The growth reserve stays in the account until year 3.</div>
+ <div class="src">Notebook 03, low case. Furniture a unit is our assumption (Airbtics gives RM 6,697 to 11,894 by size). The growth reserve stays uncalled until year 3. Lines rounded.</div>
 </section>
 
 <section class="s" data-sec="" id="b3">

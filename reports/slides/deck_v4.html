@@ -115,7 +115,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
  <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr;align-items:stretch">
   <div class="card fade d1"><div class="n xl" style="color:var(--red)">99.5</div><div class="t">in 100 condo listings get a <b>NO</b> from our screen</div></div>
   <div class="card fade d2"><div class="n" style="color:var(--ink2)">−18%</div><div class="t">Airbnb income per listing in 2025: supply +24.8%, revenue +2.05%</div></div>
-  <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM 20 m</div><div class="t">our ask, drawn in stages. Base case: <b>money back in the account by month 20</b></div></div>
+  <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM 20 m</div><div class="t">our ask, drawn in stages. Base case: <b>capital repaid from operating cash by month 20</b></div></div>
  </div>
  <div class="src">Sources: our screen of 13,534 condo listings (notebook 14); Airbtics 2025 (income per listing = 1.0205 ÷ 1.248); notebook 03.</div>
 </section>
@@ -126,7 +126,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
   <div>
    <div class="kick">Solution · Deal Desk</div>
    <h2 style="font-size:52px;margin-bottom:18px">We lease only condos our screen passes, at our price.</h2>
-   <p class="sub" style="font-size:26px;margin-bottom:18px">Fixed rent to the owner, our furniture, guests on Airbnb</p>
+   <p class="sub" style="font-size:26px;margin-bottom:18px">The decision: lease this unit at RM X? YES, close call, or NO, with the most we would pay</p>
    <ol class="steps" id="steps">
     <li data-t="1.2"><b>1</b>Type the area, bedrooms and asking rent</li>
     <li data-t="4.9"><b>2</b>Answer: NO, and the most we would pay</li>
@@ -153,7 +153,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
   </div>
  </div>
  <p class="sub fade d4" style="margin-top:30px;font-size:28px">No model beat the simple rule for Airbnb income, <b style="color:var(--ink)">so we kept it</b>.</p>
- <div class="src">Sealed set read once for the result and once in a tuning check. Where to hunt: random forest, AUC 0.69 vs 0.49 (reports/sealed_test.md, price_edge.md, airbnb_demand.md). DMD: seal the test, split by building, simple benchmark.</div>
+ <div class="src">Sealed set read once for the result and once in a tuning check, so slightly optimistic. Where to hunt: random forest, AUC 0.69 vs 0.49 (reports/sealed_test.md, price_edge.md, airbnb_demand.md). DMD: seal the test, split by building, simple benchmark.</div>
 </section>
 
 <section class="s" data-sec="Technology">
@@ -177,7 +177,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
  <div class="kick">Unit Economics</div>
  <h2>We make money by paying the owner less, not by charging guests more.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;gap:36px">
-  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Typical Cheras 3-room</b></div><div class="n" style="color:var(--green)">RM 452</div><div class="t">our most, vs <b>RM 1,487</b> asked. Break-even RM 501, so we walk away</div></div>
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Typical Cheras 3-room</b></div><div class="n" style="color:var(--green)">RM 452</div><div class="t">our most (break-even RM 501) against <b>RM 1,487</b> asked, so we walk away</div></div>
   <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="color:var(--green)">+RM 155</div><div class="t">a month after furniture (RM 15,000), repaid in <b>26 months</b></div></div>
  </div>
  <p class="sub fade d3" style="margin-top:30px">Guests pay the market rate. We claim no better nightly price.</p>
@@ -191,7 +191,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
   <div class="grid" style="gap:22px">
    <div class="fade d1"><div class="n" style="font-size:64px;color:var(--ink2)">RM 2.2 bn</div><div class="t" style="margin-top:4px"><b>TAM</b> · holiday homes, Malaysia</div></div>
    <div class="fade d2"><div class="n" style="font-size:64px;color:var(--blue)">RM 0.84 bn</div><div class="t" style="margin-top:4px"><b>SAM</b> · KL and Selangor</div></div>
-   <div class="fade d3"><div class="n" style="font-size:64px;color:var(--green)">RM 24.9 m</div><div class="t" style="margin-top:4px"><b>SOM</b> · our year-2 guest income, if the screen finds 430 units</div></div>
+   <div class="fade d3"><div class="n" style="font-size:64px;color:var(--green)">RM 24.9 m</div><div class="t" style="margin-top:4px"><b>SOM</b> · our base-case year-2 guest income, if the screen finds 430 units</div></div>
   </div>
   <ul class="big fade d4">
    <li><b>About 145 managers</b> run 6,277 KL listings; owners carry the loss</li>
@@ -221,7 +221,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
   <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>If one income level hits all 430 units</b></div><div class="n" style="color:var(--red)">0.77×</div><div class="t">base case; 61% of runs lose and the need rises to RM 17.7 m</div></div>
   <div class="card fade d2" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Our answer</b></div><div class="n" style="font-size:72px;color:var(--green)">Staged draws</div><div class="t">first 10 units; more only if months 4 to 6 meet the base case</div></div>
  </div>
- <p class="sub fade d3" style="margin-top:30px;font-size:28px">Other risks: 2023 rents, area-level income, council bans (backup).</p>
+ <p class="sub fade d3" style="margin-top:30px;font-size:28px">Data cannot show: agreed rents (we have 2023 asking rents), Airbnb income by building, our hosting skill.</p>
  <div class="src">Notebook 16 (one income draw for every unit). The model has no monthly noise, so its stop rule exits only true losers; real exits come later and are sometimes wrong.</div>
 </section>
 
@@ -242,17 +242,17 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
  <h2 style="font-size:58px;margin-bottom:26px">We raise RM 20 million to lease and run 430 condos.</h2>
  <div class="grid" style="grid-template-columns:0.8fr 1.2fr;gap:30px;align-items:stretch">
   <div class="card fade d1" style="padding:26px 32px;display:flex;flex-direction:column;justify-content:center"><div class="n" style="font-size:72px;color:var(--green)">RM 0.46 m</div><div class="t"><b>first draw</b>, 10 units; the rest in stages</div></div>
-  <div class="card fade d2" style="padding:26px 32px"><div class="t" style="margin:0 0 10px"><b>Return on RM 20 m, month 24</b> · back in the account by month</div>
-   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end">
+  <div class="card fade d2" style="padding:26px 32px"><div class="t" style="margin:0 0 10px"><b>Return on RM 20 m, month 24</b> · capital repaid from operating cash by month</div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start">
     <div><div class="n" style="font-size:56px;color:var(--red)">0.82×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b><br>month 37</div></div>
     <div><div class="n" style="font-size:56px">1.31×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base</b><br>month 20</div></div>
-    <div><div class="n" style="font-size:56px;color:var(--green)">1.63×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>month 12</div></div>
+    <div><div class="n" style="font-size:56px;color:var(--green)">1.63×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>month 12</div><div class="t" style="margin-top:6px;font-size:18px;color:var(--ink2)">lease 15% below asking, RM 9,000 furniture</div></div>
     <div><div class="n" style="font-size:56px;color:var(--green)">2.91×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b><br>month 5</div></div>
    </div>
   </div>
  </div>
- <p class="sub fade d3" style="margin-top:26px;font-size:28px">The RM 7.5 m not drawn by month 24 stays in the account and counts as returned.</p>
- <div class="src">Notebook 03: 430 units drawn from today's 37 YES units, 300 runs a case, no draw gate. Need RM 12.5 m (low case, 90th-percentile need + 20%); undrawn = RM 6.6 m growth reserve (new cities in year 3, after a separate investor decision) + RM 0.9 m contingency. Low case: 98% of runs lose; month 37 is extrapolated. Stress test: 100% of runs lose. Shared income draw: base 0.77×. No monthly noise, so each case is optimistic.</div>
+ <p class="sub fade d3" style="margin-top:26px;font-size:28px">On RM 20 m: low case loses about RM 3.5 m; base case makes about RM 6.1 m.</p>
+ <div class="src">Notebook 03: 300 runs a case from today's 37 YES units; no draw gate and no monthly noise, so each case is optimistic. Low case month 37 extrapolated. The RM 7.5 m not called by month 24 (RM 6.6 m growth reserve plus RM 0.9 m contingency) stays with investors and counts as returned. Use of funds: backup.</div>
 </section>
 
 <section class="s" data-sec="" id="qa">
@@ -294,7 +294,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
  <h2 style="font-size:56px">Where the RM 20 million goes (430 units, low case).</h2>
  <div class="card" style="padding:24px 32px;max-width:1100px">
 <div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of funds, RM 24,524,349 gross"><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#2563eb" style="--p:43.23;stroke-dashoffset:-0.00"><title>Furniture (RM 25,000 a unit, assumed): RM 10,750,000 (44%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0a9a5c" style="--p:4.29;stroke-dashoffset:-43.83"><title>Marketing: RM 1,198,824 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#7c3aed" style="--p:7.98;stroke-dashoffset:-48.72"><title>Buffer (20% + rounding): RM 2,103,374 (9%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#c27c00" style="--p:4.63;stroke-dashoffset:-57.30"><title>Staff, setup, software, insurance: RM 1,282,400 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0891b2" style="--p:6.29;stroke-dashoffset:-62.53"><title>Deposits (refundable): RM 1,689,750 (7%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#334155" style="--p:3.07;stroke-dashoffset:-69.42"><title>Stress-test contingency: RM 900,000 (4%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#94a3b8" style="--p:26.31;stroke-dashoffset:-73.09"><title>Growth reserve (year 3): RM 6,600,000 (27%)</title></circle><text x="21" y="20.2" text-anchor="middle" class="pie-n">RM 24.5 m</text><text x="21" y="25" text-anchor="middle" class="pie-l">gross uses</text></svg><ul class="pie-leg"><li><i style="background:#2563eb"></i><span>Furniture (RM 25,000 a unit, assumed)</span><b>RM 10.8 m</b></li><li><i style="background:#0a9a5c"></i><span>Marketing</span><b>RM 1.2 m</b></li><li><i style="background:#7c3aed"></i><span>Buffer (20% + rounding)</span><b>RM 2.1 m</b></li><li><i style="background:#c27c00"></i><span>Staff, setup, software, insurance</span><b>RM 1.3 m</b></li><li><i style="background:#0891b2"></i><span>Deposits (refundable)</span><b>RM 1.7 m</b></li><li><i style="background:#334155"></i><span>Stress-test contingency</span><b>RM 0.9 m</b></li><li><i style="background:#94a3b8"></i><span>Growth reserve (year 3)</span><b>RM 6.6 m</b></li></ul></div><div class="pie-net"><span>Less net guest income</span><b>−RM 4.5 m</b></div><div class="pie-net tot"><span>= Total raise</span><b>RM 20 m</b></div></div>
- <div class="src">Notebook 03, low case. Furniture a unit is our assumption (Airbtics gives RM 6,697 to 11,894 by size). The growth reserve stays in the account until year 3.</div>
+ <div class="src">Notebook 03, low case. Furniture a unit is our assumption (Airbtics gives RM 6,697 to 11,894 by size). The growth reserve stays uncalled until year 3. Lines rounded.</div>
 </section>
 
 <section class="s" data-sec="" id="b3">

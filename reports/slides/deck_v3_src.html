@@ -214,7 +214,7 @@ __STEPS__
   <div class="grid" style="gap:26px">
    <div class="fade d1"><div class="n" style="font-size:70px;color:var(--ink2)">RM 2.2 bn</div><div class="t" style="margin-top:6px"><b>TAM</b> · holiday homes in Malaysia, 71,101 homes, 2025</div></div>
    <div class="fade d2"><div class="n" style="font-size:70px;color:var(--blue)">RM __SAM_RM__</div><div class="t" style="margin-top:6px"><b>SAM</b> · KL and Selangor, 27,302 homes (DOSM count; revenue estimated)</div></div>
-   <div class="fade d3"><div class="n" style="font-size:70px;color:var(--green)">__SOM_RM__</div><div class="t" style="margin-top:6px"><b>SOM</b> · our plan's year-2 guest income, if the screen finds __RAISE_UNITS__ units</div></div>
+   <div class="fade d3"><div class="n" style="font-size:70px;color:var(--green)">__SOM_RM__</div><div class="t" style="margin-top:6px"><b>SOM</b> · our base-case year-2 guest income, if the screen finds __RAISE_UNITS__ units</div></div>
   </div>
  </div>
  <p class="sub fade d4" style="margin-top:10px;font-size:28px">Demand: <b style="color:var(--ink)">42.2 m visitors</b> to Malaysia in 2025, <b style="color:var(--ink)">+11.2%</b>.</p>
@@ -309,18 +309,18 @@ __STEPS__
   <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · __RAISE_UNITS__ units, low case</div>
 __FUNDS__</div>
   <div class="grid" style="gap:20px">
-   <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>Return on RM __RAISE_M__ m at month 24</b> · money back in the account by month</div>
+   <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>Return on RM __RAISE_M__ m at month 24</b> · capital repaid from operating cash by month</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end">
      <div><div class="n" style="font-size:56px;color:var(--red)">__M_LOW__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b><br>month __PB_LOW__</div></div>
      <div><div class="n" style="font-size:56px">__M_BASE__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base</b><br>month __PB_BASE__</div></div>
      <div><div class="n" style="font-size:56px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>month __PB_PLAN__</div></div>
      <div><div class="n" style="font-size:56px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b><br>month __PB_HIGH__</div></div>
     </div>
-    <div class="t" style="font-size:22px;margin-top:16px">The RM __UNDRAWN__ m not drawn by month 24 (RM __HELD__ m growth reserve plus RM __SC_CONT__ m contingency) stays in the account and counts as returned. First draw: __ASK_UNITS__ units (RM __ASK10__ m). More only if their real income in months 4 to 6 meets the base case.</div></div>
+    <div class="t" style="font-size:22px;margin-top:16px">The RM __UNDRAWN__ m not called by month 24 (RM __HELD__ m growth reserve plus RM __SC_CONT__ m contingency) stays with investors and counts as returned. First draw: __ASK_UNITS__ units (RM __ASK10__ m). More only if their real income in months 4 to 6 meets the base case.</div></div>
    <div class="fade d3"><span class="pill" style="font-size:30px">ZZKS leases only the condos our screen expects to make money.</span></div>
   </div>
  </div>
- <div class="src">Notebook 03: __RAISE_UNITS__ units drawn from today's __YES__ YES units, __SC_RUNS__ runs a case, no draw gate. Need: RM __SC_ASK__ m (low case, 90th-percentile need + 20%). Low case: __SC_LOWLOSS__% of runs lose money; month __PB_LOW__ is extrapolated. Stress test: RM __SC_CONT__ m more; __SC_XLOSS__% of its runs lose. One income draw for every unit (notebook 16): base __SD_BASE__. The model has no monthly noise, so the stop rule exits only true losers; real exits come later and are sometimes wrong, so each case is optimistic. Growth reserve: new cities in year 3, after a separate investor decision.</div>
+ <div class="src">Notebook 03: __RAISE_UNITS__ units drawn from today's __YES__ YES units, __SC_RUNS__ runs a case, no draw gate. Need: RM __SC_ASK__ m (low case, 90th-percentile need + 20%). Low case: __SC_LOWLOSS__% of runs lose money; month __PB_LOW__ is extrapolated. Stress test: RM __SC_CONT__ m more; __SC_XLOSS__% of its runs lose. One income draw for every unit (notebook 16): base __SD_BASE__. No monthly noise, so the stop rule exits only true losers and each case is optimistic. Growth reserve: new cities in year 3, after a separate investor decision. Use of funds lines rounded.</div>
 </section>
 <section class="s" data-sec="" id="qa">
  <h2 style="font-size:160px;margin:0">Questions?</h2>
