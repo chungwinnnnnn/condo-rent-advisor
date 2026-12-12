@@ -169,8 +169,8 @@ __LADDER__
    <li><b>Council ban or room let?</b> NO, or a close call at most</li>
   </ul>
  </div>
- <p class="sub fade d3" style="margin-top:30px;font-size:28px">Year 1, typical unit: <b style="color:var(--green)">our screen __POL_SCREEN_T__</b>, none losing at typical income · 3× rule __POL_RULE_3X_T__ (__POL_RULE_3X_L__ lose) · 2× rule <b style="color:var(--red)">__POL_RULE_2X_T__</b> (__POL_RULE_2X_L__ lose). Totals rest on hosts above the median.</p>
- <div class="src" style="bottom:-20px;max-width:1500px">Notebook 14, totals (units × average year 1): screen __POL_SCREEN_TOT__ (__POL_SCREEN_U__ units) · 3× rule __POL_RULE_3X_TOT__ (__POL_RULE_3X_U__) · 2.5× rule __POL_RULE_2_5X_TOT__ (__POL_RULE_2_5X_U__) · 2× rule __POL_RULE_2X_TOT__ (__POL_RULE_2X_U__) · lease all __POL_LEASE_ALL_TOT__ (__POL_LEASE_ALL_U__). Room lets: rent under 57% of the building's same-bedroom median.</div>
+ <p class="sub fade d3" style="margin-top:30px;font-size:28px">Year 1, typical unit: <b style="color:var(--green)">our screen __POL_SCREEN_T__</b>, none losing at typical income · 3× rule __POL_RULE_3X_T__ (__POL_RULE_3X_L__ lose) · 2× rule <b style="color:var(--red)">__POL_RULE_2X_T__</b> (__POL_RULE_2X_L__ lose). Chance a first year loses: screen __POL_SCREEN_LY__, 3× rule __POL_RULE_3X_LY__, 2× rule __POL_RULE_2X_LY__.</p>
+ <div class="src" style="bottom:-20px;max-width:1500px">Notebook 14, expected (mean) first year, all units: screen __POL_SCREEN_TOT__ (__POL_SCREEN_U__ units) · 3× rule __POL_RULE_3X_TOT__ (__POL_RULE_3X_U__) · 2.5× rule __POL_RULE_2_5X_TOT__ (__POL_RULE_2_5X_U__) · 2× rule __POL_RULE_2X_TOT__ (__POL_RULE_2X_U__) · lease all __POL_LEASE_ALL_TOT__ (__POL_LEASE_ALL_U__). Means are pulled up by the income tail: summing each unit's median year, lease all is __LEASE_ALL_MED__. Room lets: rent under __ROOM_BED__ of the building's same-bedroom median, or under __ROOM_PERBED__ of its per-bedroom median × bedrooms.</div>
  <div class="tags"><span class="tag">DMD: a probability is not a decision · draw the line by the cost of each mistake · simulation</span></div>
 </section>
 
@@ -249,13 +249,13 @@ __STEPS__
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
     <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months 4–__GATE_M__</div>
     <div class="n" style="font-size:40px;margin:4px 0 8px">Test</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Real income per building. Scale only if the __ASK_UNITS__ units meet the base case (__GATE_BASE__% of base-case runs pass)</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Real income per building. Scale only if the __ASK_UNITS__ units reach area-median income (__GATE_BASE__% of base-case runs pass)</div>
    </div>
    <div class="fade d3" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
     <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months __GATE_START__–__SC_LIVE__</div>
     <div class="n" style="font-size:40px;margin:4px 0 8px">Sign</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">__SC_PACE__ units a month, <b>__GTM_1__ (__GTM_1N__)</b> and <b>__GTM_2__ (__GTM_2N__)</b> first. Leave a lease after 3 months below break-even</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">__SC_PACE__ units a month, most in <b>__GTM_1__ (__GTM_1N__)</b> and <b>__GTM_2__ (__GTM_2N__)</b>. Leave a lease after 3 months below break-even</div>
    </div>
    <div class="fade d4" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
@@ -283,7 +283,7 @@ __STEPS__
   <tr class="fade d1"><td>Asking rents from 2023, not agreed rents</td><td>Raised __CPI__% by the price index; we walk away above our offer</td></tr>
   <tr class="fade d2"><td>Airbnb income by area, not by building</td><td>Hand check of each building's Airbnb listings before signing</td></tr>
   <tr class="fade d3"><td>Bans; Selangor's 180-night cap under review; owners may refuse</td><td>Petaling Jaya rule in the screen; company tenancy with written consent to sublet and a break clause</td></tr>
-  <tr class="fade d4"><td>__YES__ YES units in only __YES_B__ buildings: one ban hits several</td><td>Grow only as new listing files add YES buildings</td></tr>
+  <tr class="fade d4"><td>Best __RAISE_UNITS__ sit in __POOL_B__ buildings (up to __POOL_BMAX__ in one): a building ban hits several</td><td>Check each building's short-stay rules and management consent before signing</td></tr>
   <tr class="fade d5"><td>Our hosting may be average, not top-quarter</td><td>Stop rule: leave after 3 months in a row below break-even</td></tr>
  </table>
  <p class="sub fade d5" style="margin-top:22px;font-size:24px">If one income level hits all __RAISE_UNITS__ units: base case __SD_BASE__ (headline __M_BASE__), __SD_BASE_LOSS__% of runs lose (headline __LOSS_BASE__%). Not modelled: 8% service tax above RM 500,000 a year.</p>
@@ -307,21 +307,21 @@ __STEPS__
  <div class="kick">Ask</div>
  <h2 style="font-size:58px;margin-bottom:26px">__ASK_H__</h2>
  <div class="grid" style="grid-template-columns:1.15fr 1fr;align-items:start;gap:30px">
-  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · RM __RAISE_M__ m committed, KL sized on the low case</div>
+  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · RM __RAISE_M__ m committed</div>
 __FUNDS__</div>
   <div class="grid" style="gap:20px">
-   <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>Month 24: on RM __RAISE_M__ m</b> · on money called · money called repaid by</div>
+   <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>Month 24, before tax: on RM __RAISE_M__ m</b> · on money called · cash-positive by</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end">
      <div><div class="n" style="font-size:56px;color:var(--red)">__M_LOW__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b><br>__MC_LOW__ · month __PB_LOW__</div></div>
      <div><div class="n" style="font-size:56px">__M_BASE__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base (average host)</b><br>__MC_BASE__ · month __PB_BASE__</div></div>
      <div><div class="n" style="font-size:56px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>__MC_PLAN__ · month __PB_PLAN__</div></div>
-     <div><div class="n" style="font-size:56px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b><br>__MC_HIGH__ · month __PB_HIGH__</div></div>
+     <div><div class="n" style="font-size:56px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b><br>__MC_HIGH__ · month __PB_HIGH__ (the scale-up pays for itself)</div></div>
     </div>
-    <div class="t" style="font-size:22px;margin-top:16px"><b>Called for KL: RM __SC_CALLED__ m</b>, from a first draw of RM __ASK10__ m for __ASK_UNITS__ units. <b>Committed on a trigger: RM __SC_TRIG__ m</b>, returned if never called. __LOSS_BASE__% of base-case runs lose money.</div></div>
+    <div class="t" style="font-size:22px;margin-top:16px"><b>Called for KL: RM __SC_CALLED__ m</b>, first RM __ASK10__ m for __ASK_UNITS__ units. <b>Committed on a trigger: RM __SC_TRIG__ m</b>, returned if never called. __LOSS_BASE__% of base-case runs lose (__SD_BASE_LOSS__% if one income level hits every unit).</div></div>
    <div class="fade d3"><span class="pill" style="font-size:30px">ZZKS leases only the units our screen expects to make money.</span></div>
   </div>
  </div>
- <div class="src" style="left:auto;right:150px;max-width:700px">Notebook 03: best __RAISE_UNITS__ YES units, __SC_RUNS__ runs a case, Stage 1 gate included, no monthly noise (optimistic). Called: low-case 90th-percentile need + 20%. Low-case payback extrapolated; __PB_LOW_NEVER__% never. Extension: lowers month-24 cash in every case; later value not estimated. Lines rounded.</div>
+ <div class="src" style="left:auto;right:150px;max-width:700px">Notebook 03, __SC_RUNS__ runs a case, no monthly noise (optimistic). Called: low-case 90th-percentile need + 20%. Cash-positive: cumulative cash, after everything spent so far, stays above zero (low case extrapolated; __PB_LOW_NEVER__% never). Top quarter: top-quarter host, lease 15% below asking, low costs. Extension lowers month-24 cash in every case. Lines rounded.</div>
 </section>
 <section class="s" data-sec="" id="qa">
  <h2 style="font-size:160px;margin:0">Questions?</h2>

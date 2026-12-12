@@ -104,10 +104,24 @@ sgn = lambda v, d=0: (f"+RM {v:,.{d}f}" if v >= 0 else f"−RM {-v:,.{d}f}")
 pc_m = lambda v: sgn(v / 1e6, 1) + " m"
 HL = ' class="hl"'
 POL_SHOW = [("screen", "Screen"), ("rule_3x", "3× rule"), ("rule_2x", "2× rule"), ("lease_all", "Lease all")]
+# review round 6 (B4): the chance that a pick's first year loses money (notebook 14, G1 "Loses money in year 1 (avg chance)"),
+# shown beside the share that loses at typical income, so the slide does not imply the screen's picks never lose
+_g1 = ana_txt.split("### G1")[1].split("### G2")[0]
+_ly = {lab: (num(u), int(v)) for lab, u, v in re.findall(r"^\| ([^|]+?) \| ([\d,]+) \| (\d+)% \|", _g1, re.M)}
+assert all(_ly[PC[k]["name"]][0] == PC[k]["units"] for k in PC), _ly  # same policies, same unit counts as G3
+LOSE_Y1 = {k: _ly[PC[k]["name"]][1] / 100 for k in PC}
+assert (LOSE_Y1["screen"], LOSE_Y1["rule_3x"], LOSE_Y1["rule_2x"]) == (0.47, 0.42, 0.50), LOSE_Y1
+# the means behind the totals are pulled up by the income tail: summing each unit's median year instead (screen csv, med12),
+# leasing every listing the council allows loses about RM 147 m
+_scr_all = list(csv.DictReader(open(R / "arbitrage_screen.csv")))
+_la = [r for r in _scr_all if r["council_bar"] != "True"]
+assert len(_la) == PC["lease_all"]["units"], len(_la)
+LEASE_ALL_MED = sum(float(r["med12"]) for r in _la)
+assert abs(sum(float(r["m12"]) for r in _la) - PC["lease_all"]["total"]) < 1 and -150e6 < LEASE_ALL_MED < -140e6, LEASE_ALL_MED
 pol_rows = "\n".join(
     f'    <tr{HL if k == "screen" else ""}><td>{lab}</td><td class="r">{PC[k]["units"]:,}</td>'
     f'<td class="r">{sgn(PC[k]["typical"])}</td><td class="r">{pc_m(PC[k]["total"])}</td>'
-    f'<td class="r">{PC[k]["loss_share_median_income"]:.0%}</td></tr>' for k, lab in POL_SHOW)
+    f'<td class="r">{PC[k]["loss_share_median_income"]:.0%}</td><td class="r">{LOSE_Y1[k]:.0%}</td></tr>' for k, lab in POL_SHOW)
 
 # money: plan case and sizing curve exist only after the rerun of notebook 03
 curve = M.get("curve")
@@ -137,6 +151,10 @@ _mk = {}
 for r in POOL:
     _mk[r["market"]] = _mk.get(r["market"], 0) + 1
 GTM = sorted(_mk.items(), key=lambda kv: -kv[1])[:2]
+_pb = {}
+for r in POOL:
+    _pb[r["prop_name"]] = _pb.get(r["prop_name"], 0) + 1
+assert (len(_pb), max(_pb.values())) == (153, 15), (len(_pb), max(_pb.values()))  # review round 6 (B5)
 LK, WEAR = sum(A["neg"]) / 2, 1 - A["resale"]
 _cost = {k: v[1] for k, v in A["cost"].items()}
 _fix = _cost["utilities"] + _cost["internet"] + _cost["furnishing"] * WEAR / 36
@@ -157,7 +175,7 @@ _tr = lambda lab, v, cls="": f'    <tr{cls}><td>{lab}</td><td class="r">{"−" i
 roi_rows = "\n".join(_tr(l, v) for l, v in _rows) + "\n" + _tr("Profit a month", _bp, ' class="tot"')
 _dep, _setup = 3.5 * _ls, 500
 _in = _cost["furnishing"] + _dep + _setup
-roi_money = "\n".join([_tr("Furniture", _cost["furnishing"]), _tr("Deposit (3.5 months, refundable)", _dep), _tr("Setup", _setup),
+roi_money = "\n".join([_tr("Furniture", _cost["furnishing"]), _tr("Deposits and advance rent (3.5 months)", _dep), _tr("Setup", _setup),
                        _tr("Money in", _in, ' class="tot"'),
                        f'    <tr><td>Return a year (12 × profit ÷ money in)</td><td class="r">{12 * _bp / _in:.0%}</td></tr>',
                        f'    <tr><td>Furniture repaid from cash</td><td class="r">{_cost["furnishing"] / (_bp + _cost["furnishing"] * WEAR / 36):.0f} months</td></tr>'])
@@ -165,17 +183,17 @@ roi_co = "\n".join([_tr("Money called (low-case need + 20%)", SC["ask"]), _tr("G
                     _tr("Operating cash a month, months 22-24", SC["run_rate_p50"]["base"]),
                     f'    <tr><td>Units running at month 24 (stop rule ended the rest)</td><td class="r">{SC["live_m24_p50"]["base"]:.0f} of {RAISE_UNITS}</td></tr>',
                     _tr("Cash gain at month 24 (deposits and furniture counted)", SC["base_end_p50"], ' class="tot"'),
-                    f'    <tr><td>Multiple on money called · on RM {RAISE_RM / 1e6:.0f} m · money called repaid by</td><td class="r">{SC["mult_called_p50"]["base"]:.2f}× · {mult("base")} · month {SC["payback"]["base"]["p50"]:.0f}</td></tr>'])
+                    f'    <tr><td>Multiple on money called · on RM {RAISE_RM / 1e6:.0f} m · cash-positive by</td><td class="r">{SC["mult_called_p50"]["base"]:.2f}× · {mult("base")} · month {SC["payback"]["base"]["p50"]:.0f}</td></tr>'])
 assert abs(SC["mult_called_p50"]["base"] - (SC["ask"] + SC["base_end_p50"]) / SC["ask"]) < 0.01  # median called = the ask here
 
-FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup and stamping"),
+FUND_ROWS = [("deposits", "Deposits and advance rent"), ("furniture", "Furniture"), ("setup", "Setup and stamping"),
              ("overheads", "Staff, software, insurance"), ("marketing", "Marketing"),
              ("operations", "Rent and running costs, less guest income"), ("buffer", "Buffer (20% + rounding)")]
 # Use of funds as a donut. A pie cannot show a negative part, so the slices are the gross uses of cash and the
 # guest income that offsets rent and running costs is shown under the chart, down to the raise.
 # the furniture label gets the per-unit figure below
 PIE = [("furniture", "Furniture", "#2563eb"), ("marketing", "Marketing", "#0a9a5c"), ("buffer", "Buffer (20% + rounding)", "#7c3aed"),
-       ("overheads", "Staff, setup, software, insurance", "#c27c00"), ("deposits", "Deposits (refundable)", "#0891b2")]
+       ("overheads", "Staff, setup, software, insurance", "#c27c00"), ("deposits", "Deposits and advance rent", "#0891b2")]
 PIE_MERGE = {"overheads": ("overheads", "setup")}  # setup (1%) shown with staff and software, so the legend is shorter  # colour order checked with the dataviz validator (light, CVD)
 if SC:
     f = SC["funds"]
@@ -191,8 +209,15 @@ if SC:
     assert len(SC["stage1"]["units"]) == S1N == 10 and 0 < S1_SR <= S1N, S1_SR
     assert abs(RS["called_for_kl"] + RS["committed_on_trigger"] - RAISE_RM) < 1 and abs(RS["unallocated"] - RS["jb_option"]) < 1, RS
     assert abs(RS["contingency"] + RS["reserve"] + RS["capability"] + RS["extension"] + RS["unallocated"] - RS["committed_on_trigger"]) < 1, RS
-    # the extension signs units 301-430 in months 19-23: it lowers month-24 cash in every case (outputs stop at month 24)
+    # review round 6 (B1): best first at SC["pace"] a month after the gate, units 301-430 sign in months 19-24 (1-based); so the
+    # extension lowers month-24 cash in every case (outputs stop at month 24)
+    EXT_M = (SC["gate"]["month"] + 1 + (SC["units"] - S1N) // SC["pace"], SC["gate"]["month"] + 1 + (SC["extension"]["units"] - S1N - 1) // SC["pace"])
+    assert EXT_M == (19, 24), EXT_M
+    EXT_LAB = f"Extension to {SC['extension']['units']} units, gated, signs months {EXT_M[0]}–{EXT_M[1]}"
     assert all(SC["extension"][f"{k}_gain"] < 0 for k in ("low", "base", "plan", "high")), SC["extension"]
+    # review round 6 (B2): "cash-positive by month N" = notebook 03's payback_month (cumulative cash, after all money spent so far,
+    # turns positive and stays). In the top quarter that happens before the gate, so the scale-up pays for itself
+    assert SC["payback"]["high"]["p50"] <= SC["gate"]["month"] < SC["payback"]["base"]["p50"], SC["payback"]
     assert SC["shock"]["reserve_m12"] == 0 and SC["shock"]["reserve"] == SC["shock"]["reserve_late"], SC["shock"]
     SC_LAST = (SC["gate"]["month"] + -(-(SC["units"] - S1N) // SC["pace"])) if "gate" in SC else -(-SC["units"] // SC["pace"])
     furn_unit = f["furniture"] / f.get("units_by_peak", SC["units"])  # staged plan: units signed by the month of peak need
@@ -202,7 +227,7 @@ if SC:
     parts = ([(sum(f.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont, "Stress-test contingency", "#334155")]
              + ([(RS["reserve"], "Regulation reserve", "#be123c")] if RS["reserve"] > 1 else [])
              + [(RS["capability"], "Direct booking, pricing, data", "#64748b")]
-             + ([(RS["extension"], f"Extension to {SC['extension']['units']} units, gated, after month 24", "#0f766e")] if RS.get("extension", 0) > 1 else [])
+             + ([(RS["extension"], EXT_LAB, "#0f766e")] if RS.get("extension", 0) > 1 else [])
              + [(RS["unallocated"], "Unallocated: Johor Bahru option", "#94a3b8")])  # review round 5 (A3/B6): the residual of the raise
     gross = sum(v for v, _, _ in parts)
     assert abs(gross + f["operations"] - RAISE_RM) < 1
@@ -300,6 +325,12 @@ fill = {
     "SC_CALLED": f'{RS["called_for_kl"] / 1e6:,.1f}', "SC_TRIG": f'{RS["committed_on_trigger"] / 1e6:,.1f}',
     "RES_M": str(SC["shock"]["late"]["month"]), "RES_M12_UNITS": str(S1N + (SC["shock"]["month"] - SC["gate"]["month"]) * SC["pace"]),
     "SD_GATE": f'{SD["shared"]["base"]["gate_pass"] * 100:.0f}',
+    # review round 6 (B4, B5, B10, B1)
+    **{f"POL_{k.upper()}_LY": f"{LOSE_Y1[k]:.0%}" for k in PC},
+    "LEASE_ALL_MED": pc_m(LEASE_ALL_MED),
+    "POOL_B": str(len(_pb)), "POOL_BMAX": str(max(_pb.values())),
+    "ROOM_BED": f'{A["room_ratio_bed"]:.0%}', "ROOM_PERBED": f'{A["room_ratio_perbed"]:.0%}',
+    "EXT_M0": str(EXT_M[0]), "EXT_M1": str(EXT_M[1]),
     # AI disclosure: the agent-mistake count is the last row of the log (review round 5, B9)
     "N_MISTAKES": str(max(int(n) for n in re.findall(r"^\| *(\d+) *\|", (ROOT / "docs" / "agent_mistakes_log.md").read_text(), re.M))),
 }
@@ -332,7 +363,7 @@ if __name__ == "__main__":
     html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"CK_BLD_ALL", "LISTINGS_NEED", "UNDRAWN", "HELD", "Y_PUCHONG", "Y_RAWANG", "ROI_UNIT", "ROI_ROWS", "ROI_MONEY", "ROI_CO", "SC_CAP",
                     # review round 5: v3 shows the honest policy line and the split ask instead of these
                     "G_SCREEN", "G_RULE3", "G_ALL", "PLAN_UNIT", "ML_MAX", "SC_ASK", "SC_EXT", "EXT_UNITS", "SC_CONT", "SC_LOWLOSS",
-                    "SC_XLOSS", "SHOCK_BASE", "SD_BASE_LOSS", "SD_GATE", "RES_M12_UNITS", "POL_ROWS",
+                    "SC_XLOSS", "SHOCK_BASE", "SD_BASE_LOSS", "SD_GATE", "RES_M12_UNITS", "POL_ROWS", "EXT_M0", "EXT_M1", "YES_B",
                     *[k for k in fill if k.startswith("POL_")]})
     print(f"wrote deck_v3.html ({len(html) / 1024:.0f} KB); rerun outputs present: {rerun}; ask picked: {bool(pick)}")
     print({k: v for k, v in fill.items() if k not in ("STEPS", "LADDER")})

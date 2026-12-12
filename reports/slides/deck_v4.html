@@ -109,7 +109,7 @@ ul.big.mk li{font-size:27px;padding:16px 0}
 table.t2.sm{font-size:22px}table.t2.sm td,table.t2.sm th{padding:9px 12px}
 table.t2 td.r,table.t2 th.r{text-align:right;white-space:nowrap}
 table.t2 tr.tot td{font-weight:800;border-top:3px solid var(--ink2)}
-table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table.t2 tr.hl td{color:var(--green);font-weight:800}
+table.t2.pc{font-size:25px}table.t2.pc td,table.t2.pc th{padding:11px 10px}table.t2.pc th{font-size:19px;line-height:1.2;vertical-align:bottom}table.t2 tr.hl td{color:var(--green);font-weight:800}
 .tl .t{font-size:27px}
 .pie-leg li.grp{display:flex;justify-content:space-between;color:var(--ink);font-weight:800;margin-top:6px}
 .pie-leg li.grp:first-child{margin-top:0}
@@ -130,9 +130,9 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
  <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr;align-items:stretch">
   <div class="card fade d1"><div class="n xl" style="color:var(--red)">92.9</div><div class="t">in 100 condo listings get a <b>NO</b> from our screen</div></div>
   <div class="card fade d2"><div class="n" style="color:var(--ink2)">+24.8%</div><div class="t">Airbnb listings in 2025; revenue per listing only +2.05% (Airbtics)</div></div>
-  <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM 20 m</div><div class="t">our ask, drawn in stages. Base case: <b>the RM 9.8 m called is repaid by month 23</b></div></div>
+  <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM 20 m</div><div class="t">our ask, drawn in stages. Base case: <b>cash-positive by month 23</b></div></div>
  </div>
- <div class="src">Sources: our screen of 13,534 condo listings (notebook 14); Airbtics 2025 (Malaysia, national figures); notebook 03 (base case, from operating cash).</div>
+ <div class="src">Sources: our screen of 13,534 condo listings (notebook 14); Airbtics 2025 (Malaysia, national figures); notebook 03 (base case; cash-positive: cumulative cash, after everything spent so far, stays above zero).</div>
 </section>
 
 <section class="s" data-sec="Problem and solution" id="demo">
@@ -195,14 +195,14 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
  <div class="grid" style="grid-template-columns:0.8fr 1.2fr;gap:44px;align-items:center">
   <div class="formula fade d1" style="font-size:34px">Chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span></div>
   <table class="t2 pc fade d2">
-    <tr><th></th><th class="r">Units</th><th class="r">Typical unit</th><th class="r">Total</th><th class="r">Lose at typical income</th></tr>
-    <tr class="hl"><td>Screen</td><td class="r">705</td><td class="r">+RM 849</td><td class="r">+RM 11.3 m</td><td class="r">0%</td></tr>
-    <tr><td>3× rule</td><td class="r">184</td><td class="r">+RM 3,076</td><td class="r">+RM 3.5 m</td><td class="r">1%</td></tr>
-    <tr><td>2× rule</td><td class="r">1,289</td><td class="r">−RM 239</td><td class="r">+RM 17.2 m</td><td class="r">31%</td></tr>
-    <tr><td>Lease all</td><td class="r">12,752</td><td class="r">−RM 10,298</td><td class="r">−RM 0.2 m</td><td class="r">92%</td></tr>
+    <tr><th></th><th class="r">Units</th><th class="r">Typical unit</th><th class="r">Expected (mean)<br>first year, all units</th><th class="r">Lose at<br>typical income</th><th class="r">Chance a first<br>year loses</th></tr>
+    <tr class="hl"><td>Screen</td><td class="r">705</td><td class="r">+RM 849</td><td class="r">+RM 11.3 m</td><td class="r">0%</td><td class="r">47%</td></tr>
+    <tr><td>3× rule</td><td class="r">184</td><td class="r">+RM 3,076</td><td class="r">+RM 3.5 m</td><td class="r">1%</td><td class="r">42%</td></tr>
+    <tr><td>2× rule</td><td class="r">1,289</td><td class="r">−RM 239</td><td class="r">+RM 17.2 m</td><td class="r">31%</td><td class="r">50%</td></tr>
+    <tr><td>Lease all</td><td class="r">12,752</td><td class="r">−RM 10,298</td><td class="r">−RM 0.2 m</td><td class="r">92%</td><td class="r">69%</td></tr>
   </table>
  </div>
- <div class="src">Notebook 14, first-year results; 4,000 simulated years a unit. A loss at the base case is always NO; room lets (rent under 57% of the building's same-bedroom median) are close calls at most. Total = units × average year 1; it rests on hosts above the median. 2.5× rule: 497 units, +RM 1,481, +RM 7.7 m, 3%.</div>
+ <div class="src">Notebook 14, first-year results; 4,000 simulated years a unit. A loss at the base case is always NO; room lets (rent under 57% of the building's same-bedroom median, or under 52% of its per-bedroom median × bedrooms) are close calls at most. Expected total = units × mean first year; means are pulled up by the income tail (summing each unit's median year, lease all is −RM 146.6 m). 2.5× rule: 497 units, +RM 1,481, +RM 7.7 m, 3%, 46%.</div>
 </section>
 
 <section class="s" data-sec="Business">
@@ -247,8 +247,8 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
  <div class="kick">Go-to-market Strategy</div>
  <h2>We test 10 units first, then scale in Seri Kembangan and Cheras.</h2>
  <div class="tl">
-  <div class="card fade d1"><div class="when">Months 0–6</div><div class="what">Test</div><div class="t" style="margin:0">10 units, led by serviced residences, RM 0.46 m. Scale only if months 4 to 6 meet the base case (89% of base-case runs pass)</div></div>
-  <div class="card fade d2"><div class="when">Months 7–19</div><div class="what">Sign</div><div class="t" style="margin:0">24 a month: Seri Kembangan (103) and Cheras (82) first</div></div>
+  <div class="card fade d1"><div class="when">Months 0–6</div><div class="what">Test</div><div class="t" style="margin:0">10 units, led by serviced residences, RM 0.46 m. Scale only if months 4 to 6 reach area-median income (89% of base-case runs pass)</div></div>
+  <div class="card fade d2"><div class="when">Months 7–19</div><div class="what">Sign</div><div class="t" style="margin:0">24 a month; most units in Seri Kembangan (103) and Cheras (82)</div></div>
   <div class="card fade d3"><div class="when">Month 24</div><div class="what">Run</div><div class="t" style="margin:0">176 of 300 still running; the stop rule ended 124</div></div>
   <div class="card fade d4"><div class="when">Year 2</div><div class="what">Johor Bahru</div><div class="t" style="margin:0">RM 4.8 m unallocated, earmarked for this option; sized only after KL meets the base case</div></div>
  </div>
@@ -260,7 +260,7 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
  <h2>Our biggest risk is one shock that hits every unit.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;gap:36px;align-items:stretch">
   <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Base case, if one income level hits all 300 units</b></div><div class="n" style="color:var(--red)">0.99× <span style="color:var(--ink2);font-size:56px">vs 1.12×</span></div><div class="t">57% of runs lose, not 9%. The gate stops about half at 10 units</div></div>
-  <div class="card fade d2" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Our answer</b></div><div class="n" style="font-size:72px;color:var(--green)">Staged draws</div><div class="t">10 units first; scale only if months 4 to 6 meet the base case</div></div>
+  <div class="card fade d2" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Our answer</b></div><div class="n" style="font-size:72px;color:var(--green)">Staged draws</div><div class="t">10 units first; scale only if months 4 to 6 reach area-median income</div></div>
  </div>
  <p class="sub fade d3" style="margin-top:26px;font-size:26px">Regulation: a RM 1.0 m reserve covers a ban at month 20, with all units live. Leases are company tenancies with the owner's written consent to sublet and a break clause. Not modelled: Selangor's proposed 180-night cap and 8% service tax above RM 500,000 a year.</p>
  <div class="src">Notebook 16 (one income draw for every unit; the gate passes in 49% of base runs; need RM 12.5 m). Notebook 03: leases held to their end, monthly re-lets at 85% of asking; a month-12 ban needs no reserve (154 units signed). Service tax: PwC 2026/27. No monthly noise, so exits are optimistic.</div>
@@ -282,19 +282,18 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
  <div class="kick">Ask</div>
  <h2 style="font-size:56px;margin-bottom:22px">We raise RM 20 million to lease and run 300 condo-type units.</h2>
  <div class="grid" style="grid-template-columns:1.1fr 1fr;align-items:start;gap:30px">
-  <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · RM 20 m committed</div>
-<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of the RM 20 m raise"><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#2563eb" style="--p:36.65;stroke-dashoffset:-0.00"><title>Furniture (RM 25,000 a unit, low-case sizing): RM 7,450,000 (37%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0891b2" style="--p:11.15;stroke-dashoffset:-37.25"><title>Other KL costs, net of guest income: RM 2,350,000 (12%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#334155" style="--p:0.40;stroke-dashoffset:-49.00"><title>Stress-test contingency: RM 200,000 (1%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#be123c" style="--p:4.40;stroke-dashoffset:-50.00"><title>Regulation reserve (ban at month 20): RM 1,000,000 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#64748b" style="--p:4.40;stroke-dashoffset:-55.00"><title>Direct booking, pricing, data: RM 1,000,000 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0f766e" style="--p:15.40;stroke-dashoffset:-60.00"><title>Extension to 430 units, gated, after month 24: RM 3,200,000 (16%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#94a3b8" style="--p:23.40;stroke-dashoffset:-76.00"><title>Unallocated: Johor Bahru option: RM 4,800,000 (24%)</title></circle><text x="21" y="20.2" text-anchor="middle" class="pie-n">RM 20 m</text><text x="21" y="25" text-anchor="middle" class="pie-l">committed</text></svg><ul class="pie-leg"><li class="grp"><span>Called for KL</span><b>RM 9.8 m</b></li><li><i style="background:#2563eb"></i><span>Furniture (RM 25,000 a unit, low-case sizing)</span><b>RM 7.4 m</b></li><li><i style="background:#0891b2"></i><span>Other KL costs, net of guest income</span><b>RM 2.4 m</b></li><li class="grp"><span>Committed on a trigger</span><b>RM 10.2 m</b></li><li><i style="background:#334155"></i><span>Stress-test contingency</span><b>RM 0.2 m</b></li><li><i style="background:#be123c"></i><span>Regulation reserve (ban at month 20)</span><b>RM 1.0 m</b></li><li><i style="background:#64748b"></i><span>Direct booking, pricing, data</span><b>RM 1.0 m</b></li><li><i style="background:#0f766e"></i><span>Extension to 430 units, gated, after month 24</span><b>RM 3.2 m</b></li><li><i style="background:#94a3b8"></i><span>Unallocated: Johor Bahru option</span><b>RM 4.8 m</b></li></ul></div></div>
-  <div class="card fade d2" style="padding:24px 30px"><div class="t" style="margin:0 0 10px"><b>Month 24: on RM 20 m</b> · on money called · money called repaid by</div>
+  <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b></div>
+<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of the RM 20 m raise"><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#2563eb" style="--p:36.65;stroke-dashoffset:-0.00"><title>Furniture (RM 25,000 a unit, low-case sizing): RM 7,450,000 (37%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0891b2" style="--p:11.15;stroke-dashoffset:-37.25"><title>Other KL costs, net of guest income: RM 2,350,000 (12%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#334155" style="--p:0.40;stroke-dashoffset:-49.00"><title>Stress-test contingency: RM 200,000 (1%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#be123c" style="--p:4.40;stroke-dashoffset:-50.00"><title>Regulation reserve (ban at month 20): RM 1,000,000 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#64748b" style="--p:4.40;stroke-dashoffset:-55.00"><title>Direct booking, pricing, data: RM 1,000,000 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0f766e" style="--p:15.40;stroke-dashoffset:-60.00"><title>Extension to 430 units, gated, signs months 19–24: RM 3,200,000 (16%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#94a3b8" style="--p:23.40;stroke-dashoffset:-76.00"><title>Unallocated: Johor Bahru option: RM 4,800,000 (24%)</title></circle><text x="21" y="20.2" text-anchor="middle" class="pie-n">RM 20 m</text><text x="21" y="25" text-anchor="middle" class="pie-l">committed</text></svg><ul class="pie-leg"><li class="grp"><span>Called for KL</span><b>RM 9.8 m</b></li><li><i style="background:#2563eb"></i><span>Furniture (RM 25,000 a unit, low-case sizing)</span><b>RM 7.4 m</b></li><li><i style="background:#0891b2"></i><span>Other KL costs, net of guest income</span><b>RM 2.4 m</b></li><li class="grp"><span>Committed on a trigger</span><b>RM 10.2 m</b></li><li><i style="background:#334155"></i><span>Stress-test contingency</span><b>RM 0.2 m</b></li><li><i style="background:#be123c"></i><span>Regulation reserve (ban at month 20)</span><b>RM 1.0 m</b></li><li><i style="background:#64748b"></i><span>Direct booking, pricing, data</span><b>RM 1.0 m</b></li><li><i style="background:#0f766e"></i><span>Extension to 430 units, gated, signs months 19–24</span><b>RM 3.2 m</b></li><li><i style="background:#94a3b8"></i><span>Unallocated: Johor Bahru option</span><b>RM 4.8 m</b></li></ul></div></div>
+  <div class="card fade d2" style="padding:24px 30px"><div class="t" style="margin:0 0 10px"><b>Month 24, before tax: on RM 20 m</b> · on money called · cash-positive by</div>
    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:22px 16px;align-items:start">
     <div><div class="n" style="font-size:60px;color:var(--red)">0.85×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b> · 0.58× · month 49</div></div>
-    <div><div class="n" style="font-size:60px">1.12×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base (average host)</b> · 1.24× · month 23</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">9% of runs lose</div></div>
+    <div><div class="n" style="font-size:60px">1.12×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base (average host)</b> · 1.24× · month 23</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">9% of runs lose (57% if one income level hits every unit)</div></div>
     <div><div class="n" style="font-size:60px;color:var(--green)">1.24×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b> · 1.50× · month 20</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">+5 points of occupancy (untested)</div></div>
-    <div><div class="n" style="font-size:60px;color:var(--green)">1.76×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b> · 2.55× · month 3</div></div>
+    <div><div class="n" style="font-size:60px;color:var(--green)">1.76×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b> · 2.55× · month 3 (the scale-up pays for itself)</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">top-quarter host, lease 15% below asking, low costs</div></div>
    </div>
-   <div class="t" style="font-size:22px;margin-top:16px">Money on a trigger is called only if the trigger is met; the rest stays with investors.</div>
   </div>
  </div>
- <div class="src" style="left:auto;right:150px;max-width:700px">Notebook 03, 300 runs a case, Stage 1 gate included, no monthly noise (optimistic). Called: RM 9.8 m if the gate passes, else RM 0.46 m. Low-case payback extrapolated; 27% never. Extension: lowers month-24 cash in every case; later value not estimated. Lines rounded.</div>
+ <div class="src" style="left:auto;right:150px;max-width:700px">Notebook 03, 300 runs a case, no monthly noise (optimistic). Called: RM 9.8 m, or RM 0.46 m if the gate fails. Cash-positive: cumulative cash, after everything spent so far, stays above zero (low case extrapolated; 27% never). Extension lowers month-24 cash in every case. Lines rounded.</div>
 </section>
 
 <section class="s" data-sec="" id="qa">
@@ -362,7 +361,7 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
   <div><div class="t" style="margin:0 0 6px"><b>Money in and return</b></div>
    <table class="t2 sm">
     <tr><td>Furniture</td><td class="r">RM 15,000</td></tr>
-    <tr><td>Deposit (3.5 months, refundable)</td><td class="r">RM 2,174</td></tr>
+    <tr><td>Deposits and advance rent (3.5 months)</td><td class="r">RM 2,174</td></tr>
     <tr><td>Setup</td><td class="r">RM 500</td></tr>
     <tr class="tot"><td>Money in</td><td class="r">RM 17,674</td></tr>
     <tr><td>Return a year (12 × profit ÷ money in)</td><td class="r">20%</td></tr>
@@ -375,7 +374,7 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
     <tr><td>Operating cash a month, months 22-24</td><td class="r">RM 490,073</td></tr>
     <tr><td>Units running at month 24 (stop rule ended the rest)</td><td class="r">176 of 300</td></tr>
     <tr class="tot"><td>Cash gain at month 24 (deposits and furniture counted)</td><td class="r">RM 2,308,358</td></tr>
-    <tr><td>Multiple on money called · on RM 20 m · money called repaid by</td><td class="r">1.24× · 1.12× · month 23</td></tr>
+    <tr><td>Multiple on money called · on RM 20 m · cash-positive by</td><td class="r">1.24× · 1.12× · month 23</td></tr>
    </table></div>
  </div>
  <div class="src">Notebook 14 (unit; base costs, lease 10% below asking; rent index +6.2% since March 2023) and notebook 03 (company, with the Stage 1 gate; staff RM 3,000 per 25 units, software and insurance RM 300, marketing 7%, stop rule). Lines rounded.</div>
@@ -389,7 +388,7 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
   <tr><td>Asking rents from 2023, not agreed rents</td><td>Raised 6.2% by the price index; we walk away above our offer</td></tr>
   <tr><td>Airbnb income by area, not by building</td><td>Hand check of each building's Airbnb listings before signing</td></tr>
   <tr><td>Bans; Selangor's 180-night cap under review; owners may refuse</td><td>Petaling Jaya rule in the screen; company tenancy with written consent to sublet and a break clause; RM 1.0 m reserve</td></tr>
-  <tr><td>705 YES units in only 293 buildings: one ban hits several</td><td>Grow only as new listing files add YES buildings</td></tr>
+  <tr><td>Best 300 sit in 153 buildings (up to 15 in one): a building ban hits several</td><td>Check each building's short-stay rules and management consent before signing</td></tr>
   <tr><td>Our hosting may be average, not top-quarter</td><td>Stop rule: leave after 3 months in a row below break-even</td></tr>
  </table>
  <div class="src">Sources: The Star (Jan 2026) on the Selangor cap; notebooks 14 and 03. Not modelled: 8% service tax above RM 500,000 a year (PwC 2026/27).</div>

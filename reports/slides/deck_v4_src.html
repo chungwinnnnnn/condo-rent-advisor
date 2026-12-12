@@ -23,7 +23,7 @@ ul.big.mk li{font-size:27px;padding:16px 0}
 table.t2.sm{font-size:22px}table.t2.sm td,table.t2.sm th{padding:9px 12px}
 table.t2 td.r,table.t2 th.r{text-align:right;white-space:nowrap}
 table.t2 tr.tot td{font-weight:800;border-top:3px solid var(--ink2)}
-table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table.t2 tr.hl td{color:var(--green);font-weight:800}
+table.t2.pc{font-size:25px}table.t2.pc td,table.t2.pc th{padding:11px 10px}table.t2.pc th{font-size:19px;line-height:1.2;vertical-align:bottom}table.t2 tr.hl td{color:var(--green);font-weight:800}
 .tl .t{font-size:27px}
 .pie-leg li.grp{display:flex;justify-content:space-between;color:var(--ink);font-weight:800;margin-top:6px}
 .pie-leg li.grp:first-child{margin-top:0}
@@ -44,9 +44,9 @@ table.t2.pc{font-size:27px}table.t2.pc td,table.t2.pc th{padding:12px 12px}table
  <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr;align-items:stretch">
   <div class="card fade d1"><div class="n xl" style="color:var(--red)">__NO_PER100__</div><div class="t">in 100 condo listings get a <b>NO</b> from our screen</div></div>
   <div class="card fade d2"><div class="n" style="color:var(--ink2)">+24.8%</div><div class="t">Airbnb listings in 2025; revenue per listing only +2.05% (Airbtics)</div></div>
-  <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM __RAISE_M__ m</div><div class="t">our ask, drawn in stages. Base case: <b>the RM __SC_CALLED__ m called is repaid by month __PB_BASE__</b></div></div>
+  <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM __RAISE_M__ m</div><div class="t">our ask, drawn in stages. Base case: <b>cash-positive by month __PB_BASE__</b></div></div>
  </div>
- <div class="src">Sources: our screen of __N_S__ condo listings (notebook 14); Airbtics 2025 (Malaysia, national figures); notebook 03 (base case, from operating cash).</div>
+ <div class="src">Sources: our screen of __N_S__ condo listings (notebook 14); Airbtics 2025 (Malaysia, national figures); notebook 03 (base case; cash-positive: cumulative cash, after everything spent so far, stays above zero).</div>
 </section>
 
 <section class="s" data-sec="Problem and solution" id="demo">
@@ -97,11 +97,11 @@ __LADDER__
  <div class="grid" style="grid-template-columns:0.8fr 1.2fr;gap:44px;align-items:center">
   <div class="formula fade d1" style="font-size:34px">Chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span></div>
   <table class="t2 pc fade d2">
-    <tr><th></th><th class="r">Units</th><th class="r">Typical unit</th><th class="r">Total</th><th class="r">Lose at typical income</th></tr>
+    <tr><th></th><th class="r">Units</th><th class="r">Typical unit</th><th class="r">Expected (mean)<br>first year, all units</th><th class="r">Lose at<br>typical income</th><th class="r">Chance a first<br>year loses</th></tr>
 __POL_ROWS__
   </table>
  </div>
- <div class="src">Notebook 14, first-year results; __DRAWS__ simulated years a unit. A loss at the base case is always NO; room lets (rent under 57% of the building's same-bedroom median) are close calls at most. Total = units × average year 1; it rests on hosts above the median. 2.5× rule: __POL_RULE_2_5X_U__ units, __POL_RULE_2_5X_T__, __POL_RULE_2_5X_TOT__, __POL_RULE_2_5X_L__.</div>
+ <div class="src">Notebook 14, first-year results; __DRAWS__ simulated years a unit. A loss at the base case is always NO; room lets (rent under __ROOM_BED__ of the building's same-bedroom median, or under __ROOM_PERBED__ of its per-bedroom median × bedrooms) are close calls at most. Expected total = units × mean first year; means are pulled up by the income tail (summing each unit's median year, lease all is __LEASE_ALL_MED__). 2.5× rule: __POL_RULE_2_5X_U__ units, __POL_RULE_2_5X_T__, __POL_RULE_2_5X_TOT__, __POL_RULE_2_5X_L__, __POL_RULE_2_5X_LY__.</div>
 </section>
 
 <section class="s" data-sec="Business">
@@ -146,8 +146,8 @@ __POL_ROWS__
  <div class="kick">Go-to-market Strategy</div>
  <h2>We test 10 units first, then scale in __GTM_1__ and __GTM_2__.</h2>
  <div class="tl">
-  <div class="card fade d1"><div class="when">Months 0–__GATE_M__</div><div class="what">Test</div><div class="t" style="margin:0">__ASK_UNITS__ units, led by serviced residences, RM __ASK10__ m. Scale only if months 4 to 6 meet the base case (__GATE_BASE__% of base-case runs pass)</div></div>
-  <div class="card fade d2"><div class="when">Months __GATE_START__–__SC_LIVE__</div><div class="what">Sign</div><div class="t" style="margin:0">__SC_PACE__ a month: __GTM_1__ (__GTM_1N__) and __GTM_2__ (__GTM_2N__) first</div></div>
+  <div class="card fade d1"><div class="when">Months 0–__GATE_M__</div><div class="what">Test</div><div class="t" style="margin:0">__ASK_UNITS__ units, led by serviced residences, RM __ASK10__ m. Scale only if months 4 to 6 reach area-median income (__GATE_BASE__% of base-case runs pass)</div></div>
+  <div class="card fade d2"><div class="when">Months __GATE_START__–__SC_LIVE__</div><div class="what">Sign</div><div class="t" style="margin:0">__SC_PACE__ a month; most units in __GTM_1__ (__GTM_1N__) and __GTM_2__ (__GTM_2N__)</div></div>
   <div class="card fade d3"><div class="when">Month 24</div><div class="what">Run</div><div class="t" style="margin:0">__LIVE24__ of __RAISE_UNITS__ still running; the stop rule ended __EXITS__</div></div>
   <div class="card fade d4"><div class="when">Year 2</div><div class="what">Johor Bahru</div><div class="t" style="margin:0">RM __SC_JB__ m unallocated, earmarked for this option; sized only after KL meets the base case</div></div>
  </div>
@@ -159,7 +159,7 @@ __POL_ROWS__
  <h2>Our biggest risk is one shock that hits every unit.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;gap:36px;align-items:stretch">
   <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Base case, if one income level hits all __RAISE_UNITS__ units</b></div><div class="n" style="color:var(--red)">__SD_BASE__ <span style="color:var(--ink2);font-size:56px">vs __M_BASE__</span></div><div class="t">__SD_BASE_LOSS__% of runs lose, not __LOSS_BASE__%. The gate stops about half at __ASK_UNITS__ units</div></div>
-  <div class="card fade d2" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Our answer</b></div><div class="n" style="font-size:72px;color:var(--green)">Staged draws</div><div class="t">__ASK_UNITS__ units first; scale only if months 4 to 6 meet the base case</div></div>
+  <div class="card fade d2" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Our answer</b></div><div class="n" style="font-size:72px;color:var(--green)">Staged draws</div><div class="t">__ASK_UNITS__ units first; scale only if months 4 to 6 reach area-median income</div></div>
  </div>
  <p class="sub fade d3" style="margin-top:26px;font-size:26px">Regulation: a RM __SC_RES__ m reserve covers a ban at month __RES_M__, with all units live. Leases are company tenancies with the owner's written consent to sublet and a break clause. Not modelled: Selangor's proposed 180-night cap and 8% service tax above RM 500,000 a year.</p>
  <div class="src">Notebook 16 (one income draw for every unit; the gate passes in __SD_GATE__% of base runs; need RM __SD_ASK__ m). Notebook 03: leases held to their end, monthly re-lets at 85% of asking; a month-12 ban needs no reserve (__RES_M12_UNITS__ units signed). Service tax: PwC 2026/27. No monthly noise, so exits are optimistic.</div>
@@ -181,19 +181,18 @@ __POL_ROWS__
  <div class="kick">Ask</div>
  <h2 style="font-size:56px;margin-bottom:22px">__ASK_H__</h2>
  <div class="grid" style="grid-template-columns:1.1fr 1fr;align-items:start;gap:30px">
-  <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · RM __RAISE_M__ m committed</div>
+  <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b></div>
 __FUNDS_V4__</div>
-  <div class="card fade d2" style="padding:24px 30px"><div class="t" style="margin:0 0 10px"><b>Month 24: on RM __RAISE_M__ m</b> · on money called · money called repaid by</div>
+  <div class="card fade d2" style="padding:24px 30px"><div class="t" style="margin:0 0 10px"><b>Month 24, before tax: on RM __RAISE_M__ m</b> · on money called · cash-positive by</div>
    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:22px 16px;align-items:start">
     <div><div class="n" style="font-size:60px;color:var(--red)">__M_LOW__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b> · __MC_LOW__ · month __PB_LOW__</div></div>
-    <div><div class="n" style="font-size:60px">__M_BASE__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base (average host)</b> · __MC_BASE__ · month __PB_BASE__</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">__LOSS_BASE__% of runs lose</div></div>
+    <div><div class="n" style="font-size:60px">__M_BASE__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base (average host)</b> · __MC_BASE__ · month __PB_BASE__</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">__LOSS_BASE__% of runs lose (__SD_BASE_LOSS__% if one income level hits every unit)</div></div>
     <div><div class="n" style="font-size:60px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b> · __MC_PLAN__ · month __PB_PLAN__</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">__PLAN_DEF__</div></div>
-    <div><div class="n" style="font-size:60px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b> · __MC_HIGH__ · month __PB_HIGH__</div></div>
+    <div><div class="n" style="font-size:60px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b> · __MC_HIGH__ · month __PB_HIGH__ (the scale-up pays for itself)</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">top-quarter host, lease 15% below asking, low costs</div></div>
    </div>
-   <div class="t" style="font-size:22px;margin-top:16px">Money on a trigger is called only if the trigger is met; the rest stays with investors.</div>
   </div>
  </div>
- <div class="src" style="left:auto;right:150px;max-width:700px">Notebook 03, __SC_RUNS__ runs a case, Stage 1 gate included, no monthly noise (optimistic). Called: RM __SC_CALLED__ m if the gate passes, else RM __ASK10__ m. Low-case payback extrapolated; __PB_LOW_NEVER__% never. Extension: lowers month-24 cash in every case; later value not estimated. Lines rounded.</div>
+ <div class="src" style="left:auto;right:150px;max-width:700px">Notebook 03, __SC_RUNS__ runs a case, no monthly noise (optimistic). Called: RM __SC_CALLED__ m, or RM __ASK10__ m if the gate fails. Cash-positive: cumulative cash, after everything spent so far, stays above zero (low case extrapolated; __PB_LOW_NEVER__% never). Extension lowers month-24 cash in every case. Lines rounded.</div>
 </section>
 
 <section class="s" data-sec="" id="qa">
@@ -260,7 +259,7 @@ __ROI_CO__
   <tr><td>Asking rents from 2023, not agreed rents</td><td>Raised __CPI__% by the price index; we walk away above our offer</td></tr>
   <tr><td>Airbnb income by area, not by building</td><td>Hand check of each building's Airbnb listings before signing</td></tr>
   <tr><td>Bans; Selangor's 180-night cap under review; owners may refuse</td><td>Petaling Jaya rule in the screen; company tenancy with written consent to sublet and a break clause; RM __SC_RES__ m reserve</td></tr>
-  <tr><td>__YES__ YES units in only __YES_B__ buildings: one ban hits several</td><td>Grow only as new listing files add YES buildings</td></tr>
+  <tr><td>Best __RAISE_UNITS__ sit in __POOL_B__ buildings (up to __POOL_BMAX__ in one): a building ban hits several</td><td>Check each building's short-stay rules and management consent before signing</td></tr>
   <tr><td>Our hosting may be average, not top-quarter</td><td>Stop rule: leave after 3 months in a row below break-even</td></tr>
  </table>
  <div class="src">Sources: The Star (Jan 2026) on the Selangor cap; notebooks 14 and 03. Not modelled: 8% service tax above RM 500,000 a year (PwC 2026/27).</div>

@@ -44,7 +44,7 @@ SL = [("grp", "Called for KL", RS["called_for_kl"]),
       ("#334155", "Stress-test contingency", RS["contingency"]),
       ("#be123c", f"Regulation reserve (ban at month {SC['shock']['late']['month']})", RS["reserve"]),
       ("#64748b", "Direct booking, pricing, data", RS["capability"]),
-      ("#0f766e", f"Extension to {SC['extension']['units']} units, gated, after month 24", RS["extension"]),
+      ("#0f766e", B.EXT_LAB, RS["extension"]),  # review round 6 (B1): signs months 19-24, as modelled
       ("#94a3b8", "Unallocated: Johor Bahru option", RS["unallocated"])]
 _sl = [x for x in SL if x[0] != "grp"]
 assert kl_other > 0 and abs(sum(v for _, _, v in _sl) - B.RAISE_RM) < 1, _sl

@@ -317,11 +317,18 @@ $("wlist").innerHTML=AREAS.slice().sort((x,y)=>y.n-x.n).map(a=>`<option value="$
 // resolve the box: exact building name, else an area key, else an area name inside the text
 // Review round 5: an exact area name wins over a building of the same name ("Puchong", "Taman Desa"); buildings the
 // screen dropped (landed, townhouse: no region in A.bregion) are not offered.
-function where(){const t=$("where").value.trim(),lo=t.toLowerCase();
+// Review round 6 (B20): names match with spaces collapsed ("Zamrud  Residence" has two spaces in the data), and a building
+// with listings in two regions opens the region that has its own Airbnb market page, as the screen's YES listing does.
+const nrm=s=>String(s).toLowerCase().replace(/\s+/g," ").trim();
+const BN=new Map();for(const n of B.keys())if(A.bregion[n]&&!BN.has(nrm(n)))BN.set(nrm(n),n);
+function bWhere(n){const b=B.get(n);let a=findArea(b.area,A.bregion[n]);
+ if(a&&!a.own_page){const alt=DL.filter(d=>d.prop_name===n).map(d=>findArea(d.area,d.region)).find(x=>x&&x.own_page&&x.area===a.area);if(alt)a=alt}
+ return a?{a,b}:null}
+function where(){const t=$("where").value.trim(),lo=nrm(t);
  if(!t)return null;
  const an=AREAS.filter(a=>a.area.toLowerCase()===lo).sort((x,y)=>y.n-x.n);if(an.length)return{a:an[0],b:null};
- if(B.has(t)&&A.bregion[t]){const b=B.get(t),a=findArea(b.area,A.bregion[t]);if(a)return{a,b}}
- const bi=[...B.keys()].find(n=>n.toLowerCase()===lo&&A.bregion[n]);if(bi){const b=B.get(bi),a=findArea(b.area,A.bregion[bi]);if(a)return{a,b}}
+ if(B.has(t)&&A.bregion[t]){const r=bWhere(t);if(r)return r}
+ const bi=BN.get(lo);if(bi){const r=bWhere(bi);if(r)return r}
  if(BYKEY.has(lo))return{a:BYKEY.get(lo),b:null};
  const hits=AREAS.filter(a=>lo.includes(a.area.toLowerCase())).sort((x,y)=>y.area.length-x.area.length||y.n-x.n);
  if(hits.length){const reg=/selangor/.test(lo)?"Selangor":/kuala lumpur|\bkl\b/.test(lo)?"Kuala Lumpur":null;
@@ -398,15 +405,21 @@ function locate(a,b){const yb=b&&MP.yes[b.prop_name],ap=MP.areas[a.area+"|"+a.re
 let placeRow=null;
 function draw(){
  const w=where();$("discv").textContent=$("disc").value+"%";
- if(!w){here=null;paint();$("transit").innerHTML="";$("match").textContent="Pick an area or building from the list.";$("h1").textContent="";$("why").textContent="";$("kp").innerHTML="";$("flags").innerHTML="";$("wf").innerHTML="";$("mnote").textContent="";return}
+ if(!w){here=null;paint();$("transit").innerHTML="";$("match").textContent="Pick an area or building from the list.";$("h1").innerHTML="";$("why").textContent="";$("kp").innerHTML="";$("flags").innerHTML="";$("wf").innerHTML="";$("mnote").textContent="";return}
  const a=w.a,b=w.b,furn=Math.max(1000,+$("furn").value||15000),size=Math.max(250,Math.min(4000,+$("size").value||900));
+ // review round 6 (B16): a blank, zero, negative, non-numeric (or under RM 1) asking rent gets no verdict (it used to read as RM 0 and show YES)
+ if(!(+$("ask").value>=1)){const lk0=a.key+"|"+(b?b.prop_name:"");if(lk0!==draw.lk){draw.lk=lk0;locate(a,b)}
+  $("match").textContent=b?`${b.prop_name}: ${a.key} · ${b.n} of our listings in this building`:`${a.key} · ${a.n} of our listings in this area`;
+  $("h1").innerHTML="<span>Enter the asking rent</span>";$("why").textContent="";$("kp").innerHTML="";$("flags").innerHTML="";$("wf").innerHTML="";$("mnote").textContent="";return}
  const u={a,rooms:+$("rooms").value,lease:Math.max(0,+$("ask").value||0),skill,disc:(+$("disc").value||0)/100,furn,bname:b?b.prop_name:(placeRow&&$("where").value===placeRow.key?placeRow.name:""),btype:b?b.type:"",size};
  const D=decide(u);
  const lk=a.key+"|"+(b?b.prop_name:"");if(lk!==draw.lk){draw.lk=lk;locate(a,b)}
  $("match").textContent=b?`${b.prop_name}: ${a.key} · ${b.n} of our listings in this building`:`${a.key} · ${a.n} of our listings in this area`;
  // the answer
  const my=maxYesLease(u),be=beLease(D.gm,a.adr,furn);
- const offer=D.council?"the council does not license short stays here":my===null?(be>0?`breaks even at ${rm(be)}`:"do not lease at any price"):my<0?(be>0?`no lease makes it a YES; breaks even at ${rm(be)}`:"do not lease at any price"):`offer up to ${rm(my*NEGM)}`;  // review round 5: a close call that is never YES still shows its break-even
+ // review round 6 (B19): break-even is a lease we pay (asking x 0.90 x any extra discount); also shown as the asking rent it allows
+ const beTxt=`breaks even if we pay ${rm(be)} (asking ${rm(be/NEGM/(1-u.disc))})`;
+ const offer=D.council?"the council does not license short stays here":my===null?(be>0?beTxt:"do not lease at any price"):my<0?(be>0?`no lease makes it a YES; ${beTxt}`:"do not lease at any price"):`offer up to ${rm(my*NEGM)}`;  // review round 5: a close call that is never YES still shows its break-even
  $("h1").innerHTML=`<span class="pill ${VC(D.v)}">${LABEL[D.v]}</span> <span>${offer.charAt(0).toUpperCase()+offer.slice(1)}</span> <span class="ask">Asking ${rm(u.lease)}</span>`;
  const beg=(D.lease+BASE.util+BASE.net+furn*WEAR/36)/(K-BASE.clean/a.adr/A.stay),bpct=Phi((Math.log(beg/D.bf)-Math.log(a.p50))/a.sigma);
  const who=skill==="top"?"a top-quarter Airbnb":"a typical Airbnb";
@@ -427,7 +440,10 @@ function draw(){
   :b?`Petaling Jaya City Council licenses short stays here only with a yearly licence held by a registered company, with the building management's consent.`
   :"Petaling Jaya City Council licenses short stays only in serviced apartments, SOHO/SOVO/SOFO or units in limited-commercial zones, never in low-cost flats. Pick the building to check.");
  if(skill==="top")fl.push("Assumes we earn like a top-quarter host. Use this only once our first units prove it.");
- if(Math.abs(D.p-D.cut)<A.flip_band)fl.push("Borderline: a small change in costs could flip the answer.");
+ // review round 6 (B18): "Borderline" only when profit is within RM 100 a month of zero, or the unit makes money and its odds sit
+ // within flip_band of the cutoff; never on a unit that loses hundreds a month
+ if(Math.abs(D.bp)<100||(D.bp>=0&&Math.abs(D.p-D.cut)<A.flip_band))fl.push("Borderline: a small change in costs could flip the answer.");
+ if(D.bp<0&&D.p>D.cut&&!D.council)fl.push("NO because it loses money at a typical Airbnb, whatever the odds.");
  if(isFinite(pay)&&pay>24&&D.v!=="NO")fl.push(`Repaying the furniture takes ${Math.round(pay)} months, longer than a 24-month lease: we would need a renewal.`);
  if(D.v!=="NO")fl.push("Before signing: check the building allows short stays (management can ban them).");
  $("flags").innerHTML=fl.map(x=>`<p class="flag">${esc(x)}</p>`).join("");
@@ -438,7 +454,7 @@ function draw(){
  $("wf").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${rm(r[1])}</td></tr>`).join("")+`<tr class="tot"><td>Profit a month</td><td>${rm(D.bp)}</td></tr>`;
  const FR=fair(b,b?b.area:a.area,size,u.rooms);
  $("mnote").textContent=`Airbnb market: "${a.market}" (AirROI). Fair long-term rent for an empty unit like this: ${rm(FR.e)} (8 in 10 between ${rm(FR.e*Math.exp(FR.q[0]))} and ${rm(FR.e*Math.exp(FR.q[1]))}). `
-  +`If it goes wrong we lose about ${rm(D.loss)}: 70% of the furniture plus 2 months' lease to leave. The deposit (3.5 months, ${rm(3.5*D.lease)}) comes back at the end.`;
+  +`If it goes wrong we lose about ${rm(D.loss)}: 70% of the furniture plus 2 months' lease to leave. Deposits and advance rent: 3.5 months, ${rm(3.5*D.lease)} (2.5 months of deposit come back at the end).`;
 }
 ["where","rooms","ask","disc","furn","size"].forEach(id=>$(id).addEventListener("input",draw));
 $("ask").addEventListener("input",()=>{$("askr").value=$("ask").value});
@@ -456,6 +472,7 @@ UL.forEach(u=>{u.rail=railOf(u);u.pay=U.furn/(u.profit+U.furn*WEAR/36)});  // ca
 const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):0};
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,pc=x=>(x*100).toFixed(1)+"%";
 function drawUnits(f,q){const r=UL.filter(u=>f==="CLOSE CALL"||u.verdict==="YES").filter(u=>!q||(u.prop_name+" "+u.area+" "+u.market).toLowerCase().includes(q));
+ if(!r.length){$("ukp").innerHTML=allTile;$("dealhead").textContent="0 units";$("dt").innerHTML=`<tr><td>No listings match</td></tr>`;$("dnote").textContent="No listings match this search.";return}  // review round 6 (B17): no NaN%
  const yes=r.filter(u=>u.verdict==="YES"),PL=$("dc").value==="plan",furn=PL?U.plan_furn:U.furn;
  r.forEach(u=>{u.pv=PL?u.plan:u.profit;u.lv=PL?u.lease*U.plan_lease:u.lease;u.pay=furn/(u.pv+furn*WEAR/36)});
  const P=r.map(u=>u.pv),tot=P.reduce((x,y)=>x+y,0),fur=r.length*furn,dep=r.reduce((x,u)=>x+U.dep*u.lv,0),setup=r.length*U.setup,cin=fur+dep+setup;
@@ -466,14 +483,14 @@ function drawUnits(f,q){const r=UL.filter(u=>f==="CLOSE CALL"||u.verdict==="YES"
   ["Return a year",pc(12*tot/cin),`${pc(12*tot/(fur+setup))} on money at risk (deposits come back) · median payback ${Math.round(med(r.map(u=>u.pay)))} months`]]
   .map(([t,v,s])=>`<div class="k"><div class="t">${t}</div><div class="n">${v}</div><div class="s">${s}</div></div>`).join("");
  $("dealhead").textContent=`${r.length} units · ${yes.length} YES`;
- $("dt").innerHTML=`<tr><th>Building</th><th>Beds</th><th>Size (sq ft)</th><th class="lft">Furnished now</th><th>Lease / month (2026)</th><th>Airbnb income</th><th>Other costs</th><th>Profit / month</th><th>Furnishing (assumed)</th><th>Payback</th><th>Break-even rent</th><th>Payback chance (cutoff)</th><th class="lft">Nearest rail</th><th class="lft">Check</th></tr>`
+ $("dt").innerHTML=`<tr><th>Building</th><th>Beds</th><th>Size (sq ft)</th><th class="lft">Furnished now</th><th>Lease / month (2026)</th><th>Airbnb income</th><th>Other costs</th><th>Profit / month</th><th>Furnishing (assumed)</th><th>Payback</th><th>Break-even lease (we pay)</th><th>Payback chance (cutoff)</th><th class="lft">Nearest rail</th><th class="lft">Check</th></tr>`
   +r.map((u,i)=>`<tr class="u" data-i="${UL.indexOf(u)}" title="Open in Screen a unit"><td class="bn"><span class="dot ${VC(u.verdict)}"></span>${esc(u.prop_name)}<span class="sub">${esc(u.area)} · ${u.n_bld} listing${u.n_bld>1?"s":""} in building</span></td>
    <td>${u.rooms}</td><td>${u.size.toLocaleString()}</td><td class="lft">${esc(u.fur)}</td><td>${rm(u.lv)}<span class="sub">asked ${rm(u.rent)} in 2023</span></td><td>${rm(u.gross)}</td>
    <td>${rm(u.gross-u.lv-u.pv)}</td><td class="${u.pv>=0?"v-YES":"v-NO"}">${rm(u.pv)}</td><td>${rm(furn)}</td><td>${Math.round(u.pay)} mo</td><td>${rm(u.max_lease)}</td>
    <td>${pct(u.p)} <span style="color:var(--ink3)">(${pct(u.cut)})</span></td>
    <td class="lft rl">${u.rail?`${u.rail.approx?"≈ ":""}${esc(u.rail.n)}<span class="sub">${u.rail.d<1?Math.round(u.rail.d*1000)+" m":u.rail.d.toFixed(1)+" km"}${u.rail.approx?" from area centre":""}</span>`:""}</td>
    <td class="ck">${u.checks.map(esc).join("<br>")}</td></tr>`).join("");
- $("dnote").textContent="One row per listing, best profit first. Lease = asking rent (Mar 2023) raised by the DOSM rent index, signed 10% below asking (assumption). Typical Airbnb income = the market's median, adjusted for bedrooms. Other costs = Airbnb fee 15.5%, maintenance 3%, cleaning RM 69 a stay (4 nights a stay), utilities RM 300, internet RM 89 and furniture used up (RM 15,000 over 36 months, 30% sold at the end). Payback = months of cash to earn back the furnishing. Payback chance = chance 12 months of cash repays the furnishing; YES needs it above the cutoff (loss if wrong ÷ (loss + gain)) and profit ≥ 0. Furnishing is the screen's base case, the same for every unit; change it in Screen a unit. Click a row to open it there."+(PL?" Our plan (notebook 03): the base case with 5 more points of occupancy than the market median; not yet tested, and the YES list is still the screen's base-case list.":"")+" Money in = furnishing + deposits (3.5 months' lease, refundable) + RM 500 setup a unit. Return a year = 12 months' profit after furniture wear ÷ money in."}
+ $("dnote").textContent="One row per listing, best profit first. Lease = asking rent (Mar 2023) raised by the DOSM rent index, signed 10% below asking (assumption). Typical Airbnb income = the market's median, adjusted for bedrooms. Other costs = Airbnb fee 15.5%, maintenance 3%, cleaning RM 69 a stay (4 nights a stay), utilities RM 300, internet RM 89 and furniture used up (RM 15,000 over 36 months, 30% sold at the end). Payback = months of cash to earn back the furnishing. Break-even lease = the most we could pay (after the 10% off) and still break even at a typical Airbnb. Payback chance = chance 12 months of cash repays the furnishing; YES needs it above the cutoff (loss if wrong ÷ (loss + gain)) and profit ≥ 0. Furnishing is the screen's base case, the same for every unit; change it in Screen a unit. Click a row to open it there."+(PL?" Our plan (notebook 03): the base case with 5 more points of occupancy than the market median; not yet tested, and the YES list is still the screen's base-case list.":"")+" Money in = furnishing + deposits and advance rent (3.5 months' lease: 2.5 refundable, 1 in advance) + RM 500 setup a unit. Return a year = 12 months' profit after furniture wear ÷ money in."}
 $("dt").addEventListener("click",e=>{const tr=e.target.closest("tr.u");if(!tr)return;const u=UL[+tr.dataset.i];
  const pl=PLACE.has(u.prop_name.toLowerCase().trim()),ak=findArea(u.area,u.region).key;placeRow=pl?{key:ak,name:u.prop_name}:null;
  $("where").value=A.bregion[u.prop_name]===u.region&&!pl?u.prop_name:ak;$("rooms").value=String(Math.min(4,u.rooms));$("ask").value=$("askr").value=u.ask_l;$("size").value=u.size;
@@ -481,12 +498,13 @@ $("dt").addEventListener("click",e=>{const tr=e.target.closest("tr.u");if(!tr)re
 function drawDeals(){const f=$("dv").value,q=$("dq").value.trim().toLowerCase();
  if(f!=="ALL")return drawUnits(f,q);$("ukp").innerHTML=allTile;
  let r=DL.filter(d=>f==="ALL"||(f==="YES"?d.yes>0:d.yes+d.close>0)).filter(d=>!q||(d.prop_name+" "+d.area).toLowerCase().includes(q));
+ if(!r.length){$("dealhead").textContent="0 buildings";$("dt").innerHTML=`<tr><td>No listings match</td></tr>`;$("dnote").textContent="No listings match this search.";return}  // review round 6 (B17)
  r.sort((x,y)=>(y.profit??-1e9)-(x.profit??-1e9));const shown=r.slice(0,100);
  $("dealhead").textContent=`${r.length.toLocaleString()} buildings`;
- $("dt").innerHTML=`<tr><th>Building</th><th class="lft">Area</th><th>YES</th><th>Asking rent</th><th>Break-even rent</th><th>Profit / month</th></tr>`+
+ $("dt").innerHTML=`<tr><th>Building</th><th class="lft">Area</th><th>YES</th><th>Asking rent</th><th>Break-even asking</th><th>Profit / month</th></tr>`+
   shown.map(d=>`<tr><td><span class="dot ${VC(d.best)}"></span>${esc(d.prop_name)}</td><td class="lft">${esc(d.area)}</td><td class="v-YES">${d.yes||""}</td><td>${rm(d.lease)}</td>
-   <td>${d.max_lease>0?rm(d.max_lease):"none"}</td><td class="${d.profit>=0?"v-YES":"v-NO"}">${rm(d.profit)}</td></tr>`).join("");
- $("dnote").textContent=`${r.length>shown.length?`Top ${shown.length} by profit shown. `:""}Medians over each building's listings. Break-even rent: the most rent that still breaks even at a typical Airbnb. Dot: best status in the building.`}
+   <td>${d.max_lease>0?rm(d.max_lease/NEGM):"none"}</td><td class="${d.profit>=0?"v-YES":"v-NO"}">${rm(d.profit)}</td></tr>`).join("");
+ $("dnote").textContent=`${r.length>shown.length?`Top ${shown.length} by profit shown. `:""}Medians over each building's listings. Break-even asking: the highest asking rent that still breaks even at a typical Airbnb once we pay 10% below it. Dot: best status in the building.`}
 $("dv").onchange=$("dc").onchange=drawDeals;$("dq").oninput=drawDeals;drawDeals();
 $("stamp").textContent=`${cnt["All listings"].n.toLocaleString()} listings · ${N.toLocaleString()} draws · seed ${A.seed}`;
 $("foot").textContent=`Rents: mudah.my listings (Mar 2023) raised ${((A.cpi_uplift-1)*100).toFixed(1)}% by the DOSM rent index. Airbnb figures: AirROI, 27 KL and Selangor markets, to Oct 2026. The answer uses the same ${N.toLocaleString()} simulated years (seed ${A.seed}) as the screen in our analysis (notebook 14). Tested parts: reports/arbitrage_analysis.md.`;
