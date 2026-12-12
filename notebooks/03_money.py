@@ -30,9 +30,12 @@ import json
 import sys
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+try:  # the chart is optional: without matplotlib the numbers and JSON are still written (12 Dec)
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt  # noqa: E402
+except ModuleNotFoundError:
+    plt = None
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
@@ -282,7 +285,8 @@ def company(units, case, rng, pace=None, mkt=0.0, dm=1.0):
     parts["marketing"] = float(mk[:k + 1].sum())
     parts["operations"] = -cum[k] - sum(parts.values())   # rent and running costs minus guest income, exits, to month k
     return dict(end=cum[-1] + sum(r["tied"] for r in runs), need=-cum.min(), run_rate=float(cash[-3:].mean()),
-                exits=sum(r["exit"] is not None for r in runs), parts=parts, peak_month=k + 1, cum=cum)
+                exits=sum(r["exit"] is not None for r in runs), parts=parts, peak_month=k + 1, cum=cum,
+                started=len(runs), gross=sum(r["gross_m"] for r in runs))
 
 
 say("", f"## Sizing without a gate: best units first (added 10 Dec; {N_CURVE:,} runs per case and size)", "",
@@ -338,19 +342,22 @@ pnl = pd.DataFrame(rows).round(0)
 if FAST:                                               # smoke test: print only, never overwrite the real outputs
     sys.exit(0)
 pnl.to_csv(ROOT / "reports" / "pnl.csv", index=False)
-fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
-col = {"low": "#e6261f", "base": "#121417", "high": "#00a05a"}
-for name in CASES:
-    p = pnl[pnl.case == name]
-    ax.fill_between(p.month, p.p10 / 1e3, p.p90 / 1e3, color=col[name], alpha=0.12, lw=0)
-    ax.plot(p.month, p.p50 / 1e3, color=col[name], lw=2, label=f"{name} case (median, band = 10th-90th)")
-ax.axhline(0, color="#5d636c", lw=0.8)
-ax.axvline(6.5, color="#5d636c", lw=0.8, ls="--")
-ax.text(6.7, ax.get_ylim()[1] * 0.9, "gate: tranche 2", fontsize=8, color="#5d636c")
-ax.set_xlabel("Month of the pilot"); ax.set_ylabel("Cumulative cash, RM thousand")
-ax.set_title("Pilot cash: 5 units in two tranches (excludes deposits and furniture coming back)", fontsize=10)
-ax.legend(fontsize=8, frameon=False); ax.spines[["top", "right"]].set_visible(False)
-fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "pilot_cumulative_cash.png")
+if plt is None:
+    print("matplotlib not installed: reports/figures/pilot_cumulative_cash.png left as it was")
+else:
+    fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
+    col = {"low": "#e6261f", "base": "#121417", "high": "#00a05a"}
+    for name in CASES:
+        p = pnl[pnl.case == name]
+        ax.fill_between(p.month, p.p10 / 1e3, p.p90 / 1e3, color=col[name], alpha=0.12, lw=0)
+        ax.plot(p.month, p.p50 / 1e3, color=col[name], lw=2, label=f"{name} case (median, band = 10th-90th)")
+    ax.axhline(0, color="#5d636c", lw=0.8)
+    ax.axvline(6.5, color="#5d636c", lw=0.8, ls="--")
+    ax.text(6.7, ax.get_ylim()[1] * 0.9, "gate: tranche 2", fontsize=8, color="#5d636c")
+    ax.set_xlabel("Month of the pilot"); ax.set_ylabel("Cumulative cash, RM thousand")
+    ax.set_title("Pilot cash: 5 units in two tranches (excludes deposits and furniture coming back)", fontsize=10)
+    ax.legend(fontsize=8, frameon=False); ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "pilot_cumulative_cash.png")
 # ------------------------------------------------------------------ scale run: 430 units (added 10 Dec, team decision)
 # The team raises RM 20 m, about 430 units at the 10-unit model's cash per unit. Today's screen has only 37 YES units, so
 # each run draws 430 units WITH REPLACEMENT from them: it assumes that the YES units found in future listing files look
@@ -405,6 +412,14 @@ scale_out["payback"] = {c: dict(p50=float(np.median(v)), share_by_36=float(np.me
                                 share_by_48=float(np.mean(np.array(v) <= 48)), never=float(np.mean(np.isinf(v))))
                         for c, v in pb.items()}
 scale_out["run_rate_p50"] = {c: float(q([x["run_rate"] for x in r], 50)) for c, r in res_s.items()}
+# Added 12 Dec (review round 1): how many units the stop rule has ended by month 24, how many are still running, and
+# the guest income the run earns in its second year (months 13-24). Read from the runs above; no new random draws.
+scale_out["exits_p50"] = {c: float(q([x["exits"] for x in r], 50)) for c, r in res_s.items()}
+scale_out["live_m24_p50"] = {c: float(q([x["started"] - x["exits"] for x in r], 50)) for c, r in res_s.items()}
+scale_out["gross_y2_p50"] = {c: float(q([x["gross"][12:24].sum() for x in r], 50)) for c, r in res_s.items()}
+say("", "Units at month 24 (median of runs): " + "; ".join(
+    f"{c}: {scale_out['exits_p50'][c]:.0f} of {SCALE_UNITS} ended by the stop rule, {scale_out['live_m24_p50'][c]:.0f} still running, "
+    f"guest income in year 2 RM {scale_out['gross_y2_p50'][c]:,.0f}" for c in CURVE_CASES) + ".")
 say("", "Payback of the money drawn from operating cash (month cumulative cash returns to zero; after month 24, extrapolated "
     "at the months 22-24 run rate, leases assumed to renew on the same terms):", "",
     "| Case | Median month | Paid back by month 36 | By month 48 | Never (run rate <= 0) | Run rate, months 22-24 (RM a month) |",

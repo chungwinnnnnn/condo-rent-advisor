@@ -81,6 +81,8 @@ Read: pick the size where the plan and base multiples stop rising. Limits: the b
 Units drawn with replacement from the 37 YES units (future YES units assumed to look like today's); 24 signed a month, all live by month 18; 1 coordinator per 25 units; marketing 7% of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
 
 
+Units at month 24 (median of runs): low: 199 of 430 ended by the stop rule, 231 still running, guest income in year 2 RM 23,783,041; base: 196 of 430 ended by the stop rule, 234 still running, guest income in year 2 RM 24,893,805; plan: 184 of 430 ended by the stop rule, 246 still running, guest income in year 2 RM 25,411,524; high: 91 of 430 ended by the stop rule, 339 still running, guest income in year 2 RM 53,781,011.
+
 Payback of the money drawn from operating cash (month cumulative cash returns to zero; after month 24, extrapolated at the months 22-24 run rate, leases assumed to renew on the same terms):
 
 | Case | Median month | Paid back by month 36 | By month 48 | Never (run rate <= 0) | Run rate, months 22-24 (RM a month) |
