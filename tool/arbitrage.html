@@ -399,7 +399,7 @@ function drawDeals(){const f=$("dv").value,q=$("dq").value.trim().toLowerCase();
  $("dnote").textContent=`${r.length>shown.length?`Top ${shown.length} by profit shown. `:""}Medians over each building's listings. Break-even rent: the most rent that still breaks even at a typical Airbnb. Dot: best status in the building.`}
 $("dv").onchange=drawDeals;$("dq").oninput=drawDeals;drawDeals();
 $("stamp").textContent=`${cnt["All listings"].n.toLocaleString()} listings · ${N.toLocaleString()} draws · seed ${A.seed}`;
-$("foot").textContent=`Rents: mudah.my listings (Mar 2023) raised ${pct(A.cpi_uplift-1)} by the DOSM rent index. Airbnb figures: AirROI (Dec 2026). The answer uses the same ${N.toLocaleString()} simulated years (seed ${A.seed}) as the deal screen. Tested parts: reports/arbitrage_analysis.md.`;
+$("foot").textContent=`Rents: mudah.my listings (Mar 2023) raised ${((A.cpi_uplift-1)*100).toFixed(1)}% by the DOSM rent index. Airbnb figures: AirROI, 27 KL and Selangor markets, to Oct 2026. The answer uses the same ${N.toLocaleString()} simulated years (seed ${A.seed}) as the deal screen. Tested parts: reports/arbitrage_analysis.md.`;
 
 window.__arb={decide,maxYesLease,areas:AREAS,findArea,n:N,F,where};
 $("where").value=findArea("Cheras","Kuala Lumpur").key;
