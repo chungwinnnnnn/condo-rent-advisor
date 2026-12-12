@@ -28,7 +28,7 @@ const CURSOR = `(() => {
 
   mark("Type the area and asking rent");
   await clickOn("#where"); await p.fill("#where", ""); await p.keyboard.type("Cheras (Kuala Lumpur)", { delay: 45 });
-  await clickOn("#ask"); await p.fill("#ask", ""); await p.keyboard.type("1500", { delay: 120 }); await p.waitForTimeout(600);
+  await clickOn("#ask"); await p.fill("#ask", ""); await p.keyboard.type("1487", { delay: 120 });  // review round 5: the median ask on slide 7 (was 1500) await p.waitForTimeout(600);
   mark("Answer: NO, and the most we would pay");
   const h = await (await p.$("#h1")).boundingBox(); await p.mouse.move(h.x + 200, h.y + h.height / 2, { steps: 30 }); await p.waitForTimeout(3500);
   mark("Where the money goes");

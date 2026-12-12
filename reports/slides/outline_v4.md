@@ -1,80 +1,86 @@
-# Deck v4 outline and pitch script (8-minute version, 12 Dec)
+# Deck v4 outline and pitch script (8-minute version; rewritten 12 Dec 2026, review round 5)
 
 Deck: `reports/slides/deck_v4.html`, built by `build_deck_v4.py` from `deck_v4_src.html`. Every figure is filled from the same outputs as deck v3 (`build_deck_v3.py`'s fill), so the two decks agree. If an output changes, rebuild both and re-read this script.
-Timing: 864 spoken words at 130 words a minute = 6:39 (target 7:00 or less on paper, because numbers read aloud take longer; leaving room for the demo video and slide changes inside the 8 minutes). Times are cumulative.
+Timing: **883 spoken words** at 130 words a minute = 6:48 (target 7:00 or less on paper, leaving room for the 26-second demo video and slide changes inside the 8 minutes). Times are cumulative.
+Word count method: words of the paragraphs under "Script" only (slide headings, this header, the table and the Q&A excluded); a word is any whitespace-separated token with a letter or digit, so "RM 1,338" is two words and "3-room" one.
+Demo video: `tool_demo.mp4` was recorded with an asking rent of RM 1,500. `record_demo.cjs` now types 1487 (the median ask on slide 7); until the team re-records it (`node reports/slides/record_demo.cjs`, then rebuild both decks), the script says "about RM 1,500" and quotes only the RM 919 offer, which is the same at either rent.
 
-Slides after Questions: References, then three backup slides (model ladder, use of funds, the five risks), shown only if asked.
+Slides after Questions: 14 References, then four backup slides, shown only if asked: 15 Data sources, 16 Model flow, 17 ROI step by step, 18 Risks.
 
 | # | Slide | Time | Words | Title on screen |
 |---|---|---|---|---|
-| 1 | Cover | 0:00–0:17 | 36 | A selective Airbnb rental arbitrage company |
-| 2 | Problem and ask | 0:17–0:55 | 83 | Most condos lose money on Airbnb once the rent is paid |
-| 3 | Solution and Deal Desk demo | 0:55–1:42 | 101 | We lease only condos our screen passes, at our price |
-| 4 | Test and model | 1:42–2:16 | 74 | We tested our model on buildings it never saw |
-| 5 | Decision rule and policy comparison | 2:16–2:50 | 75 | We say YES only when the chance of profit outweighs the cost of a mistake |
-| 6 | Unit economics | 2:50–3:31 | 88 | We make money by paying the owner less, not by charging guests more |
-| 7 | Market and competition | 3:31–4:11 | 86 | Managers earn a fee on every unit. We carry the loss |
-| 8 | Go-to-market | 4:11–4:46 | 76 | We start in Puchong and Rawang, where most YES units are |
-| 9 | Risks | 4:46–5:26 | 87 | Our biggest risk is one shock that hits every unit |
-| 10 | Team | 5:26–5:45 | 41 | Our team has run rentals, fit-outs, a top venue and tech startups |
-| 11 | Ask | 5:45–6:39 | 117 | We raise RM 20 million to lease and run 300 condos |
+| 1 | Cover | 0:00–0:17 | 37 | A selective Airbnb rental arbitrage company |
+| 2 | Problem | 0:17–0:54 | 79 | Most condos lose money on Airbnb once the rent is paid |
+| 3 | Solution and Deal Desk demo | 0:54–1:28 | 75 | We lease only units our screen passes, at our price |
+| 4 | Test and model | 1:28–2:02 | 73 | We tested our model on sealed buildings |
+| 5 | Model selection | 2:02–2:19 | 37 | Our model predicts rent best. The simple rule fails on new buildings |
+| 6 | Decision rule | 2:19–3:02 | 94 | YES needs profit at typical income and odds that cover the furniture |
+| 7 | Unit economics | 3:02–3:39 | 80 | We make money by paying the owner less, not by charging guests more |
+| 8 | Market and competition | 3:39–4:15 | 77 | The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss |
+| 9 | Go-to-market | 4:15–4:51 | 79 | We test 10 units first, then scale in Seri Kembangan and Cheras |
+| 10 | Risks | 4:51–5:36 | 96 | Our biggest risk is one shock that hits every unit |
+| 11 | Team | 5:36–5:54 | 41 | Our team has run rentals, fit-outs, a top venue and tech startups |
+| 12 | Ask | 5:54–6:48 | 115 | We raise RM 20 million to lease and run 300 condo-type units |
 
 ## Script
 
 **1. Cover (0:00–0:17)**
 
-Good morning. We are ZZKS, a selective Airbnb rental arbitrage company. We are asking for RM 20 million, drawn in stages, to lease only the Kuala Lumpur and Selangor condos our screen expects to make money.
+Good morning. We are ZZKS, a selective Airbnb rental arbitrage company. We are asking for RM 20 million, drawn in stages, to lease only the Kuala Lumpur and Selangor condo-type units our screen expects to make money.
 
-**2. Problem and ask (0:17–0:55)**
+**2. Problem (0:17–0:54)**
 
-Rental arbitrage means we lease a condo from its owner, furnish it and let it by the night. The problem is that most condos lose money once the rent is paid. Our screen says no to 99.5 of every 100 condo listings in KL and Selangor. It is also getting harder. In 2025 Airbnb supply grew 24.8% but revenue grew only about 2%, so income per listing fell about 18%. Picking the unit matters more than ever, and that is what we do.
+Rental arbitrage means we lease a unit from its owner, furnish it and let it by the night. The problem is that most condos lose money once the rent is paid. Our screen says no to about 93 of every 100 condo listings in KL and Selangor. It is also getting harder: in 2025 Airbnb listings grew 24.8%, while revenue per listing grew only about 2%. Picking the unit matters more than ever, and that is what we do.
 
-**3. Solution and Deal Desk demo (0:55–1:42)**
+**3. Solution and Deal Desk demo (0:54–1:28)**
 
-Our answer is to say no to almost everything. Our owner is ZZKS: for every listing we decide whether to lease, and at what rent. Because we carry the loss, we must refuse most units. This is our Deal Desk. Staff type in the area, bedrooms and asking rent. For this Cheras 3-room asking RM 1,500, the answer is no: it loses about RM 431 a month, and the most we would pay is RM 919. It shows where the money goes. This one unit pays only if we host like the top quarter of local hosts (about RM 872 a month). The pipeline lists the 722 units worth a viewing.
+Because we carry the loss, we must refuse most units. This is our Deal Desk. Staff type in the area, bedrooms and asking rent. For this Cheras 3-room asking about RM 1,500, the answer is no, and the most we would pay is RM 919. It shows where the money goes. This one unit would pay only if we hosted like the top quarter of local hosts. The pipeline lists the units worth a viewing.
 
-**4. Test and model (1:42–2:16)**
+**4. Test and model (1:28–2:02)**
 
-Can you trust the screen? We removed re-posts before any split. We sealed 2,770 listings in 549 buildings and kept them out of all training, so the test is on buildings the model never saw. In Cheras and Kajang our model misses by RM 223 a month on average, against RM 283 for the building rule owners use today. For Airbnb income, no model beat the simple rule, so we kept the simple rule.
+Can you trust the screen? We removed re-posts before any split and sealed 2,770 listings in 549 buildings away from training. We read that set once more in a tuning check, so the result is slightly optimistic. In Cheras and Kajang our model misses by RM 223 a month, against RM 283 for the building rule owners use. For Airbnb income, no model beat the simple rule, so we kept the simple rule.
 
-**5. Decision rule and policy comparison (2:16–2:50)**
+**5. Model selection (2:02–2:19)**
 
-A good estimate is not yet a decision. We simulate 4,000 years for each unit, and we say yes only when the chance of repaying the furniture beats the loss if we are wrong, divided by the loss plus the gain. Across all the units each policy picks, our screen expects about RM 11.6 million in the first year, the common rule of three times the rent RM 3.5 million, and leasing every unit loses about RM 0.2 million. Per unit, the three-times rule picks better units, but it finds only a quarter as many.
+We compared nine methods on buildings each model had not seen. LightGBM misses by RM 304 a month, against RM 391 for the building rule. XGBoost was as good, at RM 310; we kept the simpler choice.
 
-**6. Unit economics (2:50–3:31)**
+**6. Decision rule (2:19–3:02)**
 
-Guests pay the market rate. We make money by paying the owner less. For a typical Cheras 3-room, owners ask RM 1,487. The most we would pay and still say yes is RM 919, so we walk away. When a unit passes, a typical one makes RM 159 a month after furniture in the base case, with RM 15,000 of furniture repaid in 33 months. Nearly half of our picks still lose money in a given first year, so our edge is the portfolio and what we refuse.
+A good estimate is not yet a decision. We simulate 4,000 years for each unit. We say yes only if the unit makes money at a typical income and the chance of repaying the furniture beats the loss divided by the loss plus the gain. Our 705 picks make RM 849 each in a typical first year, and none loses at typical income. The three-times rule picks better units but finds only 184. The two-times rule has the biggest total, but 31% of its picks lose. Every total rests on hosts above the median.
 
-**7. Market and competition (3:31–4:11)**
+**7. Unit economics (3:02–3:39)**
 
-Holiday homes in Malaysia earned RM 2.2 billion in 2025. KL and Selangor are about RM 0.84 billion. Our obtainable market is RM 14.1 million: our base-case guest income in the second year from the best 300 of our 722 yes units. Who else is here? About 145 management companies run 6,277 KL listings. They earn a fee on every unit, and the owner carries the loss. Individual hosts use one rule: income of 2.5 to 3 times the rent. We carry the loss, so we price every unit.
+Guests pay the market rate. We make money by paying the owner less. For a typical Cheras 3-room, the most we would pay is RM 919, our break-even. The owner asks RM 1,487; even 10% off, RM 1,338, loses money, so we walk away. A typical yes unit makes RM 159 a month after furniture and repays it in 33 months. That needs the 2-year lease to renew: over the first lease alone it makes only RM 13 a month.
 
-**8. Go-to-market (4:11–4:46)**
+**8. Market and competition (3:39–4:15)**
 
-We start in Seri Kembangan and Cheras, where most of our best units are: 100 and 86 of the 300. The first lease stage funds 10 units, RM 0.43 million. We then sign about 24 units a month until month 13, and call more only if real income in months 4 to 6 meets the base case. By month 24, 176 of the 300 are still running. Units 301 to 430 come only if we host like the top quarter. Johor Bahru is a year-2 option, only if KL meets the base case and investors vote; Penang is ruled out by its new licensing rules.
+Holiday homes in Malaysia earned RM 2.2 billion in 2025; KL and Selangor are about RM 0.84 billion. Our obtainable market is RM 13.2 million: base-case guest income in year two from the best 300 of our 705 yes units. About 145 management companies run 6,277 KL listings for a fee, while the owner carries the loss. Individual hosts use one rule: income of 2.5 to 3 times the rent. We price every unit before we sign.
 
-**9. Risks (4:46–5:26)**
+**9. Go-to-market (4:15–4:51)**
 
-Our biggest risk is one shock that hits every unit at once, such as weak demand or average hosting. If one income level hits all 300 units, the base case returns 0.91 times, 55% of runs lose money and we would need RM 12.6 million, still inside the raise. Our answer is staged draws: 10 units first, and more only if months 4 to 6 meet the base case. What our data cannot show: agreed rents, since we only have 2023 asking rents; Airbnb income by building; and our hosting skill.
+We test 10 units first, led by serviced residences, for RM 0.46 million. We scale only if months 4 to 6 meet the base case, which happens in 89% of base-case runs. Then we sign 24 units a month from month 7 to month 19, Seri Kembangan and Cheras first. By month 24, 176 of the 300 are still running. RM 4.8 million stays unallocated, earmarked for a Johor Bahru option, sized only after KL meets the base case.
 
-**10. Team (5:26–5:45)**
+**10. Risks (4:51–5:36)**
+
+Our biggest risk is one shock that hits every unit, such as weak demand or average hosting. If one income level hits all 300 units, the base case falls from 1.12 times to 0.99 times, and 57% of runs lose instead of 9%. The gate then stops about half the runs at 10 units, which caps the loss. A RM 1.0 million reserve covers a ban at month 20. Leases are company tenancies with the owner's written consent to sublet and a break clause. We have not modelled Selangor's proposed 180-night cap or 8% service tax.
+
+**11. Team (5:36–5:54)**
 
 Zane runs a vacation rental portfolio and delivered fit-outs at Knight Frank. Kaiden founded Tenang and Kemudi and was a startup CTO. Sean built planning and optimisation software at Dassault Systèmes. Zakri took La Barra Shanghai to the city's top nightclub.
 
-**11. Ask (5:45–6:39)**
+**12. Ask (5:54–6:48)**
 
-We raise RM 20 million to lease and run 300 condos. RM 9.6 million runs KL; the rest is contingency, a regulation reserve, direct booking and data, a gated extension to 430 units and a Johor Bahru option, each called only if its trigger happens. The first stage is RM 0.43 million for 10 units. On the full RM 20 million at month 24, the return is 0.88 times in the low case, where most runs lose money, 1.26 times in the base case, 1.42 times on our plan and 2.09 times if we host like the top quarter. In the base case operating cash repays the capital by month 18. On RM 20 million, the low case loses about RM 2.5 million and the base case makes about RM 5.2 million. We lease only the condos our screen expects to make money. Thank you.
+We raise RM 20 million. RM 9.8 million is called for KL, starting with the 10-unit test. RM 10.2 million is committed on a trigger: the contingency, the regulation reserve, direct booking and data, the extension to 430 units as an option for after month 24, and the unallocated Johor Bahru money. Each part is called only if its trigger is met. At month 24, on the full RM 20 million, the low case returns 0.85 times, the base case 1.12 times, our plan 1.24 times and the top quarter 1.76 times. On the money called, the base case returns 1.24 times and repays it by month 23; 9% of base-case runs lose. Thank you.
 
-## Q&A lines (backup slides 14 to 16 support them)
-- "How good is the model, exactly?" Backup 14: nine methods on hidden buildings; LightGBM RM 304 a month, XGBoost RM 310, the building rule RM 391. The sealed set was read once for the result and once in a tuning check, so its result is slightly optimistic.
-- "Where does the money go?" Backup 15: low case, RM 24.5 m of uses less RM 4.5 m net guest income = RM 20 m. Furniture at RM 25,000 a unit is our high-end assumption (Airbtics gives RM 6,697 to 11,894). The RM 6.6 m growth reserve stays uncalled until year 3.
-- "What else can go wrong?" Backup 16: 2023 asking rents, area-level Airbnb income, council bans and the Selangor cap under review, 722 YES units in 305 buildings (we lease the best 300), average hosting.
-- "Why is the low case not lower than 0.82×?" Slide 11 footnote: the RM 7.5 m not called by month 24 (RM 6.6 m growth reserve plus RM 0.9 m contingency) stays with investors and counts as returned.
-- "Is there a smaller start?" The first stage is 10 units for RM 0.43 m; more is called only if months 4 to 6 meet the base case. The gate is not modelled in the 300-unit run.
-- "How many listings do you need to screen?" None: today's file already holds 722 YES units (5 in 100); 300 assumes about 4 in 10 owners accept our rent.
-
-## To add in the full update (Sean, 12 Dec)
-Backup slides, filled from the rerun outputs:
-1. Datasets used and the one job each does.
-2. High-level flow of the models and the decision taken at each step.
-3. ROI calculation: every number used, and a worked example showing the figure at each stage.
+## Q&A lines (current numbers; slide numbers are deck v4)
+- "How good is the model, exactly?" Slide 5 and backup 16: nine methods on hidden buildings; LightGBM RM 304 a month, XGBoost RM 310, the building rule RM 391. Sealed Cheras + Kajang: RM 223 against RM 283. The sealed set was read once more in a tuning check and its buildings appeared in earlier checks, so the result is slightly optimistic.
+- "Where does the money go?" Slide 12: RM 9.8 m called for KL (furniture RM 7.5 m, sized at RM 25,000 a unit for the low case; the base case uses RM 15,000) and RM 10.2 m committed on a trigger: stress contingency RM 0.2 m, regulation reserve RM 1.0 m, direct booking, pricing and data RM 1.0 m, extension to 430 units RM 3.2 m, and RM 4.8 m unallocated, earmarked for a Johor Bahru option.
+- "What if the 10-unit test fails?" We stop at 10 units; only RM 0.46 m is called and the stop rule still runs. The test passes in 60% / 89% / 94% / 100% of runs (low / base / plan / top quarter).
+- "Why 0.85× on RM 20 m but 0.58× on the money called?" On RM 20 m, money never called counts as returned. On the money called the low case loses more, and its payback (month 49) is extrapolated; 27% of low-case runs never repay.
+- "Why does the top quarter repay by month 3?" Payback counts the deposits and furniture we still hold. In the top quarter, operating cash keeps cumulative cash above zero from month 3, through the scale-up.
+- "Why does the extension to 430 lower cash at month 24?" Units 301 to 430 sign in months 19 to 23, so by month 24 they have cost furniture and deposits but earned little: month-24 cash falls in every case (base −RM 1.4 m, top quarter −RM 0.2 m). The model stops at month 24, so their later value is not estimated. It is an option for after month 24, called only if the first units run like a top-quarter host.
+- "Why is the regulation reserve only RM 1.0 m?" It is sized on a ban at month 20, when all units are live and each lease runs to its end. A ban at month 12 needs no reserve, because only 154 units are signed by then.
+- "What if one shock hits every unit?" Slide 10: base case 0.99× on RM 20 m against the headline 1.12×; 57% of runs lose against 9%; the funding need rises to RM 12.5 m. The gate passes in only 49% of those runs, which caps the loss.
+- "Did the 12 Dec cost update make the screen look good?" With the 9 Dec costs the screen passes 35 units, against 705 today. Reverting one change at a time: cleaning 349, nights a stay 390, furniture resale 423, lease discount 504, utilities 619, internet 694 (reports/cost_sensitivity.md).
+- "What else can go wrong?" Backup 18: 2023 asking rents, area-level Airbnb income, bans and Selangor's 180-night cap, owners refusing short stays, 705 YES units in 293 buildings (we lease the best 300), average hosting; 8% service tax above RM 500,000 a year is not modelled.
+- "How many listings do you need to screen?" None to start: the March 2023 file already holds 705 YES units (about 5 in 100); 300 assumes about 4 in 10 owners accept our rent.

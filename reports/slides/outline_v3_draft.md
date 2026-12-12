@@ -1,3 +1,5 @@
+> **SUPERSEDED (12 Dec 2026, review round 5).** This draft is out of date: its numbers predate the 12 Dec costs, the 705-unit screen and the gated money run. Do not quote from it. The current pitch script is `reports/slides/outline_v4.md`; deck v3 (`deck_v3.html`) is the full version and takes every number from `build_deck_v3.py`.
+
 # Deck outline v3 and pitch script (updated 12 Dec after review round 3): ZZKS, angel-investor pitch in 8 sections
 
 Status: matches the built deck (`reports/slides/deck_v3.html`, built by `build_deck_v3.py`). Every figure below is the one the builder fills; if an output changes, rebuild and re-read this table.

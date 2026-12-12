@@ -29,7 +29,8 @@ S = json.loads((ROOT / "tool" / "sewatepat_params.json").read_text())
 M = json.loads((R / "money_summary.json").read_text())
 LC = json.loads((R / "listing_checks.json").read_text())
 SD = json.loads((R / "money_shared_draw.json").read_text())
-SUPPLY, REVENUE = 0.248, 0.0205  # Airbtics 2025: Airbnb supply +24.8%, revenue +2.05% (as typed on slide 2 and in notebook 03)
+# Airbtics 2025: listings +24.8%, revenue per listing +2.05%, typed on slide 2 as raw figures (review round 5, B2: the old
+# "income per listing -18%" divided one by the other and double-counted supply; docs/agent_mistakes_log.md #45)
 
 
 def tool_eval(queries):
@@ -90,6 +91,23 @@ ml = re.search(r"\| Cheras \(Kuala Lumpur\) \| 3BR \| [\d,]+ \| ([\d,]+) \| (-?[
 ml_tool = tool_eval([{"area": "Cheras", "region": "Kuala Lumpur", "rooms": 3, "lease": num(ml.group(1))}])[0]
 ML_PAY = ml_tool["maxYesLease"] * sum(A["neg"]) / 2   # the tool's offer: highest asking rent that stays YES x what we pay (12 Dec)
 assert ml_tool["own_page"] and ml_tool["verdict"] == "NO" and 0 < ML_PAY <= num(ml.group(2)), ml_tool
+# review round 5 (B4): like with like on the slide, rent paid against rent paid: our most (break-even) vs the asking rent
+# less the base-case 10% discount, and what that lease loses a month at the base case (the tool's own figure)
+ML_PAID = num(ml.group(1)) * sum(A["neg"]) / 2
+assert ml_tool["base_profit"] < 0 and ML_PAID > ML_PAY, ml_tool
+
+# review round 5 (B3): policy comparison, notebook 14 G3 (tool/arbitrage_params.json policy_comparison). Shown honestly:
+# units picked, typical (median) year-1 result a unit, total (units x average), share of picks that lose at typical income.
+PC = A["policy_comparison"]
+assert PC["screen"]["units"] == A["counts"]["All listings"]["YES"] and PC["screen"]["loss_share_median_income"] == 0
+sgn = lambda v, d=0: (f"+RM {v:,.{d}f}" if v >= 0 else f"−RM {-v:,.{d}f}")
+pc_m = lambda v: sgn(v / 1e6, 1) + " m"
+HL = ' class="hl"'
+POL_SHOW = [("screen", "Screen"), ("rule_3x", "3× rule"), ("rule_2x", "2× rule"), ("lease_all", "Lease all")]
+pol_rows = "\n".join(
+    f'    <tr{HL if k == "screen" else ""}><td>{lab}</td><td class="r">{PC[k]["units"]:,}</td>'
+    f'<td class="r">{sgn(PC[k]["typical"])}</td><td class="r">{pc_m(PC[k]["total"])}</td>'
+    f'<td class="r">{PC[k]["loss_share_median_income"]:.0%}</td></tr>' for k, lab in POL_SHOW)
 
 # money: plan case and sizing curve exist only after the rerun of notebook 03
 curve = M.get("curve")
@@ -132,7 +150,8 @@ _rows = [("Guest income (market median, %d bedrooms)" % int(float(_u["rooms"])),
          ("Maintenance (3%)", -_g * A["maint"]), (f"Cleaning (RM {_cost['cleaning']} a stay, {A['stay']:.0f} nights a stay)", -_clean),
          ("Utilities", -_cost["utilities"]), ("Internet", -_cost["internet"]),
          (f"Furniture used up (RM {_cost['furnishing']:,}, 36 months, 30% sold)", -_cost["furnishing"] * WEAR / 36),
-         (f"Lease (asking RM {float(_u['lease']):,.0f}, we pay {LK:.0%})", -_ls)]
+         # review round 5 (B10): the 2023 asking rent, raised by the rent index to 2026, then what we pay
+         (f"Lease (2023 asking RM {float(_u['rent']):,.0f}, +{(float(_u['lease']) / float(_u['rent']) - 1) * 100:.1f}% to RM {float(_u['lease']):,.0f}; we pay {LK:.0%})", -_ls)]
 assert abs(sum(v for _, v in _rows) - _bp) < 0.5, (sum(v for _, v in _rows), _bp)
 _tr = lambda lab, v, cls="": f'    <tr{cls}><td>{lab}</td><td class="r">{"−" if v < 0 else ""}RM {abs(v):,.0f}</td></tr>'
 roi_rows = "\n".join(_tr(l, v) for l, v in _rows) + "\n" + _tr("Profit a month", _bp, ' class="tot"')
@@ -146,7 +165,8 @@ roi_co = "\n".join([_tr("Money called (low-case need + 20%)", SC["ask"]), _tr("G
                     _tr("Operating cash a month, months 22-24", SC["run_rate_p50"]["base"]),
                     f'    <tr><td>Units running at month 24 (stop rule ended the rest)</td><td class="r">{SC["live_m24_p50"]["base"]:.0f} of {RAISE_UNITS}</td></tr>',
                     _tr("Cash gain at month 24 (deposits and furniture counted)", SC["base_end_p50"], ' class="tot"'),
-                    f'    <tr><td>Multiple on money called · on RM {RAISE_RM / 1e6:.0f} m</td><td class="r">{(SC["ask"] + SC["base_end_p50"]) / SC["ask"]:.2f}× · {mult("base")}</td></tr>'])
+                    f'    <tr><td>Multiple on money called · on RM {RAISE_RM / 1e6:.0f} m · money called repaid by</td><td class="r">{SC["mult_called_p50"]["base"]:.2f}× · {mult("base")} · month {SC["payback"]["base"]["p50"]:.0f}</td></tr>'])
+assert abs(SC["mult_called_p50"]["base"] - (SC["ask"] + SC["base_end_p50"]) / SC["ask"]) < 0.01  # median called = the ask here
 
 FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup and stamping"),
              ("overheads", "Staff, software, insurance"), ("marketing", "Marketing"),
@@ -166,16 +186,24 @@ if SC:
     RS = SC["raise"]  # notebook 03 (12 Dec): what the money above the need and contingency is for
     assert abs(RS["kl_ops"] - SC["ask"]) < 1 and abs(RS["reserve"] + RS["capability"] + RS.get("extension", 0) + RS["jb_option"] - held) < 1, RS
     S1N = SC["stage1"]["n"] if "stage1" in SC else 0
+    # Stage 1 (notebook 03, review round 5): serviced residences / studios first, then the best other buildings
+    S1_SR = sum(u["property_type"] in SC["stage1"]["types"] for u in SC["stage1"]["units"])
+    assert len(SC["stage1"]["units"]) == S1N == 10 and 0 < S1_SR <= S1N, S1_SR
+    assert abs(RS["called_for_kl"] + RS["committed_on_trigger"] - RAISE_RM) < 1 and abs(RS["unallocated"] - RS["jb_option"]) < 1, RS
+    assert abs(RS["contingency"] + RS["reserve"] + RS["capability"] + RS["extension"] + RS["unallocated"] - RS["committed_on_trigger"]) < 1, RS
+    # the extension signs units 301-430 in months 19-23: it lowers month-24 cash in every case (outputs stop at month 24)
+    assert all(SC["extension"][f"{k}_gain"] < 0 for k in ("low", "base", "plan", "high")), SC["extension"]
+    assert SC["shock"]["reserve_m12"] == 0 and SC["shock"]["reserve"] == SC["shock"]["reserve_late"], SC["shock"]
     SC_LAST = (SC["gate"]["month"] + -(-(SC["units"] - S1N) // SC["pace"])) if "gate" in SC else -(-SC["units"] // SC["pace"])
     furn_unit = f["furniture"] / f.get("units_by_peak", SC["units"])  # staged plan: units signed by the month of peak need
     # low case furniture a unit: notebook 14's high furnishing cost, an assumption (Airbtics gives RM 6,697-11,894 by size)
     assert abs(furn_unit - A["cost"]["furnishing"][2]) < 1, furn_unit
-    lab_of = {"furniture": f"Furniture (RM {furn_unit:,.0f} a unit, assumed)"}
+    lab_of = {"furniture": f"Furniture (RM {furn_unit:,.0f} a unit, low-case sizing)"}  # review round 5 (B8): base case uses RM 15,000
     parts = ([(sum(f.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont, "Stress-test contingency", "#334155")]
              + ([(RS["reserve"], "Regulation reserve", "#be123c")] if RS["reserve"] > 1 else [])
              + [(RS["capability"], "Direct booking, pricing, data", "#64748b")]
-             + ([(RS["extension"], f"Extension to {SC['extension']['units']} units (gated)", "#0f766e")] if RS.get("extension", 0) > 1 else [])
-             + [(RS["jb_option"], "Johor Bahru option (year 2)", "#94a3b8")])
+             + ([(RS["extension"], f"Extension to {SC['extension']['units']} units, gated, after month 24", "#0f766e")] if RS.get("extension", 0) > 1 else [])
+             + [(RS["unallocated"], "Unallocated: Johor Bahru option", "#94a3b8")])  # review round 5 (A3/B6): the residual of the raise
     gross = sum(v for v, _, _ in parts)
     assert abs(gross + f["operations"] - RAISE_RM) < 1
     arcs, legend, at = [], [], 0.0
@@ -217,7 +245,6 @@ fill = {
     "DRAWS": c(A["n_draws"]),
     "ML_ASK": ml.group(1), "ML_MAX": ml.group(2), "ML_YES": c(ML_PAY),
     "FURN_B": grab(ana, r"Months to repay furnishing \(RM ([\d,]+)\) at base"),
-    "INC_DROP": f"{(1 - (1 + REVENUE) / (1 + SUPPLY)) * 100:.0f}",
     "YP": c(A["yes_units"]["profit"]),
     "PB": grab(ana, r"Months to repay furnishing \(RM [\d,]+\) at base: median (\d+)"),
     "PLAN_UNIT": plan_unit,
@@ -227,7 +254,7 @@ fill = {
     # SOM (12 Dec): guest income of the 430-unit plan in months 13-24, base case, median run (notebook 03)
     "SOM_RM": f'RM {SC["gross_y2_p50"]["base"] / 1e6:,.1f} m',
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
-    "ASK_H": (f'We raise RM {RAISE_RM / 1e6:,.0f} million to lease and run {RAISE_UNITS} condos.' if pick
+    "ASK_H": (f'We raise RM {RAISE_RM / 1e6:,.0f} million to lease and run {RAISE_UNITS} condo-type units.' if pick
               else f'RM {PEND} buys {PEND} units and the first building-level data in Cheras and Kajang.'),
     "FUNDS": funds,
     "ASK_UNITS": str(ASK_UNITS) if pick else PEND,
@@ -248,12 +275,27 @@ fill = {
     "G_SCREEN": G1["Screen: YES"], "G_RULE3": G1["Rule: income ≥ 3 × lease"], "G_ALL": G1["Lease every listing"], "SD_BASE_LOSS": f"{SD['shared']['base']['loss_share'] * 100:.0f}",
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
     "GTM_1": GTM[0][0], "GTM_1N": str(GTM[0][1]), "GTM_2": GTM[1][0], "GTM_2N": str(GTM[1][1]),
-    "SC_JB": f'{SC["raise"]["jb_option"] / 1e6:,.1f}', "SC_EXT": f'{SC["raise"].get("extension", 0) / 1e6:,.1f}', "EXT_UNITS": str(SC.get("extension", {}).get("units", "")), "SC_CAP": f'{SC["raise"]["capability"] / 1e6:,.1f}', "SC_RES": f'{SC["raise"]["reserve"] / 1e6:,.1f}',
+    "SC_JB": f'{SC["raise"]["unallocated"] / 1e6:,.1f}', "SC_EXT": f'{SC["raise"].get("extension", 0) / 1e6:,.1f}', "EXT_UNITS": str(SC.get("extension", {}).get("units", "")), "SC_CAP": f'{SC["raise"]["capability"] / 1e6:,.1f}', "SC_RES": f'{SC["raise"]["reserve"] / 1e6:,.1f}',
     "SHOCK_BASE": (("a loss of" if SC["shock"]["base_end_p50"] < 0 else "a gain of") + f' RM {abs(SC["shock"]["base_end_p50"]) / 1e6:,.1f}'),
     "ROI_UNIT": f'{_u["prop_name"]}, {_u["area"]}', "ROI_ROWS": roi_rows, "ROI_MONEY": roi_money, "ROI_CO": roi_co,
     "Y_CK": str(sum(v for a, v in _yes_area.items() if re.search("cheras|kajang", a, re.I))),
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
     "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
+    # review round 5 (B3-B10): values added for the gated run and the honest comparisons
+    "ML_PAID": c(ML_PAID), "ML_LOSS": c(-ml_tool["base_profit"]),
+    "FIRST_LEASE": c(A["unit_economics"]["first_lease_profit_p50"]),
+    "POL_ROWS": pol_rows,
+    **{f"POL_{k.upper()}_{x}": v for k in PC for x, v in (("U", f'{PC[k]["units"]:,}'), ("T", sgn(PC[k]["typical"])),
+                                                         ("TOT", pc_m(PC[k]["total"])), ("L", f'{PC[k]["loss_share_median_income"]:.0%}'))},
+    "S1_SR": str(S1_SR), "GATE_BASE": f'{SC["gate"]["pass_share"]["base"] * 100:.0f}', "GATE_START": str(SC["gate"]["month"] + 1),
+    "GATE_M": str(SC["gate"]["month"]), "GATE_TGT": c(SC["gate"]["target"]),
+    **{f"MC_{k.upper()}": f'{SC["mult_called_p50"][k]:.2f}×' for k in ("low", "base", "plan", "high")},
+    "LOSS_BASE": f'{SC["base_loss_share"] * 100:.0f}', "PB_LOW_NEVER": f'{SC["payback"]["low"]["never"] * 100:.0f}',
+    "SC_CALLED": f'{RS["called_for_kl"] / 1e6:,.1f}', "SC_TRIG": f'{RS["committed_on_trigger"] / 1e6:,.1f}',
+    "RES_M": str(SC["shock"]["late"]["month"]), "RES_M12_UNITS": str(S1N + (SC["shock"]["month"] - SC["gate"]["month"]) * SC["pace"]),
+    "SD_GATE": f'{SD["shared"]["base"]["gate_pass"] * 100:.0f}',
+    # AI disclosure: the agent-mistake count is the last row of the log (review round 5, B9)
+    "N_MISTAKES": str(max(int(n) for n in re.findall(r"^\| *(\d+) *\|", (ROOT / "docs" / "agent_mistakes_log.md").read_text(), re.M))),
 }
 
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
@@ -281,6 +323,10 @@ def render(src, out, fill, unused_ok=(), text=None):
 
 if __name__ == "__main__":
     # CK_BLD_ALL (395 buildings) and LISTINGS_NEED (listings to screen) moved to the pitch script (review round 2)
-    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"CK_BLD_ALL", "LISTINGS_NEED", "UNDRAWN", "HELD", "Y_PUCHONG", "Y_RAWANG", "ROI_UNIT", "ROI_ROWS", "ROI_MONEY", "ROI_CO", "SC_CAP"})
+    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"CK_BLD_ALL", "LISTINGS_NEED", "UNDRAWN", "HELD", "Y_PUCHONG", "Y_RAWANG", "ROI_UNIT", "ROI_ROWS", "ROI_MONEY", "ROI_CO", "SC_CAP",
+                    # review round 5: v3 shows the honest policy line and the split ask instead of these
+                    "G_SCREEN", "G_RULE3", "G_ALL", "PLAN_UNIT", "ML_MAX", "SC_ASK", "SC_EXT", "EXT_UNITS", "SC_CONT", "SC_LOWLOSS",
+                    "SC_XLOSS", "SHOCK_BASE", "SD_BASE_LOSS", "SD_GATE", "RES_M12_UNITS", "POL_ROWS",
+                    *[k for k in fill if k.startswith("POL_")]})
     print(f"wrote deck_v3.html ({len(html) / 1024:.0f} KB); rerun outputs present: {rerun}; ask picked: {bool(pick)}")
     print({k: v for k, v in fill.items() if k not in ("STEPS", "LADDER")})

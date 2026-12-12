@@ -90,7 +90,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
  <img src="__LOGO__" alt="ZZKS" style="width:330px;height:auto;margin:0 0 30px -6px">
  <div class="kick">Investor pitch · 14 December 2026</div>
  <h2 style="font-size:84px;max-width:1500px">A selective Airbnb rental arbitrage company.</h2>
- <p class="sub">ZZKS leases only the Kuala Lumpur and Selangor condos our screen expects to make money on Airbnb.</p>
+ <p class="sub">ZZKS leases only the Kuala Lumpur and Selangor condo-type units our screen expects to make money on Airbnb.</p>
  <p class="sub fade d1" style="margin-top:64px;color:var(--ink);font-weight:700;font-size:32px">Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau</p>
  <p class="sub fade d1" style="margin-top:10px;font-size:28px">Data, Models and Decisions · Asia School of Business</p>
 </section>
@@ -100,16 +100,16 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
  <h2>Most condos lose money on Airbnb once the rent is paid.</h2>
  <div class="grid" style="grid-template-columns:1.3fr 1fr 1fr;align-items:stretch">
   <div class="card fade d1"><div class="n xl" style="color:var(--red)">__NO_PER100__</div><div class="t">in 100 KL and Selangor condo listings get a <b>NO</b> from our screen. Most lose money at average demand once the lease is paid</div></div>
-  <div class="card fade d2"><div class="n" style="color:var(--ink)">+24.8%</div><div class="t">Airbnb supply in 2025</div></div>
-  <div class="card fade d3"><div class="n" style="color:var(--ink2)">+2.05%</div><div class="t">Airbnb revenue in 2025, so income per listing fell about __INC_DROP__%. Picking the unit matters more</div></div>
+  <div class="card fade d2"><div class="n" style="color:var(--ink)">+24.8%</div><div class="t">Airbnb listings in 2025</div></div>
+  <div class="card fade d3"><div class="n" style="color:var(--ink2)">+2.05%</div><div class="t">Airbnb revenue per listing in 2025, while listings grew. Picking the unit matters more</div></div>
  </div>
  <p class="sub fade d4" style="margin-top:34px">Two causes: <b style="color:var(--ink)">the wrong unit</b> and <b style="color:var(--ink)">too much rent</b>.</p>
- <div class="src">Sources: our screen of __N_S__ condo listings (notebook 14, E1); Airbtics (2025 figures; income per listing = 1.0205 ÷ 1.248).</div>
+ <div class="src">Sources: our screen of __N_S__ condo listings (notebook 14, E1); Airbtics (2025, Malaysia, national figures).</div>
 </section>
 
 <section class="s" data-sec="Problem and solution">
  <div class="kick">Solution</div>
- <h2>We lease only condos our screen expects to make money, at a rent we set.</h2>
+ <h2>We lease only units our screen expects to make money, at a rent we set.</h2>
  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
   <div class="card fade d1"><div class="n" style="font-size:68px">1 · Lease</div><div class="t">a fixed rent to the owner, <b>at a price we set</b></div></div>
   <div class="card fade d2"><div class="n" style="font-size:68px">2 · Furnish</div><div class="t">at our cost, <b>repaid from nightly stays</b></div></div>
@@ -120,7 +120,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Technology">
  <div class="kick">Technology · Data and Test Design</div>
- <h2>We tested our models on buildings they had never seen.</h2>
+ <h2>We tested our models on sealed buildings.</h2>
  <div class="grid" style="grid-template-columns:1.2fr 1fr;align-items:center">
   <div class="bars" data-max="__RAW__">
    <div class="br" style="grid-template-columns:330px minmax(0,1fr) 150px"><div>Raw listings (2023)</div><div class="tr"><i style="background:var(--ink2)" data-w="__RAW__"></i></div><div class="v">__RAW_S__</div></div>
@@ -130,7 +130,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
   </div>
   <div class="grid" style="gap:18px">
    <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0"><b>Build and compare</b></div><div class="t" style="margin-top:4px">__DEV_N__ listings in __DEV_B__ buildings, 5 rounds, each building hidden once</div></div>
-   <div class="card fade d2" style="padding:22px 30px"><div class="t" style="margin:0"><b>Sealed</b></div><div class="t" style="margin-top:4px">__SEAL_N__ listings in __SEAL_B__ buildings, read once for the result and once in a tuning check</div></div>
+   <div class="card fade d2" style="padding:22px 30px"><div class="t" style="margin:0"><b>Sealed</b></div><div class="t" style="margin-top:4px">__SEAL_N__ listings in __SEAL_B__ buildings, not used to train; read once more in a tuning check, and seen in earlier checks</div></div>
    <div class="card fade d3" style="padding:22px 30px"><div class="t" style="margin:0"><b>Error</b></div><div class="t" style="margin-top:4px">always in RM a month, the unit an owner knows</div></div>
   </div>
  </div>
@@ -169,7 +169,8 @@ __LADDER__
    <li><b>Council ban or room let?</b> NO, or a close call at most</li>
   </ul>
  </div>
- <p class="sub fade d3" style="margin-top:30px;font-size:28px">Expected first year, all units picked: <b style="color:var(--green)">our screen __G_SCREEN__</b> · 3× rule __G_RULE3__ · lease everything <b style="color:var(--red)">__G_ALL__</b></p>
+ <p class="sub fade d3" style="margin-top:30px;font-size:28px">Year 1, typical unit: <b style="color:var(--green)">our screen __POL_SCREEN_T__</b>, none losing at typical income · 3× rule __POL_RULE_3X_T__ (__POL_RULE_3X_L__ lose) · 2× rule <b style="color:var(--red)">__POL_RULE_2X_T__</b> (__POL_RULE_2X_L__ lose). Totals rest on hosts above the median.</p>
+ <div class="src" style="bottom:-20px;max-width:1500px">Notebook 14, totals (units × average year 1): screen __POL_SCREEN_TOT__ (__POL_SCREEN_U__ units) · 3× rule __POL_RULE_3X_TOT__ (__POL_RULE_3X_U__) · 2.5× rule __POL_RULE_2_5X_TOT__ (__POL_RULE_2_5X_U__) · 2× rule __POL_RULE_2X_TOT__ (__POL_RULE_2X_U__) · lease all __POL_LEASE_ALL_TOT__ (__POL_LEASE_ALL_U__). Room lets: rent under 57% of the building's same-bedroom median.</div>
  <div class="tags"><span class="tag">DMD: a probability is not a decision · draw the line by the cost of each mistake · simulation</span></div>
 </section>
 
@@ -191,17 +192,17 @@ __STEPS__
  <div class="kick">Pricing Strategy</div>
  <h2>We make money by paying the owner less, not by charging guests more.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
-  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>What we pay the owner</b></div><div class="n" style="font-size:72px;color:var(--green)">RM __ML_YES__</div><div class="t">the most we pay and still say YES, typical Cheras 3-room (break-even RM __ML_MAX__). Owners ask <b>RM __ML_ASK__</b>: we walk away</div></div>
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>What we pay the owner</b></div><div class="n" style="font-size:72px;color:var(--green)">RM __ML_YES__</div><div class="t">the most we pay (break-even), typical Cheras 3-room, against <b>RM __ML_PAID__</b>: the asking RM __ML_ASK__ less 10%. We walk away</div></div>
   <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>What guests pay</b></div><div class="n" style="font-size:72px">Market rate</div><div class="t">for the area and room count. <b>We claim no better nightly price.</b></div></div>
   <div class="card fade d3"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="font-size:72px;color:var(--green)">+RM __YP__</div><div class="t">a month after furniture, which is repaid in <b>__PB__ months</b></div></div>
  </div>
- <p class="sub fade d4" style="margin-top:30px">Base costs: lease 10% below asking, cleaning RM 69 a stay (4 nights a stay), furniture RM __FURN_B__ with 30% sold at the end. With 5 more points of occupancy (our plan), the __ASK_UNITS__ best units make <b style="color:var(--ink)">__PLAN_UNIT__</b> a month each by month 24.</p>
- <div class="src">Sources: Deal Desk; notebooks 14 and 03. Cleaning RM 69: median cleaning fee of company-run KL listings, Dec 2025 to Nov 2026 (AirROI).</div>
+ <p class="sub fade d4" style="margin-top:30px">Base costs: lease 10% below asking, cleaning RM 69 a stay (4 nights a stay), furniture RM __FURN_B__ with 30% sold after 36 months. Over the first 2-year lease alone a typical YES unit makes <b style="color:var(--ink)">RM __FIRST_LEASE__ a month</b>; the furniture is repaid only if the lease renews.</p>
+ <div class="src">Sources: Deal Desk (at RM __ML_PAID__ the unit loses RM __ML_LOSS__ a month); notebook 14. Cleaning RM 69: median cleaning fee of company-run KL listings, Dec 2025 to Nov 2026 (AirROI).</div>
 </section>
 
 <section class="s" data-sec="Business">
  <div class="kick">Market Size</div>
- <h2>The market is RM 2.2 bn. We target only the condos our screen passes.</h2>
+ <h2>The market is RM 2.2 bn. We target only the units our screen passes.</h2>
  <div class="grid" style="grid-template-columns:600px 1fr;gap:60px;align-items:center">
   <svg viewBox="0 0 600 520" style="width:600px;height:520px" aria-label="TAM, SAM and SOM as nested circles, not to scale">
    <circle class="grow d1" cx="300" cy="260" r="255" fill="color-mix(in srgb,var(--ink2) 14%,transparent)" stroke="var(--ink2)" stroke-width="3"/>
@@ -218,7 +219,7 @@ __STEPS__
   </div>
  </div>
  <p class="sub fade d4" style="margin-top:10px;font-size:28px">Demand: <b style="color:var(--ink)">42.2 m visitors</b> to Malaysia in 2025, <b style="color:var(--ink)">+11.2%</b>.</p>
- <div class="src">Sources: DOSM holiday-homes bulletin 2025 via RinggitPlus and EdgeProp; SAYS; notebook 03 (SOM, base case). SAM revenue is TAM × 27,302 ÷ 71,101. Circles not to scale.</div>
+ <div class="src">Sources: DOSM holiday-homes data 2025 via Malay Mail (Jul 2026); SAYS (visitors); notebook 03 (SOM, base case). SAM revenue is TAM × 27,302 ÷ 71,101. Circles not to scale.</div>
 </section>
 
 <section class="s" data-sec="Business">
@@ -234,27 +235,27 @@ __STEPS__
 
 <section class="s" data-sec="Business">
  <div class="kick">Go-to-market Strategy</div>
- <h2>We start in __GTM_1__ and __GTM_2__, where most of our best units are.</h2>
+ <h2>We test 10 units first, then scale in __GTM_1__ and __GTM_2__.</h2>
  <div style="position:relative;margin-top:10px">
   <svg viewBox="0 0 1728 20" preserveAspectRatio="none" style="position:absolute;top:28px;left:0;width:100%;height:20px"><line class="draw" x1="0" y1="10" x2="1728" y2="10" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/></svg>
   <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:28px">
    <div class="fade d1" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--green);border:5px solid var(--green)"></div>
     <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Month 0</div>
-    <div class="n" style="font-size:40px;margin:4px 0 8px">Raise</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">RM __RAISE_M__ million committed; the first draw funds __ASK_UNITS__ units</div>
+    <div class="n" style="font-size:40px;margin:4px 0 8px">Lease</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">RM __RAISE_M__ million committed; the first draw (RM __ASK10__ m) funds __ASK_UNITS__ units, led by serviced residences</div>
    </div>
    <div class="fade d2" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
-    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months 1–__SC_LIVE__</div>
-    <div class="n" style="font-size:40px;margin:4px 0 8px">Sign</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">__SC_PACE__ units a month, <b>__GTM_1__ (__GTM_1N__)</b> and <b>__GTM_2__ (__GTM_2N__)</b> first</div>
+    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months 4–__GATE_M__</div>
+    <div class="n" style="font-size:40px;margin:4px 0 8px">Test</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Real income per building. Scale only if the __ASK_UNITS__ units meet the base case (__GATE_BASE__% of base-case runs pass)</div>
    </div>
    <div class="fade d3" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
-    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">From month 2</div>
-    <div class="n" style="font-size:40px;margin:4px 0 8px">Learn</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Real income per building. More draws only if months 4 to 6 meet the base case. Leave a lease after 3 months below break-even</div>
+    <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Months __GATE_START__–__SC_LIVE__</div>
+    <div class="n" style="font-size:40px;margin:4px 0 8px">Sign</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">__SC_PACE__ units a month, <b>__GTM_1__ (__GTM_1N__)</b> and <b>__GTM_2__ (__GTM_2N__)</b> first. Leave a lease after 3 months below break-even</div>
    </div>
    <div class="fade d4" style="position:relative;padding-top:70px">
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
@@ -266,12 +267,12 @@ __STEPS__
     <div style="position:absolute;top:22px;left:0;width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--green)"></div>
     <div class="t" style="margin:0;color:var(--blue);font-weight:800;font-size:22px">Year 2</div>
     <div class="n" style="font-size:40px;margin:4px 0 8px">Next city</div>
-    <div class="t" style="margin:0;font-size:22px;line-height:1.4">Johor Bahru (RM __SC_JB__ m option) in year 2, only if KL meets the base case and investors vote. Penang ruled out</div>
+    <div class="t" style="margin:0;font-size:22px;line-height:1.4">RM __SC_JB__ m unallocated, earmarked for a Johor Bahru option, sized only after KL meets the base case. Penang ruled out</div>
    </div>
   </div>
  </div>
- <p class="sub fade d5" style="margin-top:34px;font-size:24px"><b style="color:var(--ink)">Owners</b> get a fixed rent with no empty months. Cheras and Kajang have our most rent data (__CK_ALL_S__ listings) but only __Y_CK__ YES unit.</p>
- <div class="src">Sources: notebook 14 (__YES__ YES units by area); notebook 03 (signing pace, an assumption; units still running). The __RAISE_UNITS__-unit run does not model the draw gate.</div>
+ <p class="sub fade d5" style="margin-top:34px;font-size:24px"><b style="color:var(--ink)">Owners</b> get a fixed rent with no empty months. Cheras and Kajang have our most rent data (__CK_ALL_S__ listings) but only __Y_CK__ YES units.</p>
+ <div class="src">Sources: notebook 14 (__YES__ YES units by area); notebook 03, with the Stage 1 gate: the __S1_SR__ serviced-residence buildings in the best __RAISE_UNITS__ plus the 4 best others; gate on months 4–6 operating cash (RM __GATE_TGT__); signing pace an assumption.</div>
 </section>
 
 <section class="s" data-sec="Investment">
@@ -281,12 +282,12 @@ __STEPS__
   <tr><th>Risk</th><th>How we limit it</th></tr>
   <tr class="fade d1"><td>Asking rents from 2023, not agreed rents</td><td>Raised __CPI__% by the price index; we walk away above our offer</td></tr>
   <tr class="fade d2"><td>Airbnb income by area, not by building</td><td>Hand check of each building's Airbnb listings before signing</td></tr>
-  <tr class="fade d3"><td>Bans and council rules; Selangor's cap is under review</td><td>Petaling Jaya rule in the screen; written consent before signing</td></tr>
+  <tr class="fade d3"><td>Bans; Selangor's 180-night cap under review; owners may refuse</td><td>Petaling Jaya rule in the screen; company tenancy with written consent to sublet and a break clause</td></tr>
   <tr class="fade d4"><td>__YES__ YES units in only __YES_B__ buildings: one ban hits several</td><td>Grow only as new listing files add YES buildings</td></tr>
   <tr class="fade d5"><td>Our hosting may be average, not top-quarter</td><td>Stop rule: leave after 3 months in a row below break-even</td></tr>
  </table>
- <p class="sub fade d5" style="margin-top:22px;font-size:24px">If one income level hits all __RAISE_UNITS__ units at once, the base case returns __SD_BASE__, __SD_BASE_LOSS__% of runs lose money and the funding need rises to RM __SD_ASK__ m.</p>
- <div class="src" style="bottom:-30px">Sources: The Star (Jan 2026); notebook 14; notebook 16 (one income draw for every unit).</div>
+ <p class="sub fade d5" style="margin-top:22px;font-size:24px">If one income level hits all __RAISE_UNITS__ units: base case __SD_BASE__ (headline __M_BASE__), __SD_BASE_LOSS__% of runs lose (headline __LOSS_BASE__%). Not modelled: 8% service tax above RM 500,000 a year.</p>
+ <div class="src" style="bottom:-30px">Sources: The Star (Jan 2026); PwC 2026/27 (service tax); notebooks 14 and 03 (RM __SC_RES__ m reserve: ban at month __RES_M__, all units live); notebook 16 (one income draw for every unit; need RM __SD_ASK__ m).</div>
  <div class="tags"><span class="tag">DMD: interpolation vs extrapolation · garbage in, garbage out</span></div>
 </section>
 
@@ -306,21 +307,21 @@ __STEPS__
  <div class="kick">Ask</div>
  <h2 style="font-size:58px;margin-bottom:26px">__ASK_H__</h2>
  <div class="grid" style="grid-template-columns:1.15fr 1fr;align-items:start;gap:30px">
-  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · __RAISE_UNITS__ units, low case</div>
+  <div class="card fade d1" style="padding:24px 32px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · RM __RAISE_M__ m committed, KL sized on the low case</div>
 __FUNDS__</div>
   <div class="grid" style="gap:20px">
-   <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>Return on RM __RAISE_M__ m at month 24</b> · capital repaid from operating cash by month</div>
+   <div class="card fade d2" style="padding:24px 32px"><div class="t" style="margin:0 0 10px"><b>Month 24: on RM __RAISE_M__ m</b> · on money called · money called repaid by</div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end">
-     <div><div class="n" style="font-size:56px;color:var(--red)">__M_LOW__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b><br>month __PB_LOW__</div></div>
-     <div><div class="n" style="font-size:56px">__M_BASE__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base</b><br>month __PB_BASE__</div></div>
-     <div><div class="n" style="font-size:56px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>month __PB_PLAN__</div></div>
-     <div><div class="n" style="font-size:56px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b><br>month __PB_HIGH__</div></div>
+     <div><div class="n" style="font-size:56px;color:var(--red)">__M_LOW__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b><br>__MC_LOW__ · month __PB_LOW__</div></div>
+     <div><div class="n" style="font-size:56px">__M_BASE__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base (average host)</b><br>__MC_BASE__ · month __PB_BASE__</div></div>
+     <div><div class="n" style="font-size:56px;color:var(--green)">__M_PLAN__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>__MC_PLAN__ · month __PB_PLAN__</div></div>
+     <div><div class="n" style="font-size:56px;color:var(--green)">__M_HIGH__</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b><br>__MC_HIGH__ · month __PB_HIGH__</div></div>
     </div>
-    <div class="t" style="font-size:22px;margin-top:16px">Only the RM __SC_ASK__ m for KL is expected to be called; the contingency, the RM __SC_CAP__ m for direct booking, pricing and data, the RM __SC_EXT__ m extension to __EXT_UNITS__ units (only if the first units run like a top-quarter host) and the RM __SC_JB__ m Johor Bahru option are called only when needed, and uncalled money stays with investors. First draw: __ASK_UNITS__ units (RM __ASK10__ m).</div></div>
-   <div class="fade d3"><span class="pill" style="font-size:30px">ZZKS leases only the condos our screen expects to make money.</span></div>
+    <div class="t" style="font-size:22px;margin-top:16px"><b>Called for KL: RM __SC_CALLED__ m</b>, from a first draw of RM __ASK10__ m for __ASK_UNITS__ units. <b>Committed on a trigger: RM __SC_TRIG__ m</b>, returned if never called. __LOSS_BASE__% of base-case runs lose money.</div></div>
+   <div class="fade d3"><span class="pill" style="font-size:30px">ZZKS leases only the units our screen expects to make money.</span></div>
   </div>
  </div>
- <div class="src" style="left:auto;right:150px;max-width:700px">Notebook 03: the best __RAISE_UNITS__ of today's __YES__ YES units, __SC_RUNS__ runs a case, no draw gate. Need: RM __SC_ASK__ m (low case, 90th-percentile need + 20%). Low case: __SC_LOWLOSS__% of runs lose money; month __PB_LOW__ is extrapolated. Stress test: RM __SC_CONT__ m more; __SC_XLOSS__% of its runs lose. One income draw for every unit (notebook 16): base __SD_BASE__. No monthly noise, so the stop rule exits only true losers and each case is optimistic. A ban at month 12 (leases held, monthly re-lets at 85% of asking; 70% in the low case) sets the regulation reserve at RM __SC_RES__ m; base case then ends with __SHOCK_BASE__ m. Use of funds lines rounded.</div>
+ <div class="src" style="left:auto;right:150px;max-width:700px">Notebook 03: best __RAISE_UNITS__ YES units, __SC_RUNS__ runs a case, Stage 1 gate included, no monthly noise (optimistic). Called: low-case 90th-percentile need + 20%. Low-case payback extrapolated; __PB_LOW_NEVER__% never. Extension: lowers month-24 cash in every case; later value not estimated. Lines rounded.</div>
 </section>
 <section class="s" data-sec="" id="qa">
  <h2 style="font-size:160px;margin:0">Questions?</h2>
@@ -331,11 +332,11 @@ __FUNDS__</div>
  <h2 style="font-size:58px;margin-bottom:26px">References</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;gap:24px">
  <div class="card fade d1" style="padding:24px 30px"><div class="t" style="margin:0;font-size:24px;font-weight:800;color:var(--ink)">Data</div><ul class="t" style="font-size:20px;line-height:1.4;padding-left:22px;margin:10px 0 0"><li>mudah.my rental listings, March 2023 (Kaggle, ariewijaya, CC BY 4.0)</li><li>AirROI Airbnb market data, 27 KL and Selangor markets, to Oct 2026</li><li>DOSM Consumer Price Index, subclass 04110 (actual rentals)</li><li>OpenStreetMap contributors: area centre points and rail lines (ODbL)</li></ul></div>
- <div class="card fade d2" style="padding:24px 30px"><div class="t" style="margin:0;font-size:24px;font-weight:800;color:var(--ink)">Market and competitors</div><ul class="t" style="font-size:20px;line-height:1.4;padding-left:22px;margin:10px 0 0"><li>DOSM via Malay Mail (Jul 2026): holiday homes earned RM 2.2 bn in 2025; SAYS (visitors)</li><li>Airbtics: Malaysia short-term rental market report 2025</li><li>Airbtics: Airbnb management companies in Kuala Lumpur (about 145)</li><li>AirDNA and bnbcalc (cross-checks); Truvi (income-to-lease rule)</li></ul></div>
- <div class="card fade d3" style="padding:24px 30px"><div class="t" style="margin:0;font-size:24px;font-weight:800;color:var(--ink)">Costs</div><ul class="t" style="font-size:20px;line-height:1.4;padding-left:22px;margin:10px 0 0"><li>Airbnb Help Centre: host service fee (15.5% for most hosts, 2026)</li><li>Airbtics: starting an Airbnb in Malaysia (furnishing)</li><li>SpeedHome and PropertyGuru tenancy guides (deposits)</li><li>AirROI: KL management companies (cleaning fee, Dec 2025 to Nov 2026); Malaysia4U (cleaning)</li><li>Unifi (internet); US SBA via Buildium (marketing)</li></ul></div>
+ <div class="card fade d2" style="padding:24px 30px"><div class="t" style="margin:0;font-size:24px;font-weight:800;color:var(--ink)">Market and competitors</div><ul class="t" style="font-size:20px;line-height:1.4;padding-left:22px;margin:10px 0 0"><li>DOSM via Malay Mail (Jul 2026): holiday homes earned RM 2.2 bn in 2025; SAYS (visitors)</li><li>Airbtics: Malaysia short-term rental market report 2025</li><li>Airbtics: Airbnb management companies in Kuala Lumpur (about 145)</li><li>AirDNA and bnbcalc (cross-checks); Truvi (income-to-lease rule)</li><li>AirDNA (Jul 2026): Johor Bahru, about 7,700 listings; Malay Mail (21 Aug 2026): Penang licensing</li></ul></div>
+ <div class="card fade d3" style="padding:24px 30px"><div class="t" style="margin:0;font-size:24px;font-weight:800;color:var(--ink)">Costs</div><ul class="t" style="font-size:20px;line-height:1.4;padding-left:22px;margin:10px 0 0"><li>Airbnb Help Centre: host service fee (15.5% for most hosts, 2026)</li><li>Airbtics and SpeedHome (furnishing); SpeedHome and PropertyGuru (deposits)</li><li>AirROI: KL management companies (cleaning fee, Dec 2025 to Nov 2026); Malaysia4U (cleaning)</li><li>Airbtics and AirROI: KL average stay (4.6 to 5.1 nights)</li><li>TNB tariff (Jul 2025); GetCostIdea (utilities); Unifi (internet); US SBA via Buildium (marketing)</li><li>PwC Malaysian Tax Booklet 2026/27: 8% service tax</li></ul></div>
  <div class="card fade d4" style="padding:24px 30px"><div class="t" style="margin:0;font-size:24px;font-weight:800;color:var(--ink)">Regulation</div><ul class="t" style="font-size:20px;line-height:1.4;padding-left:22px;margin:10px 0 0"><li>MBPJ short-stay accommodation guideline (2019, in force 1 Jan 2020)</li><li>The Star (Jan 2026): Selangor cap on short stays under review</li><li>The Star (Oct 2026): national short-stay guidelines being finalised</li><li>The Star (May 2026) on KL; AirROI Selangor regulations</li></ul></div>
  </div>
- <div class="src" style="max-width:1150px;font-size:16px">AI disclosure: the team used Claude Code, an AI coding agent, to clean the data, write and run the analysis, build the Deal Desk tool and draft text and slides. The team set the decision, chose the data, tests and decision rule, checked every number (seed 42) and logged 41 agent mistakes. Full links and prompts: proposal appendix.</div>
+ <div class="src" style="max-width:1150px;font-size:16px">AI disclosure: the team used Claude Code, an AI coding agent, to clean the data, write and run the analysis, build the Deal Desk tool and draft text and slides. The team set the decision, chose the data, tests and decision rule, checked every number (seed 42) and logged __N_MISTAKES__ agent mistakes. Full links and prompts: proposal appendix.</div>
 </section>
 <div class="nav"><button id="prev" type="button" aria-label="Previous slide">←</button><button id="next" type="button" aria-label="Next slide">→</button></div>
 <div class="pg" id="pg"></div>
