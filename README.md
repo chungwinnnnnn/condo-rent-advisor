@@ -26,7 +26,7 @@ notebooks/      # numbered exploration and analysis notebooks (01_, 02_, ...)
 src/condo_rent/ # reusable code: cleaning, features, baselines, models, evaluation
 reports/
   figures/      # charts used in the proposal and slides
-  slides/       # pitch deck v3 (deck_v3_src.html + build_deck_v3.py -> deck_v3.html) and pitch script
+  slides/       # pitch deck v3 (deck_v3_src.html + build_deck_v3.py -> deck_v3.html), its 8-minute version v4 (deck_v4_src.html + build_deck_v4.py -> deck_v4.html) and pitch scripts
   archive/      # superseded proposal drafts, PDFs and the old deck (see reports/archive/README.md)
 docs/
   assignment_brief.pdf   # the course brief
@@ -55,12 +55,13 @@ python notebooks/03_money.py               # money case: pilot, sizing curve, 43
 python notebooks/16_shared_draw_check.py   # scale run with one income draw for every unit (risk disclosure)
 python tool/build_arbitrage.py             # writes tool/arbitrage.html (open in any browser, works offline)
 python reports/slides/build_deck_v3.py     # fills deck v3 from the outputs above (needs node; reads the built tool)
+python reports/slides/build_deck_v4.py     # the 8-minute deck; same numbers as deck v3
 node tests/test_arbitrage_tool.cjs         # tool vs deal screen: 200 listings, same verdicts
 ```
 Notebooks 01-09 build the cleaned data and the lease-rent model that the steps above reuse.
 Rerun them only if `src/condo_rent/clean.py` or the rent model changes.
 
-Start here: `reports/slides/outline_v3_draft.md` (pitch flow and Q&A lines), `tool/arbitrage.html`, `docs/qa_prep.md`.
+Start here: `reports/slides/outline_v4.md` (8-minute pitch script), `reports/slides/outline_v3_draft.md` (full deck, Q&A lines), `tool/arbitrage.html`, `docs/qa_prep.md`.
 
 ## Hosted pages (private to Sean until shared)
 - Report (Google Doc, **still the Rent & Furnish Check version of 2 Dec**): https://docs.google.com/document/d/1WYqIVqp2bQChcjwnPe7elBQLtbuCMiGaAX-AXsL6WKg/edit

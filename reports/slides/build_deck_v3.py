@@ -202,9 +202,10 @@ fill = {
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 
 
-def render(src, out, fill, unused_ok=()):
-    """Fill src's __PLACEHOLDERS__ from fill, embed media, check nothing is left, write out. Deck v4 reuses this."""
-    html = src.read_text()
+def render(src, out, fill, unused_ok=(), text=None):
+    """Fill src's __PLACEHOLDERS__ (or text, if given) from fill, embed media, check nothing is left, write out.
+    Deck v4 reuses this."""
+    html = text if text is not None else src.read_text()
     for key, v in fill.items():
         tok = f"__{key}__"
         assert tok in html or key in unused_ok, tok
