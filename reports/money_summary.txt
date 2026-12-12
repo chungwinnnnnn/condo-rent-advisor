@@ -79,35 +79,35 @@ Read: pick the size where the plan and base multiples stop rising. Limits: the b
 
 ## Scale run: 430 units (added 10 Dec; 300 runs per case)
 
-Units drawn with replacement from the 722 YES units (future YES units assumed to look like today's); 24 signed a month, all live by month 18; 1 coordinator per 25 units; marketing 7% of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
+The best 430 of the 722 YES units by shrunk profit, each once, in a random signing order; 24 signed a month, all live by month 18; 1 coordinator per 25 units; marketing 7% of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.
 
 
 ## Regulation shock and the RM 20 m structure (added 12 Dec; 300 runs a case)
 
-Short stays banned in every unit at month 12; leases run to month 24; units re-let by the month at 85% of asking (base) or 70% (low case). Cash at month 24, median: base RM -2,291,699 (100% of runs lose), low RM -7,395,817 (100% lose). Low-case 90th-percentile need RM 9,964,318; with +20% minus the ask: reserve RM 0.
+Short stays banned in every unit at month 12; leases run to month 24; units re-let by the month at 85% of asking (base) or 70% (low case). Cash at month 24, median: base RM -2,154,414 (100% of runs lose), low RM -7,235,513 (100% lose). Low-case 90th-percentile need RM 9,846,265; with +20% minus the ask: reserve RM 0.
 
-Raise RM 20,000,000 = KL operations (the ask) RM 13,800,000 + stress contingency RM 1,100,000 + regulation reserve RM 0 + capability RM 1,000,000 + Johor Bahru option (year 2, gated) RM 4,100,000. Only the ask is expected to be drawn; the rest is called only if its trigger happens, and is otherwise returned.
+Raise RM 20,000,000 = KL operations (the ask) RM 13,500,000 + stress contingency RM 1,100,000 + regulation reserve RM 0 + capability RM 1,000,000 + Johor Bahru option (year 2, gated) RM 4,400,000. Only the ask is expected to be drawn; the rest is called only if its trigger happens, and is otherwise returned.
 
-Units at month 24 (median of runs): low: 204 of 430 ended by the stop rule, 226 still running, guest income in year 2 RM 16,788,788; base: 193 of 430 ended by the stop rule, 237 still running, guest income in year 2 RM 17,838,595; plan: 169 of 430 ended by the stop rule, 261 still running, guest income in year 2 RM 21,391,532; high: 98 of 430 ended by the stop rule, 332 still running, guest income in year 2 RM 36,248,950.
+Units at month 24 (median of runs): low: 193 of 430 ended by the stop rule, 237 still running, guest income in year 2 RM 17,593,110; base: 183 of 430 ended by the stop rule, 247 still running, guest income in year 2 RM 18,815,312; plan: 160 of 430 ended by the stop rule, 270 still running, guest income in year 2 RM 22,018,946; high: 91 of 430 ended by the stop rule, 339 still running, guest income in year 2 RM 37,072,543.
 
 Payback of the money drawn from operating cash (month cumulative cash returns to zero; after month 24, extrapolated at the months 22-24 run rate, leases assumed to renew on the same terms):
 
 | Case | Median month | Paid back by month 36 | By month 48 | Never (run rate <= 0) | Run rate, months 22-24 (RM a month) |
 |---|---|---|---|---|---|
-| low | 51 | 0% | 32% | 0% | 316,221 |
-| base | 21 | 100% | 100% | 0% | 633,028 |
-| plan | 19 | 100% | 100% | 0% | 809,214 |
-| high | 7 | 100% | 100% | 0% | 1,644,621 |
-Ask: RM 13,800,000.
+| low | 48 | 1% | 51% | 0% | 337,302 |
+| base | 20 | 100% | 100% | 0% | 672,096 |
+| plan | 18 | 100% | 100% | 0% | 844,939 |
+| high | 6 | 100% | 100% | 0% | 1,675,219 |
+Ask: RM 13,500,000.
 
 | Case | Multiple at month 24, median (10th-90th) | Cash at month 24, median (RM) | Runs that lose money |
 |---|---|---|---|
-| low | 0.57x (0.49-0.66) | -6,001,267 | 100% |
-| base | 1.28x (1.17-1.41) | 3,883,220 | 0% |
-| plan | 1.56x (1.40-1.73) | 7,669,131 | 0% |
-| high | 2.76x (2.51-3.01) | 24,330,534 | 0% |
+| low | 0.59x (0.50-0.71) | -5,502,354 | 100% |
+| base | 1.35x (1.22-1.49) | 4,786,815 | 0% |
+| plan | 1.61x (1.48-1.79) | 8,265,329 | 0% |
+| high | 2.86x (2.59-3.14) | 25,144,357 | 0% |
 
-Stress (low case; income per listing x0.818; marketing 10%; 18 leases a month; units from the weaker 361 of 722 YES): 90th-percentile need RM 12,359,035; with +20%: RM 14,900,000. Contingency over the scale ask: RM 1,100,000. Cash at month 24, median: RM -9,258,424; runs that lose money: 100%.
+Stress (low case; income per listing x0.818; marketing 10%; 18 leases a month; units from the weaker 215 of 722 YES): 90th-percentile need RM 12,147,062; with +20%: RM 14,600,000. Contingency over the scale ask: RM 1,100,000. Cash at month 24, median: RM -8,983,120; runs that lose money: 100%.
 
-Use of funds (low-case run at the 90th-percentile need): deposits 1,403,141, furniture 10,750,000, setup 215,000, overheads 1,067,400, marketing 779,239, operations -2,795,246, buffer 2,380,465, peak_month 18.
-Limits: 430 YES units do not exist in today's data (37 do); drawing with replacement repeats them and ignores that each new unit tends to be worse than the last; 24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds 430 listings to it.
+Use of funds (low-case run at the 90th-percentile need): deposits 1,392,942, furniture 10,750,000, setup 215,000, overheads 1,067,400, marketing 828,044, operations -3,018,756, buffer 2,265,369, peak_month 18.
+Limits: the 430 units are the best of today's 722 YES listings (one 2023 snapshot); owners must agree to sign; 24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds 430 listings to it.

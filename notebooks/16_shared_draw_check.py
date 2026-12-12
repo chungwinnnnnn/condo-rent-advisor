@@ -51,6 +51,7 @@ Y, company, payback_month, CURVE_CASES, ASSUME, SEED, q = (ns[k] for k in ("Y", 
                                                                             "ASSUME", "SEED", "q"))
 draw_unit = ns["draw_unit"]
 SCALE_UNITS, SCALE_PACE, N_SCALE = 430, 24, (30 if FAST else 300)   # as in notebook 03's scale run
+POOL = Y.sort_values("profit_shrunk", ascending=False).head(SCALE_UNITS).reset_index(drop=True)   # as in notebook 03 (12 Dec)
 
 
 class SharedZ:
@@ -81,7 +82,7 @@ def scale_run(mode):
     for c, case in CURVE_CASES.items():
         out = []
         for _ in range(N_SCALE):
-            units = Y.iloc[rng.integers(0, len(Y), SCALE_UNITS)].reset_index(drop=True)
+            units = POOL.iloc[rng.permutation(len(POOL))].reset_index(drop=True)
             state["z"] = float(rng.standard_normal()) if mode == "shared" else None
             out.append(company(units, case, rng, pace=SCALE_PACE, mkt=ASSUME["marketing_share"]))
         res[c] = out
@@ -95,7 +96,7 @@ def scale_run(mode):
         m20 = (RAISE + end) / RAISE
         summ[c] = dict(
             mult20_p10=float(q(m20, 10)), mult20_p50=float(q(m20, 50)), mult20_p90=float(q(m20, 90)),
-            mult_on_need_p50=float(np.median((12_500_000 + end) / 12_500_000)),
+            mult_on_need_p50=float(np.median((ask + end) / ask)),
             end_p50=float(np.median(end)), loss_share=float(np.mean(end < 0)),
             exits_p50=float(np.median([x["exits"] for x in r])),
             live_m24_p50=float(np.median([x["started"] - x["exits"] for x in r])),
@@ -116,7 +117,7 @@ if not FAST:
         assert abs(R["independent"][c]["payback_p50"] - M["payback"][c]["p50"]) < 1e-9, c
 
 lines = ["# Shared-draw check of the 430-unit scale run (notebook 16)", "",
-         f"{N_SCALE} runs per case; {SCALE_UNITS} units drawn with repeats from today's {len(Y)} YES units; "
+         f"{N_SCALE} runs per case; the best {SCALE_UNITS} of today's {len(Y)} YES units, in a random signing order; "
          f"{SCALE_PACE} leases a month. Multiples on the RM {RAISE / 1e6:,.0f} m raise, median (10th-90th). "
          "Independent = notebook 03 (each unit its own income draw; reproduces reports/money_summary.json). "
          "Shared = one income draw per run, used by every unit.", "",

@@ -376,10 +376,13 @@ SCALE_UNITS, SCALE_PACE = 430, 24
 N_SCALE = 30 if FAST else 300
 rng_s = np.random.default_rng(SEED + SCALE_UNITS)
 say("", f"## Scale run: {SCALE_UNITS} units (added 10 Dec; {N_SCALE:,} runs per case)", "",
-    f"Units drawn with replacement from the {len(Y)} YES units (future YES units assumed to look like today's); "
+    f"The best {SCALE_UNITS} of the {len(Y)} YES units by shrunk profit, each once, in a random signing order; "
     f"{SCALE_PACE} signed a month, all live by month {int(np.ceil(SCALE_UNITS / SCALE_PACE))}; 1 coordinator per "
     f"{ASSUME['units_per_coordinator']} units; marketing {ASSUME['marketing_share']:.0%} of guest income. Ask = 90th-percentile cash need in the low case + 20%, rounded up to RM 100,000.", "")
-res_s = {c: [company(Y.iloc[rng_s.integers(0, len(Y), SCALE_UNITS)].reset_index(drop=True), case, rng_s, pace=SCALE_PACE,
+# 12 Dec: the screen now finds 722 YES units, so the run takes the best 430 by shrunk profit (each listing once), in a
+# random signing order; before, with 37 YES units, it drew 430 with repeats.
+POOL = Y.sort_values("profit_shrunk", ascending=False).head(SCALE_UNITS).reset_index(drop=True)
+res_s = {c: [company(POOL.iloc[rng_s.permutation(len(POOL))].reset_index(drop=True), case, rng_s, pace=SCALE_PACE,
                      mkt=ASSUME["marketing_share"])
              for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
 ask_s = float(np.ceil(q([x["need"] for x in res_s["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 100_000) * 100_000)
@@ -388,7 +391,7 @@ need90_s = q([x["need"] for x in res_s["low"]], 90)
 rep_s = min(res_s["low"], key=lambda x: abs(x["need"] - need90_s))
 # Stress (real-estate and market risk): low case, plus income per listing down as in 2025 (supply +24.8%, revenue
 # +2.05%), marketing at 10%, slower signing, and units drawn only from the weaker half of today's YES units.
-weak = Y.sort_values("profit_shrunk").head(len(Y) // 2).reset_index(drop=True)
+weak = POOL.sort_values("profit_shrunk").head(len(POOL) // 2).reset_index(drop=True)
 res_x = [company(weak.iloc[rng_s.integers(0, len(weak), SCALE_UNITS)].reset_index(drop=True), CURVE_CASES["low"], rng_s,
                  pace=ASSUME["pace_stress"], mkt=ASSUME["marketing_share_stress"], dm=ASSUME["demand_stress"]) for _ in range(N_SCALE)]
 need_x90 = q([x["need"] for x in res_x], 90)
@@ -412,7 +415,7 @@ scale_out = dict(units=SCALE_UNITS, pace=SCALE_PACE, runs=N_SCALE, ask=ask_s,
 # RM 100,000; never below zero). Own generator, so every number above stays the same.
 SHOCK_M, SHOCK_SHARE, SHOCK_SHARE_LOW = 12, 0.85, 0.70   # assumptions: monthly lets at 85% (70% in the bad case) of asking
 rng_r = np.random.default_rng(SEED + 12)
-res_r = {k: [company(Y.iloc[rng_r.integers(0, len(Y), SCALE_UNITS)].reset_index(drop=True), CURVE_CASES[c], rng_r,
+res_r = {k: [company(POOL.iloc[rng_r.permutation(len(POOL))].reset_index(drop=True), CURVE_CASES[c], rng_r,
                      pace=SCALE_PACE, mkt=ASSUME["marketing_share"], shock=(SHOCK_M, sh)) for _ in range(N_SCALE)]
          for k, c, sh in [("base", "base", SHOCK_SHARE), ("low", "low", SHOCK_SHARE_LOW)]}
 need_r90 = q([x["need"] for x in res_r["low"]], 90)
@@ -479,8 +482,8 @@ say("", f"Stress (low case; income per listing x{ASSUME['demand_stress']:.3f}; m
     f"Cash at month 24, median: RM {stress_out['end_p50']:,.0f}; runs that lose money: {stress_out['loss_share']:.0%}.")
 say("", "Use of funds (low-case run at the 90th-percentile need): " + ", ".join(
     f"{k} {v:,.0f}" for k, v in scale_out["funds"].items()) + ".",
-    "Limits: 430 YES units do not exist in today's data (37 do); drawing with replacement repeats them and ignores that "
-    "each new unit tends to be worse than the last; 24 leases signed a month is untested; one market's demand is assumed "
+    f"Limits: the {SCALE_UNITS} units are the best of today's {len(Y)} YES listings (one 2023 snapshot); owners must agree to sign; "
+    "24 leases signed a month is untested; one market's demand is assumed "
     "not to fall when ZZKS adds 430 listings to it.")
 
 summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),

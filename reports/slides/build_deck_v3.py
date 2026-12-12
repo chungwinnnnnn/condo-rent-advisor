@@ -13,6 +13,7 @@ A value that only exists after the rerun of notebooks 14 and 03 is shown as an a
 ASK_UNITS: set it after the rerun to the size the team picks from the sizing curve in reports/money_summary.txt.
 Run from repo root:  python reports/slides/build_deck_v3.py"""
 import base64
+import csv
 import json
 import re
 import subprocess
@@ -71,9 +72,14 @@ for name, learned, hidden in lad:
                 f'<div><div class="tr" style="height:22px"><i style="background:{col}" data-w="{num(hidden):.0f}"></i></div>'
                 f'<div class="tr" style="height:8px"><i class="ghost" data-w="{num(learned):.0f}"></i></div></div><div class="v" style="font-size:28px">{hidden}</div></div>')
 
-G1 = {k: v.lstrip("-") for k, v in re.findall(r"^\| (Screen: YES|Rule: income ≥ 3 × lease|Lease every listing) \| [\d,]+ \| \d+% \| (-[\d,]+) \|",
+# policy comparison (notebook 14, G1): units picked, typical and average year-1 result a unit; total = units x average
+G1R = {k: (num(u), num(t), num(a)) for k, u, t, a in re.findall(
+    r"^\| (Screen: YES|Rule: income ≥ 3 × lease|Lease every listing) \| ([\d,]+) \| \d+% \| (-?[\d,]+) \| (-?[\d,]+) \|",
     ana_txt.split("### G1")[1].split("### G2")[0], re.M)}
-assert len(G1) == 3, G1
+assert len(G1R) == 3, G1R
+G1T = {k: u * a for k, (u, t, a) in G1R.items()}   # expected year-1 total of the units each policy picks (RM)
+assert G1T["Screen: YES"] > G1T["Rule: income ≥ 3 × lease"] > G1T["Lease every listing"], G1T
+G1 = {k: (f"+RM {v / 1e6:,.1f} m" if v >= 0 else f"−RM {-v / 1e6:,.1f} m") for k, v in G1T.items()}
 seal = re.search(r"Development data: ([\d,]+) listings in ([\d,]+) buildings\. \*\*Sealed: ([\d,]+) listings in ([\d,]+) buildings",
                  (R / "sealed_test.md").read_text())
 w200 = lambda name: grab("sealed_test.md", rf"\| {re.escape(name)} \| RM [\d,]+ \| RM [\d,]+ \| (\d+)% \|")
@@ -82,7 +88,8 @@ w200 = lambda name: grab("sealed_test.md", rf"\| {re.escape(name)} \| RM [\d,]+ 
 ml = re.search(r"\| Cheras \(Kuala Lumpur\) \| 3BR \| [\d,]+ \| ([\d,]+) \| (-?[\d,]+) \|", ana_txt)
 # the Deal Desk's "offer up to" (highest lease that still gets YES) for the same unit at its median asking rent
 ml_tool = tool_eval([{"area": "Cheras", "region": "Kuala Lumpur", "rooms": 3, "lease": num(ml.group(1))}])[0]
-assert ml_tool["own_page"] and ml_tool["verdict"] == "NO" and 0 < ml_tool["maxYesLease"] <= num(ml.group(2)), ml_tool
+ML_PAY = ml_tool["maxYesLease"] * sum(A["neg"]) / 2   # the tool's offer: highest asking rent that stays YES x what we pay (12 Dec)
+assert ml_tool["own_page"] and ml_tool["verdict"] == "NO" and 0 < ML_PAY <= num(ml.group(2)), ml_tool
 
 # money: plan case and sizing curve exist only after the rerun of notebook 03
 curve = M.get("curve")
@@ -103,6 +110,44 @@ for _c in ("low", "base", "plan", "high"):  # notebook 16's independent mode rep
     assert abs(SD["independent"][_c]["end_p50"] - SC[f"{_c}_end_p50"]) < 1 and SD["raise"] == RAISE_RM, _c
 plan_unit = (f'+RM {c(pick["plan_run_rate_p50"] / ASK_UNITS)}' if pick else PEND)
 
+# 12 Dec: the scale run takes the best RAISE_UNITS YES units by shrunk profit (notebook 03's POOL); GTM areas and the
+# ROI walk-through (deck v4 backup) are read from the same rows
+_scr = [r for r in csv.DictReader(open(R / "arbitrage_screen.csv")) if r["verdict"] == "YES"]
+assert len(_scr) == cnt["YES"]
+POOL = sorted(_scr, key=lambda r: -float(r["profit_shrunk"]))[:RAISE_UNITS]
+_mk = {}
+for r in POOL:
+    _mk[r["market"]] = _mk.get(r["market"], 0) + 1
+GTM = sorted(_mk.items(), key=lambda kv: -kv[1])[:2]
+LK, WEAR = sum(A["neg"]) / 2, 1 - A["resale"]
+_cost = {k: v[1] for k, v in A["cost"].items()}
+_fix = _cost["utilities"] + _cost["internet"] + _cost["furnishing"] * WEAR / 36
+_u = sorted(POOL, key=lambda r: float(r["base_profit"]))[len(POOL) // 2]   # the median unit of the pool
+_ls, _bp, _be = float(_u["lease"]) * LK, float(_u["base_profit"]), float(_u["be_gross"])
+_cc = _ls + _fix
+_g = _be * (_bp + _cc) / _cc
+_K = 1 - A["fee"] - A["maint"]
+_clean = _g * _K - _cc - _bp
+_rows = [("Guest income (market median, %d bedrooms)" % int(float(_u["rooms"])), _g), ("Airbnb host fee (15.5%)", -_g * A["fee"]),
+         ("Maintenance (3%)", -_g * A["maint"]), (f"Cleaning (RM {_cost['cleaning']} a stay, {A['stay']:.0f} nights a stay)", -_clean),
+         ("Utilities", -_cost["utilities"]), ("Internet", -_cost["internet"]),
+         (f"Furniture used up (RM {_cost['furnishing']:,}, 36 months, 30% sold)", -_cost["furnishing"] * WEAR / 36),
+         (f"Lease (asking RM {float(_u['lease']):,.0f}, we pay {LK:.0%})", -_ls)]
+assert abs(sum(v for _, v in _rows) - _bp) < 0.5, (sum(v for _, v in _rows), _bp)
+_tr = lambda lab, v, cls="": f'    <tr{cls}><td>{lab}</td><td class="r">{"−" if v < 0 else ""}RM {abs(v):,.0f}</td></tr>'
+roi_rows = "\n".join(_tr(l, v) for l, v in _rows) + "\n" + _tr("Profit a month", _bp, ' class="tot"')
+_dep, _setup = 3.5 * _ls, 500
+_in = _cost["furnishing"] + _dep + _setup
+roi_money = "\n".join([_tr("Furniture", _cost["furnishing"]), _tr("Deposit (3.5 months, refundable)", _dep), _tr("Setup", _setup),
+                       _tr("Money in", _in, ' class="tot"'),
+                       f'    <tr><td>Return a year (12 × profit ÷ money in)</td><td class="r">{12 * _bp / _in:.0%}</td></tr>',
+                       f'    <tr><td>Furniture repaid from cash</td><td class="r">{_cost["furnishing"] / (_bp + _cost["furnishing"] * WEAR / 36):.0f} months</td></tr>'])
+roi_co = "\n".join([_tr("Money called (low-case need + 20%)", SC["ask"]), _tr("Guest income, year 2", SC["gross_y2_p50"]["base"]),
+                    _tr("Operating cash a month, months 22-24", SC["run_rate_p50"]["base"]),
+                    f'    <tr><td>Units running at month 24 (stop rule ended the rest)</td><td class="r">{SC["live_m24_p50"]["base"]:.0f} of {RAISE_UNITS}</td></tr>',
+                    _tr("Cash gain at month 24 (deposits and furniture counted)", SC["base_end_p50"], ' class="tot"'),
+                    f'    <tr><td>Multiple on money called · on RM {RAISE_RM / 1e6:.0f} m</td><td class="r">{(SC["ask"] + SC["base_end_p50"]) / SC["ask"]:.2f}× · {mult("base")}</td></tr>'])
+
 FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furniture"), ("setup", "Setup and stamping"),
              ("overheads", "Staff, software, insurance"), ("marketing", "Marketing"),
              ("operations", "Rent and running costs, less guest income"), ("buffer", "Buffer (20% + rounding)")]
@@ -118,12 +163,15 @@ if SC:
     cont = SC["stress"]["contingency"]
     held = RAISE_RM - SC["ask"] - cont
     assert held >= -1, "the raise must cover the model's need plus the stress contingency"
+    RS = SC["raise"]  # notebook 03 (12 Dec): what the money above the need and contingency is for
+    assert abs(RS["kl_ops"] - SC["ask"]) < 1 and abs(RS["reserve"] + RS["capability"] + RS["jb_option"] - held) < 1, RS
     furn_unit = f["furniture"] / SC["units"]
     # low case furniture a unit: notebook 14's high furnishing cost, an assumption (Airbtics gives RM 6,697-11,894 by size)
     assert abs(furn_unit - A["cost"]["furnishing"][2]) < 1, furn_unit
     lab_of = {"furniture": f"Furniture (RM {furn_unit:,.0f} a unit, assumed)"}
     parts = ([(sum(f.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont, "Stress-test contingency", "#334155")]
-             + ([(held, "Growth reserve (year 3)", "#94a3b8")] if held > 1 else []))
+             + ([(RS["reserve"], "Regulation reserve", "#be123c")] if RS["reserve"] > 1 else [])
+             + [(RS["capability"], "Direct booking, pricing, data", "#64748b"), (RS["jb_option"], "Johor Bahru option (year 2)", "#94a3b8")])
     gross = sum(v for v, _, _ in parts)
     assert abs(gross + f["operations"] - RAISE_RM) < 1
     arcs, legend, at = [], [], 0.0
@@ -163,7 +211,7 @@ fill = {
     "C_M": grab("airbnb_demand.md", r"best model RM (\d+)"),
     "C_R": grab("airbnb_demand.md", r"leave-one-out MAE RM (\d+)"),
     "DRAWS": c(A["n_draws"]),
-    "ML_ASK": ml.group(1), "ML_MAX": ml.group(2), "ML_YES": c(ml_tool["maxYesLease"]),
+    "ML_ASK": ml.group(1), "ML_MAX": ml.group(2), "ML_YES": c(ML_PAY),
     "FURN_B": grab(ana, r"Months to repay furnishing \(RM ([\d,]+)\) at base"),
     "INC_DROP": f"{(1 - (1 + REVENUE) / (1 + SUPPLY)) * 100:.0f}",
     "YP": c(A["yes_units"]["profit"]),
@@ -194,6 +242,10 @@ fill = {
     # policy comparison, typical first year a unit (notebook 14, section G1)
     "G_SCREEN": G1["Screen: YES"], "G_RULE3": G1["Rule: income ≥ 3 × lease"], "G_ALL": G1["Lease every listing"], "SD_BASE_LOSS": f"{SD['shared']['base']['loss_share'] * 100:.0f}",
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
+    "GTM_1": GTM[0][0], "GTM_1N": str(GTM[0][1]), "GTM_2": GTM[1][0], "GTM_2N": str(GTM[1][1]),
+    "SC_JB": f'{SC["raise"]["jb_option"] / 1e6:,.1f}', "SC_CAP": f'{SC["raise"]["capability"] / 1e6:,.1f}',
+    "SHOCK_BASE": f'{SC["shock"]["base_end_p50"] / 1e6:+,.1f}'.replace("-", "−"),
+    "ROI_UNIT": f'{_u["prop_name"]}, {_u["area"]}', "ROI_ROWS": roi_rows, "ROI_MONEY": roi_money, "ROI_CO": roi_co,
     "Y_CK": str(sum(v for a, v in _yes_area.items() if re.search("cheras|kajang", a, re.I))),
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
     "STEPS": "\n".join(f'    <li data-t="{s["t"]}"><b>{i + 1}</b>{s["label"]}</li>' for i, s in enumerate(steps)),
@@ -224,6 +276,6 @@ def render(src, out, fill, unused_ok=(), text=None):
 
 if __name__ == "__main__":
     # CK_BLD_ALL (395 buildings) and LISTINGS_NEED (listings to screen) moved to the pitch script (review round 2)
-    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"CK_BLD_ALL", "LISTINGS_NEED"})
+    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"CK_BLD_ALL", "LISTINGS_NEED", "UNDRAWN", "HELD", "Y_PUCHONG", "Y_RAWANG", "ROI_UNIT", "ROI_ROWS", "ROI_MONEY", "ROI_CO", "SC_CAP"})
     print(f"wrote deck_v3.html ({len(html) / 1024:.0f} KB); rerun outputs present: {rerun}; ask picked: {bool(pick)}")
     print({k: v for k, v in fill.items() if k not in ("STEPS", "LADDER")})

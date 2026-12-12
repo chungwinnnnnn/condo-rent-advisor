@@ -98,6 +98,16 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 .team4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
 .team4 img{display:block;width:100%;height:300px;border-radius:16px;object-fit:cover;object-position:50% 18%;margin-bottom:16px}
 .bk{color:var(--ink2)}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:8px}
+.flow .card{padding:20px 20px;position:relative}
+.flow .card:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:40%;font:800 30px var(--f);color:var(--blue)}
+.flow .step{color:var(--blue);font:800 20px var(--f)}
+.flow .what{font:800 28px/1.15 var(--f);margin:6px 0 8px}
+.flow .t{font-size:19px;line-height:1.35}
+.flow .dec{margin-top:10px;font-size:18px;color:var(--green);font-weight:700}
+table.t2.sm{font-size:22px}table.t2.sm td,table.t2.sm th{padding:9px 12px}
+table.t2 td.r,table.t2 th.r{text-align:right;white-space:nowrap}
+table.t2 tr.tot td{font-weight:800;border-top:3px solid var(--ink2)}
 </style>
 
 <section class="s" data-sec="" id="cover">
@@ -113,7 +123,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
  <div class="kick">Problem</div>
  <h2>Most condos lose money on Airbnb once the rent is paid.</h2>
  <div class="grid" style="grid-template-columns:1.25fr 1fr 1fr;align-items:stretch">
-  <div class="card fade d1"><div class="n xl" style="color:var(--red)">99.5</div><div class="t">in 100 condo listings get a <b>NO</b> from our screen</div></div>
+  <div class="card fade d1"><div class="n xl" style="color:var(--red)">92.9</div><div class="t">in 100 condo listings get a <b>NO</b> from our screen</div></div>
   <div class="card fade d2"><div class="n" style="color:var(--ink2)">−18%</div><div class="t">Airbnb income per listing in 2025: supply +24.8%, revenue +2.05%</div></div>
   <div class="card fade d3" style="border-color:var(--green)"><div class="n" style="color:var(--green)">RM 20 m</div><div class="t">our ask, drawn in stages. Base case: <b>capital repaid from operating cash by month 20</b></div></div>
  </div>
@@ -157,72 +167,99 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 </section>
 
 <section class="s" data-sec="Technology">
+ <div class="kick">Technology · Model Selection</div>
+ <h2 style="font-size:56px">Our model predicts rent best. The simple rule fails on new buildings.</h2>
+ <div class="bars" data-max="505" style="max-width:1300px">
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Rule: area median</div><div><div class="tr" style="height:22px"><i style="background:var(--amber)" data-w="449"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="380"></i></div></div><div class="v" style="font-size:28px">449</div></div>
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Rule: building RM/sq ft</div><div><div class="tr" style="height:22px"><i style="background:var(--amber)" data-w="391"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="175"></i></div></div><div class="v" style="font-size:28px">391</div></div>
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Simple linear</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="505"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="500"></i></div></div><div class="v" style="font-size:28px">505</div></div>
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Multiple linear</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="314"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="285"></i></div></div><div class="v" style="font-size:28px">314</div></div>
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Random forest</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="344"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="207"></i></div></div><div class="v" style="font-size:28px">344</div></div>
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Extra trees</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="359"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="246"></i></div></div><div class="v" style="font-size:28px">359</div></div>
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>LightGBM (chosen)</div><div><div class="tr" style="height:22px"><i style="background:var(--green)" data-w="304"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="201"></i></div></div><div class="v" style="font-size:28px">304</div></div>
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>XGBoost</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="310"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="169"></i></div></div><div class="v" style="font-size:28px">310</div></div>
+    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Neural network</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="341"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="222"></i></div></div><div class="v" style="font-size:28px">341</div></div>
+ </div>
+ <div class="legend" style="font-size:22px"><span style="--c:var(--blue)">hidden buildings (RM a month)</span><span style="--c:#c9d1dd">buildings it learned from</span></div>
+ <div class="src">Cross-validation by building, 5 rounds (reports/sealed_test.md). XGBoost tied LightGBM (RM 310 vs 304); we chose the simplest within one standard error. Sealed set read once for the result and once in a tuning check.</div>
+</section>
+
+<section class="s" data-sec="Technology">
  <div class="kick">Technology · Decision Rule</div>
  <h2 style="font-size:58px">We say YES only when the chance of profit outweighs the cost of a mistake.</h2>
  <div class="grid" style="grid-template-columns:0.85fr 1.15fr;gap:44px;align-items:center">
   <div class="formula fade d1" style="font-size:34px">YES when<br>chance of repaying the furniture<br><span style="color:var(--blue)">&gt; loss ÷ (loss + gain)</span></div>
   <div>
-   <div class="t" style="margin:0 0 14px"><b>Typical first year a unit</b></div>
-   <div class="bars pol" data-max="16418">
-    <div class="br"><div>Our screen (37 units)</div><div class="tr"><i style="background:var(--green)" data-w="239"></i></div><div class="v" style="color:var(--green)">−RM 239</div></div>
-    <div class="br"><div>3× rule (184)</div><div class="tr"><i style="background:var(--amber)" data-w="3609"></i></div><div class="v">−RM 3,609</div></div>
-    <div class="br"><div>Lease every unit (12,752)</div><div class="tr"><i style="background:var(--red)" data-w="16418"></i></div><div class="v" style="color:var(--red)">−RM 16,418</div></div>
+   <div class="t" style="margin:0 0 14px"><b>Expected first year, all units each policy picks</b></div>
+   <div class="bars pol" data-max="116">
+    <div class="br"><div>Our screen (722 units)</div><div class="tr"><i style="background:var(--green)" data-w="116"></i></div><div class="v" style="color:var(--green)">+RM 11.6 m</div></div>
+    <div class="br"><div>3× rule (184)</div><div class="tr"><i style="background:var(--amber)" data-w="35"></i></div><div class="v">+RM 3.5 m</div></div>
+    <div class="br"><div>Lease every unit (12,752)</div><div class="tr"><i style="background:var(--red)" data-w="0"></i></div><div class="v" style="color:var(--red)">−RM 0.2 m</div></div>
    </div>
   </div>
  </div>
- <div class="src">Notebook 14: 4,000 simulated years per unit; a loss at the base case is always NO. Typical year = median, furniture spread over 3 years; an income assumption, not real results.</div>
+ <div class="src">Notebook 14: 4,000 simulated years per unit; a loss at the base case is always NO. Total = units × average year-1 result (furniture over 3 years, 30% sold). The 3× rule earns more per unit but finds a quarter of the units. An income assumption, not real results.</div>
 </section>
 
 <section class="s" data-sec="Business">
  <div class="kick">Unit Economics</div>
  <h2>We make money by paying the owner less, not by charging guests more.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;gap:36px">
-  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Typical Cheras 3-room</b></div><div class="n" style="color:var(--green)">RM 452</div><div class="t">our most (break-even RM 501) against <b>RM 1,487</b> asked, so we walk away</div></div>
-  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="color:var(--green)">+RM 155</div><div class="t">a month after furniture (RM 15,000), repaid in <b>26 months</b></div></div>
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>Typical Cheras 3-room</b></div><div class="n" style="color:var(--green)">RM 919</div><div class="t">our most (break-even RM 919) against <b>RM 1,487</b> asked, so we walk away</div></div>
+  <div class="card fade d2"><div class="t" style="margin:0 0 8px"><b>One YES unit, base case</b></div><div class="n" style="color:var(--green)">+RM 159</div><div class="t">a month after furniture (RM 15,000, 30% sold at the end), repaid in <b>33 months</b></div></div>
  </div>
  <p class="sub fade d3" style="margin-top:30px">Guests pay the market rate. We claim no better nightly price.</p>
- <div class="src">Sources: Deal Desk (offer up to); notebook 14 (break-even lease, YES units; furniture spread over 3 years).</div>
+ <div class="src">Sources: Deal Desk (offer up to); notebook 14 (break-even lease, 722 YES units; lease 10% below asking; cleaning RM 69 a stay, 4 nights a stay; utilities RM 300). Step by step: backup.</div>
 </section>
 
 <section class="s" data-sec="Business">
  <div class="kick">Market and Competition</div>
- <h2>Managers earn a fee on every unit. We carry the loss.</h2>
- <div class="grid" style="grid-template-columns:1fr 1fr;gap:56px;align-items:start">
-  <div class="grid" style="gap:22px">
-   <div class="fade d1"><div class="n" style="font-size:64px;color:var(--ink2)">RM 2.2 bn</div><div class="t" style="margin-top:4px"><b>TAM</b> · holiday homes, Malaysia</div></div>
-   <div class="fade d2"><div class="n" style="font-size:64px;color:var(--blue)">RM 0.84 bn</div><div class="t" style="margin-top:4px"><b>SAM</b> · KL and Selangor</div></div>
-   <div class="fade d3"><div class="n" style="font-size:64px;color:var(--green)">RM 24.9 m</div><div class="t" style="margin-top:4px"><b>SOM</b> · our base-case year-2 guest income, if the screen finds 430 units</div></div>
+ <h2 style="font-size:56px">The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss.</h2>
+ <div class="grid" style="grid-template-columns:440px 1fr 1fr;gap:44px;align-items:center">
+  <svg viewBox="0 0 600 520" style="width:440px;height:381px" aria-label="TAM, SAM and SOM as nested circles, not to scale">
+   <circle class="grow d1" cx="300" cy="260" r="255" fill="color-mix(in srgb,var(--ink2) 14%,transparent)" stroke="var(--ink2)" stroke-width="3"/>
+   <circle class="grow d2" cx="300" cy="340" r="175" fill="color-mix(in srgb,var(--blue) 16%,transparent)" stroke="var(--blue)" stroke-width="3"/>
+   <circle class="grow d3" cx="300" cy="420" r="95" fill="color-mix(in srgb,var(--green) 22%,transparent)" stroke="var(--green)" stroke-width="3"/>
+   <text class="fade d1" x="300" y="80" text-anchor="middle" style="font:800 46px var(--f);fill:var(--ink2)">TAM</text>
+   <text class="fade d2" x="300" y="232" text-anchor="middle" style="font:800 46px var(--f);fill:var(--blue)">SAM</text>
+   <text class="fade d3" x="300" y="436" text-anchor="middle" style="font:800 46px var(--f);fill:var(--green)">SOM</text>
+  </svg>
+  <div class="grid" style="gap:20px">
+   <div class="fade d1"><div class="n" style="font-size:58px;color:var(--ink2)">RM 2.2 bn</div><div class="t" style="margin-top:4px"><b>TAM</b> · holiday homes, Malaysia (71,101)</div></div>
+   <div class="fade d2"><div class="n" style="font-size:58px;color:var(--blue)">RM 0.84 bn</div><div class="t" style="margin-top:4px"><b>SAM</b> · KL and Selangor (27,302)</div></div>
+   <div class="fade d3"><div class="n" style="font-size:58px;color:var(--green)">RM 18.8 m</div><div class="t" style="margin-top:4px"><b>SOM</b> · year-2 guest income, best 430 of our 722 YES units</div></div>
   </div>
-  <ul class="big fade d4">
-   <li><b>About 145 managers</b> run 6,277 KL listings; owners carry the loss</li>
-   <li><b>Hosts</b>: income must be 2.5–3× the rent</li>
-   <li><b style="color:var(--green)">ZZKS</b> prices every unit</li>
+  <ul class="big fade d4" style="font-size:26px">
+   <li><b>About 145 managers</b> run 6,277 KL listings for a fee; owners carry the loss</li>
+   <li><b>Hosts</b> use one rule: income 2.5–3× the rent</li>
+   <li><b style="color:var(--green)">ZZKS</b> prices every unit before we sign</li>
+   <li><b>Next:</b> Johor Bahru, about 7,700 listings, +17% a year; Penang ruled out (new licensing, strata limits)</li>
   </ul>
  </div>
- <div class="src">Sources: DOSM 2025 via RinggitPlus and EdgeProp (SAM: 27,302 homes, DOSM count; revenue = TAM × 27,302 ÷ 71,101, an estimate); notebook 03 (SOM, base case); Airbtics; Truvi.</div>
+ <div class="src">Sources: DOSM 2025 via RinggitPlus and EdgeProp (SAM revenue = TAM × 27,302 ÷ 71,101, an estimate); notebooks 14 and 03 (SOM, base case; 722 YES of 13,534 listings in one month's file); Airbtics; Truvi; AirDNA and bnbcalc (Johor, 2026); NST (Penang by-laws, Aug 2026). Circles not to scale.</div>
 </section>
 
 <section class="s" data-sec="Business">
  <div class="kick">Go-to-market Strategy</div>
- <h2>We start in Puchong and Rawang, where most YES units are.</h2>
+ <h2>We start in Seri Kembangan and Cheras, where most of our best units are.</h2>
  <div class="tl">
-  <div class="card fade d1"><div class="when">Month 0</div><div class="what">First draw</div><div class="t" style="margin:0">10 units, RM 0.46 m</div></div>
-  <div class="card fade d2"><div class="when">Months 1–18</div><div class="what">Sign</div><div class="t" style="margin:0">24 a month: Puchong (13 YES), Rawang (9 YES) first</div></div>
-  <div class="card fade d3"><div class="when">Month 24</div><div class="what">Run</div><div class="t" style="margin:0">234 of 430 still running; the stop rule ended 196</div></div>
-  <div class="card fade d4"><div class="when">Year 3</div><div class="what">Next city</div><div class="t" style="margin:0">only after a separate investor decision</div></div>
+  <div class="card fade d1"><div class="when">Month 0</div><div class="what">Lease</div><div class="t" style="margin:0">first 10 units, RM 0.43 m; more only if months 4 to 6 meet the base case</div></div>
+  <div class="card fade d2"><div class="when">Months 1–18</div><div class="what">Sign</div><div class="t" style="margin:0">24 a month: Seri Kembangan (143) and Cheras (139) first</div></div>
+  <div class="card fade d3"><div class="when">Month 24</div><div class="what">Run</div><div class="t" style="margin:0">247 of 430 still running; the stop rule ended 183</div></div>
+  <div class="card fade d4"><div class="when">Year 2</div><div class="what">Johor Bahru</div><div class="t" style="margin:0">RM 4.4 m option, only if KL meets the base case and investors vote</div></div>
  </div>
- <div class="src">Sources: notebook 14 (37 YES units by area); notebook 03, base case (signing pace an assumption). More draws only if months 4 to 6 meet the base case; the run does not model this gate.</div>
+ <div class="src">Sources: notebook 14 (722 YES units); notebook 03, base case: the best 430 units by market (signing pace an assumption). The run does not model the draw gate.</div>
 </section>
 
 <section class="s" data-sec="Investment">
  <div class="kick">Risks</div>
  <h2>Our biggest risk is one shock that hits every unit.</h2>
  <div class="grid" style="grid-template-columns:1fr 1fr;gap:36px;align-items:stretch">
-  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>If one income level hits all 430 units</b></div><div class="n" style="color:var(--red)">0.77×</div><div class="t">base case; 61% of runs lose and the need rises to RM 17.7 m</div></div>
+  <div class="card fade d1"><div class="t" style="margin:0 0 8px"><b>If one income level hits all 430 units</b></div><div class="n" style="color:var(--red)">0.84×</div><div class="t">base case; 59% of runs lose and the need rises to RM 18.5 m</div></div>
   <div class="card fade d2" style="border-color:var(--green)"><div class="t" style="margin:0 0 8px"><b>Our answer</b></div><div class="n" style="font-size:72px;color:var(--green)">Staged draws</div><div class="t">first 10 units; more only if months 4 to 6 meet the base case</div></div>
  </div>
- <p class="sub fade d3" style="margin-top:30px;font-size:28px">Data cannot show: agreed rents (we have 2023 asking rents), Airbnb income by building, our hosting skill.</p>
- <div class="src">Notebook 16 (one income draw for every unit). The model has no monthly noise, so its stop rule exits only true losers; real exits come later and are sometimes wrong.</div>
+ <p class="sub fade d3" style="margin-top:26px;font-size:26px">If short stays are banned at month 12 and owners hold us to the leases, we re-let by the month: base case ends at RM −2.2 m. Data cannot show agreed rents, income by building or our hosting skill.</p>
+ <div class="src">Notebook 16 (one income draw for every unit); notebook 03 (ban at month 12, monthly lets at 85% of asking). The model has no monthly noise, so its stop rule exits only true losers; real exits come later and are sometimes wrong.</div>
 </section>
 
 <section class="s" data-sec="Investment">
@@ -239,20 +276,21 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 
 <section class="s" data-sec="Investment">
  <div class="kick">Ask</div>
- <h2 style="font-size:58px;margin-bottom:26px">We raise RM 20 million to lease and run 430 condos.</h2>
- <div class="grid" style="grid-template-columns:0.8fr 1.2fr;gap:30px;align-items:stretch">
-  <div class="card fade d1" style="padding:26px 32px;display:flex;flex-direction:column;justify-content:center"><div class="n" style="font-size:72px;color:var(--green)">RM 0.46 m</div><div class="t"><b>first draw</b>, 10 units; the rest in stages</div></div>
-  <div class="card fade d2" style="padding:26px 32px"><div class="t" style="margin:0 0 10px"><b>Return on RM 20 m, month 24</b> · capital repaid from operating cash by month</div>
-   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start">
-    <div><div class="n" style="font-size:56px;color:var(--red)">0.82×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b><br>month 37</div></div>
-    <div><div class="n" style="font-size:56px">1.31×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base</b><br>month 20</div></div>
-    <div><div class="n" style="font-size:56px;color:var(--green)">1.63×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b><br>month 12</div><div class="t" style="margin-top:6px;font-size:18px;color:var(--ink2)">lease 15% below asking, RM 9,000 furniture</div></div>
-    <div><div class="n" style="font-size:56px;color:var(--green)">2.91×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b><br>month 5</div></div>
+ <h2 style="font-size:56px;margin-bottom:22px">We raise RM 20 million to lease and run 430 condos.</h2>
+ <div class="grid" style="grid-template-columns:1.1fr 1fr;align-items:start;gap:30px">
+  <div class="card fade d1" style="padding:22px 30px"><div class="t" style="margin:0 0 4px"><b>Use of funds</b> · RM 20 m committed, called only when needed</div>
+<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of funds, RM 23,018,756 gross"><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#2563eb" style="--p:46.10;stroke-dashoffset:-0.00"><title>Furniture (RM 25,000 a unit, assumed): RM 10,750,000 (47%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0a9a5c" style="--p:3.00;stroke-dashoffset:-46.70"><title>Marketing: RM 828,044 (4%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#7c3aed" style="--p:9.24;stroke-dashoffset:-50.30"><title>Buffer (20% + rounding): RM 2,265,369 (10%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#c27c00" style="--p:4.97;stroke-dashoffset:-60.14"><title>Staff, setup, software, insurance: RM 1,282,400 (6%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0891b2" style="--p:5.45;stroke-dashoffset:-65.71"><title>Deposits (refundable): RM 1,392,942 (6%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#334155" style="--p:4.18;stroke-dashoffset:-71.76"><title>Stress-test contingency: RM 1,100,000 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#64748b" style="--p:3.74;stroke-dashoffset:-76.54"><title>Direct booking, pricing, data: RM 1,000,000 (4%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#94a3b8" style="--p:18.51;stroke-dashoffset:-80.89"><title>Johor Bahru option (year 2): RM 4,400,000 (19%)</title></circle><text x="21" y="20.2" text-anchor="middle" class="pie-n">RM 23.0 m</text><text x="21" y="25" text-anchor="middle" class="pie-l">gross uses</text></svg><ul class="pie-leg"><li><i style="background:#2563eb"></i><span>Furniture (RM 25,000 a unit, assumed)</span><b>RM 10.8 m</b></li><li><i style="background:#0a9a5c"></i><span>Marketing</span><b>RM 0.8 m</b></li><li><i style="background:#7c3aed"></i><span>Buffer (20% + rounding)</span><b>RM 2.3 m</b></li><li><i style="background:#c27c00"></i><span>Staff, setup, software, insurance</span><b>RM 1.3 m</b></li><li><i style="background:#0891b2"></i><span>Deposits (refundable)</span><b>RM 1.4 m</b></li><li><i style="background:#334155"></i><span>Stress-test contingency</span><b>RM 1.1 m</b></li><li><i style="background:#64748b"></i><span>Direct booking, pricing, data</span><b>RM 1.0 m</b></li><li><i style="background:#94a3b8"></i><span>Johor Bahru option (year 2)</span><b>RM 4.4 m</b></li></ul></div><div class="pie-net"><span>Less net guest income</span><b>−RM 3.0 m</b></div><div class="pie-net tot"><span>= Total raise</span><b>RM 20 m</b></div></div>
+  <div class="card fade d2" style="padding:24px 30px"><div class="t" style="margin:0 0 10px"><b>Return on RM 20 m, month 24</b> · capital repaid by month</div>
+   <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:22px 16px;align-items:start">
+    <div><div class="n" style="font-size:60px;color:var(--red)">0.72×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Low</b> · month 48</div></div>
+    <div><div class="n" style="font-size:60px">1.24×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Base</b> · month 20</div></div>
+    <div><div class="n" style="font-size:60px;color:var(--green)">1.41×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Our plan</b> · month 18</div><div class="t" style="margin-top:4px;font-size:18px;color:var(--ink2)">+5 points of occupancy (untested)</div></div>
+    <div><div class="n" style="font-size:60px;color:var(--green)">2.26×</div><div class="t" style="margin-top:4px;font-size:22px"><b>Top quarter</b> · month 6</div></div>
    </div>
+   <div class="t" style="font-size:22px;margin-top:16px">On RM 20 m: low case loses about RM 5.5 m; base case makes about RM 4.8 m. Only the RM 13.5 m for KL is expected to be called; uncalled money stays with investors.</div>
   </div>
  </div>
- <p class="sub fade d3" style="margin-top:26px;font-size:28px">On RM 20 m: low case loses about RM 3.5 m; base case makes about RM 6.1 m.</p>
- <div class="src">Notebook 03: 300 runs a case from today's 37 YES units; no draw gate and no monthly noise, so each case is optimistic. Low case month 37 extrapolated. The RM 7.5 m not called by month 24 (RM 6.6 m growth reserve plus RM 0.9 m contingency) stays with investors and counts as returned. Use of funds: backup.</div>
+ <div class="src">Notebook 03: the best 430 of today's 722 YES units, 300 runs a case; no draw gate and no monthly noise, so each case is optimistic. Need: RM 13.5 m (low case, 90th-percentile need + 20%); stress test RM 1.1 m more. A ban at month 12 needs no extra cash (signing stops, deposits return), so there is no separate reserve. Low case month 48 extrapolated. Lines rounded.</div>
 </section>
 
 <section class="s" data-sec="" id="qa">
@@ -272,29 +310,71 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
 </section>
 
 <section class="s" data-sec="" id="b1">
- <div class="kick bk">Backup · Model Selection</div>
- <h2 style="font-size:56px">Our model predicts rent best. The simple rule fails on new buildings.</h2>
- <div class="bars" data-max="505" style="max-width:1300px">
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Rule: area median</div><div><div class="tr" style="height:22px"><i style="background:var(--amber)" data-w="449"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="380"></i></div></div><div class="v" style="font-size:28px">449</div></div>
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Rule: building RM/sq ft</div><div><div class="tr" style="height:22px"><i style="background:var(--amber)" data-w="391"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="175"></i></div></div><div class="v" style="font-size:28px">391</div></div>
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Simple linear</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="505"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="500"></i></div></div><div class="v" style="font-size:28px">505</div></div>
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Multiple linear</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="314"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="285"></i></div></div><div class="v" style="font-size:28px">314</div></div>
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Random forest</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="344"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="207"></i></div></div><div class="v" style="font-size:28px">344</div></div>
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Extra trees</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="359"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="246"></i></div></div><div class="v" style="font-size:28px">359</div></div>
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>LightGBM (chosen)</div><div><div class="tr" style="height:22px"><i style="background:var(--green)" data-w="304"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="201"></i></div></div><div class="v" style="font-size:28px">304</div></div>
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>XGBoost</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="310"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="169"></i></div></div><div class="v" style="font-size:28px">310</div></div>
-    <div class="br pair" style="grid-template-columns:270px minmax(0,1fr) 110px;font-size:24px;gap:14px"><div>Neural network</div><div><div class="tr" style="height:22px"><i style="background:var(--blue)" data-w="341"></i></div><div class="tr" style="height:8px"><i class="ghost" data-w="222"></i></div></div><div class="v" style="font-size:28px">341</div></div>
- </div>
- <div class="legend" style="font-size:22px"><span style="--c:var(--blue)">hidden buildings (RM a month)</span><span style="--c:#c9d1dd">buildings it learned from</span></div>
- <div class="src">Cross-validation by building, 5 rounds (reports/sealed_test.md). XGBoost tied LightGBM (RM 310 vs 304); we chose the simplest within one standard error. Sealed set read once for the result and once in a tuning check.</div>
+ <div class="kick bk">Backup · Data</div>
+ <h2 style="font-size:56px">Six data sources, each with one job.</h2>
+ <table class="t2 sm">
+  <tr><th>Source</th><th>What it is</th><th>Its one job</th></tr>
+  <tr><td><b>mudah.my listings</b> (Kaggle, CC BY 4.0)</td><td>19,991 rent listings, KL and Selangor, March 2023; 13,592 after removing re-posts</td><td>Long-term rent model and the lease we would pay</td></tr>
+  <tr><td><b>AirROI market pages</b></td><td>27 Airbnb markets to Oct 2026: income, nightly rate, occupancy, season</td><td>Airbnb income for each area</td></tr>
+  <tr><td><b>DOSM consumer price index</b></td><td>Rents paid since March 2023; hotel and holiday prices</td><td>Raise 2023 rents to 2026 (+6.2%); outlook</td></tr>
+  <tr><td><b>OpenStreetMap</b></td><td>Area centre points, rail lines and stations</td><td>Match areas to Airbnb markets; distance to the city centre; map</td></tr>
+  <tr><td><b>City cross-check</b></td><td>AirDNA, Airbtics, bnbcalc figures for KL</td><td>Low and high Airbnb demand band</td></tr>
+  <tr><td><b>Cited costs</b></td><td>Airbnb fee, cleaning, tariffs, internet, deposits, furniture; length of stay</td><td>Every cost line in the profit</td></tr>
+ </table>
+ <div class="src">data/README.md and reports/secondary_data.md. No listing site was scraped. Market sizing uses DOSM holiday-homes counts (2025).</div>
 </section>
 
 <section class="s" data-sec="" id="b2">
- <div class="kick bk">Backup · Use of Funds</div>
- <h2 style="font-size:56px">Where the RM 20 million goes (430 units, low case).</h2>
- <div class="card" style="padding:24px 32px;max-width:1100px">
-<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of funds, RM 24,524,349 gross"><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#2563eb" style="--p:43.23;stroke-dashoffset:-0.00"><title>Furniture (RM 25,000 a unit, assumed): RM 10,750,000 (44%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0a9a5c" style="--p:4.29;stroke-dashoffset:-43.83"><title>Marketing: RM 1,198,824 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#7c3aed" style="--p:7.98;stroke-dashoffset:-48.72"><title>Buffer (20% + rounding): RM 2,103,374 (9%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#c27c00" style="--p:4.63;stroke-dashoffset:-57.30"><title>Staff, setup, software, insurance: RM 1,282,400 (5%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#0891b2" style="--p:6.29;stroke-dashoffset:-62.53"><title>Deposits (refundable): RM 1,689,750 (7%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#334155" style="--p:3.07;stroke-dashoffset:-69.42"><title>Stress-test contingency: RM 900,000 (4%)</title></circle><circle r="15.915" cx="21" cy="21" pathLength="100" stroke="#94a3b8" style="--p:26.31;stroke-dashoffset:-73.09"><title>Growth reserve (year 3): RM 6,600,000 (27%)</title></circle><text x="21" y="20.2" text-anchor="middle" class="pie-n">RM 24.5 m</text><text x="21" y="25" text-anchor="middle" class="pie-l">gross uses</text></svg><ul class="pie-leg"><li><i style="background:#2563eb"></i><span>Furniture (RM 25,000 a unit, assumed)</span><b>RM 10.8 m</b></li><li><i style="background:#0a9a5c"></i><span>Marketing</span><b>RM 1.2 m</b></li><li><i style="background:#7c3aed"></i><span>Buffer (20% + rounding)</span><b>RM 2.1 m</b></li><li><i style="background:#c27c00"></i><span>Staff, setup, software, insurance</span><b>RM 1.3 m</b></li><li><i style="background:#0891b2"></i><span>Deposits (refundable)</span><b>RM 1.7 m</b></li><li><i style="background:#334155"></i><span>Stress-test contingency</span><b>RM 0.9 m</b></li><li><i style="background:#94a3b8"></i><span>Growth reserve (year 3)</span><b>RM 6.6 m</b></li></ul></div><div class="pie-net"><span>Less net guest income</span><b>−RM 4.5 m</b></div><div class="pie-net tot"><span>= Total raise</span><b>RM 20 m</b></div></div>
- <div class="src">Notebook 03, low case. Furniture a unit is our assumption (Airbtics gives RM 6,697 to 11,894 by size). The growth reserve stays uncalled until year 3. Lines rounded.</div>
+ <div class="kick bk">Backup · Model Flow</div>
+ <h2 style="font-size:56px">From a listing to a YES: six steps, one decision each.</h2>
+ <div class="flow">
+  <div class="card"><div class="step">1 · Clean</div><div class="what">Listings</div><div class="t">Remove re-posts before any split; seal 20% of buildings</div><div class="dec">13,592 listings kept</div></div>
+  <div class="card"><div class="step">2 · Rent</div><div class="what">Model ladder</div><div class="t">Rules → linear → forests → boosting → neural net, tested by building</div><div class="dec">LightGBM: RM 223 vs RM 283</div></div>
+  <div class="card"><div class="step">3 · Hunt</div><div class="what">Price edge</div><div class="t">Logistic → forest → boosting: is a listing under-priced?</div><div class="dec">Forest, AUC 0.69 vs 0.49: ranks viewings</div></div>
+  <div class="card"><div class="step">4 · Income</div><div class="what">Airbnb demand</div><div class="t">Regression on distance and rents vs the market average</div><div class="dec">No model won: market median kept</div></div>
+  <div class="card"><div class="step">5 · Decide</div><div class="what">Screen</div><div class="t">4,000 simulated years a unit; YES if chance &gt; loss ÷ (loss + gain) and profit ≥ 0</div><div class="dec">722 YES of 13,534</div></div>
+  <div class="card"><div class="step">6 · Money</div><div class="what">Company</div><div class="t">Best 430 units, 300 runs a case; low, base, plan, top quarter</div><div class="dec">Base 1.24× on RM 20 m</div></div>
+ </div>
+ <p class="sub" style="margin-top:28px;font-size:26px">Each step was kept only if it beat a simple rule on data it never saw. Where none did, we kept the simple rule.</p>
+ <div class="src">Notebooks 01-09 (rent), 12 (price edge), 13 (demand), 14 (screen), 03 and 16 (money). Decisions: docs/decisions.md.</div>
+</section>
+
+<section class="s" data-sec="" id="b4">
+ <div class="kick bk">Backup · ROI Step by Step</div>
+ <h2 style="font-size:54px">One typical unit, then the company.</h2>
+ <div class="grid" style="grid-template-columns:1.05fr 1fr;gap:34px;align-items:start">
+  <div><div class="t" style="margin:0 0 6px"><b>Taman Desa Cheras, Cheras</b> (median of the best 430), a month</div>
+   <table class="t2 sm">
+    <tr><td>Guest income (market median, 2 bedrooms)</td><td class="r">RM 2,179</td></tr>
+    <tr><td>Airbnb host fee (15.5%)</td><td class="r">−RM 338</td></tr>
+    <tr><td>Maintenance (3%)</td><td class="r">−RM 65</td></tr>
+    <tr><td>Cleaning (RM 69 a stay, 4 nights a stay)</td><td class="r">−RM 176</td></tr>
+    <tr><td>Utilities</td><td class="r">−RM 300</td></tr>
+    <tr><td>Internet</td><td class="r">−RM 89</td></tr>
+    <tr><td>Furniture used up (RM 15,000, 36 months, 30% sold)</td><td class="r">−RM 292</td></tr>
+    <tr><td>Lease (asking RM 743, we pay 90%)</td><td class="r">−RM 669</td></tr>
+    <tr class="tot"><td>Profit a month</td><td class="r">RM 250</td></tr>
+   </table></div>
+  <div><div class="t" style="margin:0 0 6px"><b>Money in and return</b></div>
+   <table class="t2 sm">
+    <tr><td>Furniture</td><td class="r">RM 15,000</td></tr>
+    <tr><td>Deposit (3.5 months, refundable)</td><td class="r">RM 2,342</td></tr>
+    <tr><td>Setup</td><td class="r">RM 500</td></tr>
+    <tr class="tot"><td>Money in</td><td class="r">RM 17,842</td></tr>
+    <tr><td>Return a year (12 × profit ÷ money in)</td><td class="r">17%</td></tr>
+    <tr><td>Furniture repaid from cash</td><td class="r">28 months</td></tr>
+   </table>
+   <div class="t" style="margin:16px 0 6px"><b>Company, 430 units, base case</b></div>
+   <table class="t2 sm">
+    <tr><td>Money called (low-case need + 20%)</td><td class="r">RM 13,500,000</td></tr>
+    <tr><td>Guest income, year 2</td><td class="r">RM 18,815,312</td></tr>
+    <tr><td>Operating cash a month, months 22-24</td><td class="r">RM 672,096</td></tr>
+    <tr><td>Units running at month 24 (stop rule ended the rest)</td><td class="r">247 of 430</td></tr>
+    <tr class="tot"><td>Cash gain at month 24 (deposits and furniture counted)</td><td class="r">RM 4,786,815</td></tr>
+    <tr><td>Multiple on money called · on RM 20 m</td><td class="r">1.35× · 1.24×</td></tr>
+   </table></div>
+ </div>
+ <div class="src">Notebook 14 (unit; base costs, lease 10% below asking) and notebook 03 (company; staff RM 3,000 per 25 units, software and insurance RM 300, marketing 7%, stop rule). Lines rounded.</div>
 </section>
 
 <section class="s" data-sec="" id="b3">
@@ -305,7 +385,7 @@ table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2
   <tr><td>Asking rents from 2023, not agreed rents</td><td>Raised 6.2% by the price index; we walk away above our offer</td></tr>
   <tr><td>Airbnb income by area, not by building</td><td>Hand check of each building's Airbnb listings before signing</td></tr>
   <tr><td>Bans and council rules; Selangor's cap is under review</td><td>Petaling Jaya rule in the screen; written consent before signing</td></tr>
-  <tr><td>37 YES units in only 25 buildings: one ban hits several</td><td>Grow only as new listing files add YES buildings</td></tr>
+  <tr><td>722 YES units in only 305 buildings: one ban hits several</td><td>Grow only as new listing files add YES buildings</td></tr>
   <tr><td>Our hosting may be average, not top-quarter</td><td>Stop rule: leave after 3 months in a row below break-even</td></tr>
  </table>
  <div class="src">Sources: The Star (Jan 2026) on the Selangor cap; notebook 14.</div>
