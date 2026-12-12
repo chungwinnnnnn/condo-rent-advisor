@@ -1,0 +1,15 @@
+{
+ "made_by": "notebooks/14_arbitrage_screen.py (section H)",
+ "listings": 13534,
+ "yes": {
+  "12 Dec base": 705,
+  "revert cleaning": 349,
+  "revert nights a stay (4 -> 2.5 nights)": 390,
+  "revert utilities": 619,
+  "revert internet": 694,
+  "revert furniture resale": 423,
+  "revert lease 10% below asking": 504,
+  "revert all six at once": 35,
+  "3 nights a stay (sensitivity)": 521
+ }
+}
