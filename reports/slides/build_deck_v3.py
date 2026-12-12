@@ -71,6 +71,9 @@ for name, learned, hidden in lad:
                 f'<div><div class="tr" style="height:22px"><i style="background:{col}" data-w="{num(hidden):.0f}"></i></div>'
                 f'<div class="tr" style="height:8px"><i class="ghost" data-w="{num(learned):.0f}"></i></div></div><div class="v" style="font-size:28px">{hidden}</div></div>')
 
+G1 = {k: v.lstrip("-") for k, v in re.findall(r"^\| (Screen: YES|Rule: income ≥ 3 × lease|Lease every listing) \| [\d,]+ \| \d+% \| (-[\d,]+) \|",
+    ana_txt.split("### G1")[1].split("### G2")[0], re.M)}
+assert len(G1) == 3, G1
 seal = re.search(r"Development data: ([\d,]+) listings in ([\d,]+) buildings\. \*\*Sealed: ([\d,]+) listings in ([\d,]+) buildings",
                  (R / "sealed_test.md").read_text())
 w200 = lambda name: grab("sealed_test.md", rf"\| {re.escape(name)} \| RM [\d,]+ \| RM [\d,]+ \| (\d+)% \|")
@@ -105,17 +108,22 @@ FUND_ROWS = [("deposits", "Lease deposits (refundable)"), ("furniture", "Furnitu
              ("operations", "Rent and running costs, less guest income"), ("buffer", "Buffer (20% + rounding)")]
 # Use of funds as a donut. A pie cannot show a negative part, so the slices are the gross uses of cash and the
 # guest income that offsets rent and running costs is shown under the chart, down to the raise.
+# the furniture label gets the per-unit figure below
 PIE = [("furniture", "Furniture", "#2563eb"), ("marketing", "Marketing", "#0a9a5c"), ("buffer", "Buffer (20% + rounding)", "#7c3aed"),
-       ("overheads", "Staff, software, insurance", "#c27c00"), ("deposits", "Deposits (refundable)", "#0891b2"),
-       ("setup", "Setup and stamping", "#db2777")]  # colour order checked with the dataviz validator (light, CVD)
+       ("overheads", "Staff, setup, software, insurance", "#c27c00"), ("deposits", "Deposits (refundable)", "#0891b2")]
+PIE_MERGE = {"overheads": ("overheads", "setup")}  # setup (1%) shown with staff and software, so the legend is shorter  # colour order checked with the dataviz validator (light, CVD)
 if SC:
     f = SC["funds"]
     assert abs(sum(f[k] for k, _ in FUND_ROWS) - SC["ask"]) < 1, "use of funds must add up to the model's ask"
     cont = SC["stress"]["contingency"]
     held = RAISE_RM - SC["ask"] - cont
     assert held >= -1, "the raise must cover the model's need plus the stress contingency"
-    parts = ([(f.get(k, 0.0), lab, col) for k, lab, col in PIE] + [(cont, "Contingency: stress test", "#334155")]
-             + ([(held, "Held for growth", "#94a3b8")] if held > 1 else []))
+    furn_unit = f["furniture"] / SC["units"]
+    # low case furniture a unit: notebook 14's high furnishing cost, an assumption (Airbtics gives RM 6,697-11,894 by size)
+    assert abs(furn_unit - A["cost"]["furnishing"][2]) < 1, furn_unit
+    lab_of = {"furniture": f"Furniture (RM {furn_unit:,.0f} a unit, assumed)"}
+    parts = ([(sum(f.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont, "Stress-test contingency", "#334155")]
+             + ([(held, "Growth reserve (year 3)", "#94a3b8")] if held > 1 else []))
     gross = sum(v for v, _, _ in parts)
     assert abs(gross + f["operations"] - RAISE_RM) < 1
     arcs, legend, at = [], [], 0.0
@@ -123,16 +131,16 @@ if SC:
         p = v / gross * 100
         arcs.append(f'<circle r="15.915" cx="21" cy="21" pathLength="100" stroke="{col}" style="--p:{max(p - .6, .3):.2f};'
                     f'stroke-dashoffset:{-at:.2f}"><title>{lab}: RM {v:,.0f} ({p:.0f}%)</title></circle>')
-        legend.append(f'<li><i style="background:{col}"></i><span>{lab}</span><b>RM {v / 1e6:,.1f} m</b><em>{p:.0f}%</em></li>')
+        legend.append(f'<li><i style="background:{col}"></i><span>{lab}</span><b>RM {v / 1e6:,.1f} m</b></li>')  # shares are in the slice tooltips
         at += p
     net = f["operations"]
     funds = (f'<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of funds, RM {c(gross)} gross">'
              + "".join(arcs) + f'<text x="21" y="20.2" text-anchor="middle" class="pie-n">RM {gross / 1e6:,.1f} m</text>'
-             f'<text x="21" y="25" text-anchor="middle" class="pie-l">used and held</text></svg>'
+             f'<text x="21" y="25" text-anchor="middle" class="pie-l">gross uses</text></svg>'
              f'<ul class="pie-leg">{"".join(legend)}</ul></div>'
-             f'<div class="pie-net"><span>Less guest income, net of rent and running costs</span>'
+             f'<div class="pie-net"><span>Less net guest income</span>'
              f'<b>{"−" if net < 0 else "+"}RM {abs(net) / 1e6:,.1f} m</b></div>'
-             f'<div class="pie-net tot"><span>Total raise</span><b>RM {RAISE_RM / 1e6:,.0f} m</b></div>')
+             f'<div class="pie-net tot"><span>= Total raise</span><b>RM {RAISE_RM / 1e6:,.0f} m</b></div>')
 else:
     funds = f'<div class="pie-net tot"><span>Use of funds</span><b>{PEND}</b></div>'
 
@@ -163,7 +171,7 @@ fill = {
     "PLAN_UNIT": plan_unit,
     "YES": c(cnt["YES"]), "YES_B": str(A["yes_units"]["buildings"]),
     # TAM RM 2.2 bn and 71,101 homes, SAM 27,302 homes in KL + Selangor (DOSM); SAM revenue pro rata by homes
-    "SAM_RM": f"{2.2e9 * 27302 / 71101 / 1e9:.2f} bn",
+    "SAM_RM": f"{2.2e9 * (19095 + 8207) / 71101 / 1e9:.2f} bn",  # DOSM count: Selangor 19,095 + KL 8,207 = 27,302 homes
     # SOM (12 Dec): guest income of the 430-unit plan in months 13-24, base case, median run (notebook 03)
     "SOM_RM": f'RM {SC["gross_y2_p50"]["base"] / 1e6:,.1f} m',
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
@@ -181,7 +189,10 @@ fill = {
     "LIVE24": f"{SC['live_m24_p50']['base']:.0f}",
     "UNDRAWN": f"{(RAISE_RM - SC['ask']) / 1e6:,.1f}",
     **{f"PB_{k.upper()}": f"{SC['payback'][k]['p50']:.0f}" for k in ("low", "base", "plan", "high")},
-    "SD_BASE": f"{SD['shared']['base']['mult20_p50']:.2f}×", "SD_BASE_LOSS": f"{SD['shared']['base']['loss_share'] * 100:.0f}",
+    "SD_BASE": f"{SD['shared']['base']['mult20_p50']:.2f}×", "SD_ASK": f"{SD['shared']['ask'] / 1e6:,.1f}",
+    "HELD": f"{held / 1e6:,.1f}", "ASK10": f"{curve['10']['ask'] / 1e6:,.2f}",
+    # policy comparison, typical first year a unit (notebook 14, section G1)
+    "G_SCREEN": G1["Screen: YES"], "G_RULE3": G1["Rule: income ≥ 3 × lease"], "G_ALL": G1["Lease every listing"], "SD_BASE_LOSS": f"{SD['shared']['base']['loss_share'] * 100:.0f}",
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
     "Y_CK": str(sum(v for a, v in _yes_area.items() if re.search("cheras|kajang", a, re.I))),
     "M_LOW": mult("low"), "M_BASE": mult("base"), "M_PLAN": mult("plan"), "M_HIGH": mult("high"),
@@ -189,18 +200,29 @@ fill = {
 }
 
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
-html = (D / "deck_v3_src.html").read_text()
-for key, v in fill.items():
-    tok = f"__{key}__"
-    assert tok in html, tok
-    html = html.replace(tok, v)
-html = (html.replace("__VIDEO__", "data:video/mp4;base64," + b64(D / "tool_demo.mp4"))
-        .replace("__POSTER__", "data:image/jpeg;base64," + b64(D / "tool_demo_poster.jpg")))
-for k in ("zane", "kaiden", "sean", "zakri"):  # photos from the class biotable, cropped to head and shoulders
-    html = html.replace(f"__PH_{k.upper()}__", "data:image/jpeg;base64," + b64(D / "team" / f"{k}.jpg"))  # team's logo animation, audio removed
-html = html.replace("__LOGO__", "data:image/png;base64," + b64(ROOT / "tool" / "zzks_logo.png"))
-left = re.findall(r"__[A-Z0-9_]+__", html)
-assert not left, f"unfilled placeholders: {left}"
-(D / "deck_v3.html").write_text(html)
-print(f"wrote deck_v3.html ({len(html) / 1024:.0f} KB); rerun outputs present: {rerun}; ask picked: {bool(pick)}")
-print({k: v for k, v in fill.items() if k not in ("STEPS", "LADDER")})
+
+
+def render(src, out, fill, unused_ok=()):
+    """Fill src's __PLACEHOLDERS__ from fill, embed media, check nothing is left, write out. Deck v4 reuses this."""
+    html = src.read_text()
+    for key, v in fill.items():
+        tok = f"__{key}__"
+        assert tok in html or key in unused_ok, tok
+        html = html.replace(tok, v)
+    if "__VIDEO__" in html:
+        html = (html.replace("__VIDEO__", "data:video/mp4;base64," + b64(D / "tool_demo.mp4"))
+                .replace("__POSTER__", "data:image/jpeg;base64," + b64(D / "tool_demo_poster.jpg")))
+    for k in ("zane", "kaiden", "sean", "zakri"):  # photos from the class biotable, cropped to head and shoulders
+        html = html.replace(f"__PH_{k.upper()}__", "data:image/jpeg;base64," + b64(D / "team" / f"{k}.jpg"))
+    html = html.replace("__LOGO__", "data:image/png;base64," + b64(ROOT / "tool" / "zzks_logo.png"))
+    left = re.findall(r"__[A-Z0-9_]+__", html)
+    assert not left, f"unfilled placeholders: {left}"
+    out.write_text(html)
+    return html
+
+
+if __name__ == "__main__":
+    # CK_BLD_ALL (395 buildings) and LISTINGS_NEED (listings to screen) moved to the pitch script (review round 2)
+    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"CK_BLD_ALL", "LISTINGS_NEED"})
+    print(f"wrote deck_v3.html ({len(html) / 1024:.0f} KB); rerun outputs present: {rerun}; ask picked: {bool(pick)}")
+    print({k: v for k, v in fill.items() if k not in ("STEPS", "LADDER")})

@@ -61,7 +61,7 @@ ASSUME = {
     "gate_band": 0.20,                         # tranche-2 gate: revenue within +/-20% of the tool's forecast
     "seed_buffer": 0.20,                       # seed = 90th-percentile maximum cash need (low case) + 20%
     "plan_lease": 0.85,                        # our plan: lease signed 15% below asking (max-lease offer; untested)
-    "plan_cleaning": 69,                       # AirROI median cleaning fee, company-run listings (search result; to check)
+    "plan_cleaning": 69,                       # AirROI KL management companies page: median cleaning fee of company-run KL listings, Dec 2025-Nov 2026 (checked 12 Dec)
     "sign_per_month": 2,                       # assumption: units signed and live per month
     "units_per_coordinator": 25,               # vendor heuristic: 20-35 units per coordinator (Smoobu, Hostfully)
     "marketing_share": 0.07,                   # scale run: marketing at 7% of guest income (SBA 7-8% for firms under $5m, via Buildium)
