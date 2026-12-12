@@ -68,9 +68,9 @@ We raise RM 20 million to lease and run 430 condos. The first draw is RM 0.46 mi
 ## Q&A lines (backup slides 14 to 16 support them)
 - "How good is the model, exactly?" Backup 14: nine methods on hidden buildings; LightGBM RM 304 a month, XGBoost RM 310, the building rule RM 391. The sealed set was read once for the result and once in a tuning check, so its result is slightly optimistic.
 - "Where does the money go?" Backup 15: low case, RM 24.5 m of uses less RM 4.5 m net guest income = RM 20 m. Furniture at RM 25,000 a unit is our high-end assumption (Airbtics gives RM 6,697 to 11,894). The RM 6.6 m growth reserve stays uncalled until year 3.
-- "What else can go wrong?" Backup 16: 2023 asking rents, area-level Airbnb income, council bans and the Selangor cap under review, 37 YES units in 25 buildings, average hosting.
+- "What else can go wrong?" Backup 16: 2023 asking rents, area-level Airbnb income, council bans and the Selangor cap under review, 722 YES units in 305 buildings, average hosting.
 - "Why is the low case not lower than 0.82×?" Slide 11 footnote: the RM 7.5 m not called by month 24 (RM 6.6 m growth reserve plus RM 0.9 m contingency) stays with investors and counts as returned.
-- "Is there a smaller start?" A 2-unit pilot (RM 0.14 m, in the proposal). Neither the 10-unit gate nor the pilot is modelled in the 430-unit run.
+- "Is there a smaller start?" The first stage is 10 units for RM 0.43 m; more is called only if months 4 to 6 meet the base case. The gate is not modelled in the 430-unit run.
 - "How many listings do you need to screen?" About 157,000 for 430 units at today's YES rate (3 in 1,000).
 
 ## To add in the full update (Sean, 12 Dec)
