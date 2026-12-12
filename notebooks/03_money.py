@@ -401,12 +401,13 @@ def company_gated(s1, rest, case, rng, target, pace=None, mkt=0.0, dm=1.0, shock
 
 
 def payback_month(x):
-    """Month when cumulative operating cash (deposits and furniture still held) is back to zero after its low point.
+    """Month when cumulative operating cash (deposits and furniture still held) is back to zero for good, i.e. the month
+    after its last month below zero (review round 5: with the gate, cash dips twice, at Stage 1 and again in the scale-up;
+    the first recovery is not payback of the money called; for a single dip this is the same month as before).
     Past month 24, extrapolated at the run rate of months 22-24 (assumption: leases renew on the same terms)."""
-    k = int(np.argmin(x["cum"]))
-    hit = np.where(x["cum"][k:] >= 0)[0]
-    if len(hit):
-        return float(k + hit[0] + 1)
+    neg = np.where(x["cum"] < 0)[0]
+    if x["cum"][-1] >= 0:
+        return float(neg[-1] + 2) if len(neg) else 1.0
     return float(H + -x["cum"][-1] / x["run_rate"]) if x["run_rate"] > 0 else float("inf")
 
 
