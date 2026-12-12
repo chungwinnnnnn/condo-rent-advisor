@@ -164,14 +164,16 @@ if SC:
     held = RAISE_RM - SC["ask"] - cont
     assert held >= -1, "the raise must cover the model's need plus the stress contingency"
     RS = SC["raise"]  # notebook 03 (12 Dec): what the money above the need and contingency is for
-    assert abs(RS["kl_ops"] - SC["ask"]) < 1 and abs(RS["reserve"] + RS["capability"] + RS["jb_option"] - held) < 1, RS
+    assert abs(RS["kl_ops"] - SC["ask"]) < 1 and abs(RS["reserve"] + RS["capability"] + RS.get("extension", 0) + RS["jb_option"] - held) < 1, RS
     furn_unit = f["furniture"] / SC["units"]
     # low case furniture a unit: notebook 14's high furnishing cost, an assumption (Airbtics gives RM 6,697-11,894 by size)
     assert abs(furn_unit - A["cost"]["furnishing"][2]) < 1, furn_unit
     lab_of = {"furniture": f"Furniture (RM {furn_unit:,.0f} a unit, assumed)"}
     parts = ([(sum(f.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont, "Stress-test contingency", "#334155")]
              + ([(RS["reserve"], "Regulation reserve", "#be123c")] if RS["reserve"] > 1 else [])
-             + [(RS["capability"], "Direct booking, pricing, data", "#64748b"), (RS["jb_option"], "Johor Bahru option (year 2)", "#94a3b8")])
+             + [(RS["capability"], "Direct booking, pricing, data", "#64748b")]
+             + ([(RS["extension"], f"Extension to {SC['extension']['units']} units (gated)", "#0f766e")] if RS.get("extension", 0) > 1 else [])
+             + [(RS["jb_option"], "Johor Bahru option (year 2)", "#94a3b8")])
     gross = sum(v for v, _, _ in parts)
     assert abs(gross + f["operations"] - RAISE_RM) < 1
     arcs, legend, at = [], [], 0.0
@@ -243,7 +245,7 @@ fill = {
     "G_SCREEN": G1["Screen: YES"], "G_RULE3": G1["Rule: income ≥ 3 × lease"], "G_ALL": G1["Lease every listing"], "SD_BASE_LOSS": f"{SD['shared']['base']['loss_share'] * 100:.0f}",
     "Y_PUCHONG": str(_yes_area.get("Puchong", 0)), "Y_RAWANG": str(_yes_area.get("Rawang", 0)),
     "GTM_1": GTM[0][0], "GTM_1N": str(GTM[0][1]), "GTM_2": GTM[1][0], "GTM_2N": str(GTM[1][1]),
-    "SC_JB": f'{SC["raise"]["jb_option"] / 1e6:,.1f}', "SC_CAP": f'{SC["raise"]["capability"] / 1e6:,.1f}',
+    "SC_JB": f'{SC["raise"]["jb_option"] / 1e6:,.1f}', "SC_EXT": f'{SC["raise"].get("extension", 0) / 1e6:,.1f}', "EXT_UNITS": str(SC.get("extension", {}).get("units", "")), "SC_CAP": f'{SC["raise"]["capability"] / 1e6:,.1f}',
     "SHOCK_BASE": (("a loss of" if SC["shock"]["base_end_p50"] < 0 else "a gain of") + f' RM {abs(SC["shock"]["base_end_p50"]) / 1e6:,.1f}'),
     "ROI_UNIT": f'{_u["prop_name"]}, {_u["area"]}', "ROI_ROWS": roi_rows, "ROI_MONEY": roi_money, "ROI_CO": roi_co,
     "Y_CK": str(sum(v for a, v in _yes_area.items() if re.search("cheras|kajang", a, re.I))),

@@ -67,7 +67,7 @@ ASSUME = {
     "marketing_share": 0.07,                   # scale run: marketing at 7% of guest income (SBA 7-8% for firms under $5m, via Buildium)
     "marketing_share_stress": 0.10,            # stress: 10% of revenue, "best practice" for a short-term rental company (The Lodge newsletter)
     "demand_stress": 1.0205 / 1.248,           # stress: income per listing if supply +24.8% and revenue +2.05% repeat (Airbtics 2025)
-    "pace_stress": 18,                         # stress: leases signed a month, all 430 live by month 24 (assumption)
+    "pace_stress": 18,                         # stress: leases signed a month, all units live by month 24 (assumption)
 }
 PLAN = dict(demand="p50", lease=tuple(A["neg"]), costs="plan", ramp=False, founders=False, occ=ASSUME["plan_occ_points"])
 CASES = {
@@ -367,12 +367,13 @@ else:
     ax.set_title("Pilot cash: 5 units in two tranches (excludes deposits and furniture coming back)", fontsize=10)
     ax.legend(fontsize=8, frameon=False); ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout(); fig.savefig(ROOT / "reports" / "figures" / "pilot_cumulative_cash.png")
-# ------------------------------------------------------------------ scale run: 430 units (added 10 Dec, team decision)
+# ------------------------------------------------------------------ scale run: SCALE_UNITS units (added 10 Dec; 300 from 12 Dec)
 # The team raises RM 20 m, about 430 units at the 10-unit model's cash per unit. Today's screen has only 37 YES units, so
 # each run draws 430 units WITH REPLACEMENT from them: it assumes that the YES units found in future listing files look
 # like today's YES units (all 37, not only the best). Units sign at SCALE_PACE a month (assumption), so all are live by
 # month 18. Staff grow with units (1 coordinator per 25). Own generator, so every number above stays the same.
-SCALE_UNITS, SCALE_PACE = 430, 24
+SCALE_UNITS, SCALE_PACE = 300, 24   # 12 Dec (Sean: agent's judgement): profit at month 24 peaks near 300; 301-430 are a gated extension (below)
+EXT_UNITS = 430
 N_SCALE = 30 if FAST else 300
 rng_s = np.random.default_rng(SEED + SCALE_UNITS)
 say("", f"## Scale run: {SCALE_UNITS} units (added 10 Dec; {N_SCALE:,} runs per case)", "",
@@ -408,6 +409,23 @@ scale_out = dict(units=SCALE_UNITS, pace=SCALE_PACE, runs=N_SCALE, ask=ask_s,
                  base_run_rate_p50=float(q([x["run_rate"] for x in res_s["base"]], 50)),
                  marketing_share=ASSUME["marketing_share"], stress=stress_out)
 
+# Extension (added 12 Dec): units 301-430 are funded but called only if the first SCALE_UNITS run above plan. Same
+# model on the best EXT_UNITS; extension money = its ask minus the 300-unit ask; its value in each case = median cash
+# at month 24 with EXT_UNITS minus with SCALE_UNITS. Own generator, so every number above stays the same.
+POOL_X = Y.sort_values("profit_shrunk", ascending=False).head(EXT_UNITS).reset_index(drop=True)
+rng_e = np.random.default_rng(SEED + EXT_UNITS)
+res_e = {c: [company(POOL_X.iloc[rng_e.permutation(len(POOL_X))].reset_index(drop=True), case, rng_e, pace=SCALE_PACE,
+                     mkt=ASSUME["marketing_share"]) for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
+ask_e = float(np.ceil(q([x["need"] for x in res_e["low"]], 90) * (1 + ASSUME["seed_buffer"]) / 100_000) * 100_000)
+scale_out["extension"] = dict(units=EXT_UNITS, ask=ask_e, extra=ask_e - ask_s,
+                              **{f"{c}_end_p50": float(q([x["end"] for x in res_e[c]], 50)) for c in CURVE_CASES},
+                              **{f"{c}_gain": float(q([x["end"] for x in res_e[c]], 50) - scale_out[f"{c}_end_p50"]) for c in CURVE_CASES},
+                              **{f"{c}_mult_on_ask": float(q([(ask_e + x["end"]) / ask_e for x in res_e[c]], 50)) for c in CURVE_CASES})
+say("", f"## Extension to {EXT_UNITS} units (added 12 Dec; {N_SCALE} runs a case)", "",
+    f"Ask for the best {EXT_UNITS}: RM {ask_e:,.0f} (RM {ask_e - ask_s:,.0f} more than for {SCALE_UNITS}). Change in median cash "
+    f"at month 24 from units {SCALE_UNITS + 1}-{EXT_UNITS}: " + "; ".join(f"{c} RM {scale_out['extension'][c + '_gain']:+,.0f}" for c in CURVE_CASES)
+    + ". The extension is called only if the first units run above the plan case.")
+
 # Regulation shock (added 12 Dec, Sean: size a lease reserve, not a guess). At month SHOCK_M short stays are banned in
 # every unit (e.g. a state cap or building bans; costs.md regulation list). Owners hold us to the 24-month leases, so
 # each live unit is re-let furnished by the month at a share of its asking rent until month 24, and no new leases are
@@ -422,13 +440,14 @@ need_r90 = q([x["need"] for x in res_r["low"]], 90)
 reserve = max(float(np.ceil((need_r90 * (1 + ASSUME["seed_buffer"]) - ask_s) / 100_000) * 100_000), 0.0)
 # The RM 20 m raise (team decision): what each part of it is for (12 Dec structure)
 RAISE, CAPABILITY = 20_000_000, 1_000_000   # capability: direct-booking site, pricing and data (assumption, costed list)
-jb = RAISE - ask_s - stress_out["contingency"] - reserve - CAPABILITY
+EXT = scale_out["extension"]["extra"]
+jb = RAISE - ask_s - stress_out["contingency"] - reserve - CAPABILITY - EXT
 scale_out["shock"] = dict(month=SHOCK_M, share=SHOCK_SHARE, share_low=SHOCK_SHARE_LOW, need_p90_low=float(need_r90),
                           reserve=reserve, **{f"{k}_end_p50": float(q([x["end"] for x in r], 50)) for k, r in res_r.items()},
                           **{f"{k}_loss_share": float(np.mean([x["end"] < 0 for x in r])) for k, r in res_r.items()},
                           **{f"{k}_need_p50": float(q([x["need"] for x in r], 50)) for k, r in res_r.items()})
 scale_out["raise"] = dict(total=RAISE, kl_ops=ask_s, contingency=stress_out["contingency"], reserve=reserve,
-                          capability=CAPABILITY, jb_option=jb)
+                          capability=CAPABILITY, extension=EXT, jb_option=jb)
 say("", f"## Regulation shock and the RM {RAISE / 1e6:.0f} m structure (added 12 Dec; {N_SCALE} runs a case)", "",
     f"Short stays banned in every unit at month {SHOCK_M}; leases run to month 24; units re-let by the month at "
     f"{SHOCK_SHARE:.0%} of asking (base) or {SHOCK_SHARE_LOW:.0%} (low case). Cash at month 24, median: base RM "
@@ -436,7 +455,7 @@ say("", f"## Regulation shock and the RM {RAISE / 1e6:.0f} m structure (added 12
     f"{scale_out['shock']['low_end_p50']:,.0f} ({scale_out['shock']['low_loss_share']:.0%} lose). Low-case 90th-percentile need "
     f"RM {need_r90:,.0f}; with +20% minus the ask: reserve RM {reserve:,.0f}.", "",
     f"Raise RM {RAISE:,.0f} = KL operations (the ask) RM {ask_s:,.0f} + stress contingency RM {stress_out['contingency']:,.0f} "
-    f"+ regulation reserve RM {reserve:,.0f} + capability RM {CAPABILITY:,.0f} + Johor Bahru option (year 2, gated) RM {jb:,.0f}. "
+    f"+ regulation reserve RM {reserve:,.0f} + capability RM {CAPABILITY:,.0f} + extension to {EXT_UNITS} units (gated) RM {EXT:,.0f} + Johor Bahru option (year 2, gated) RM {jb:,.0f}. "
     "Only the ask is expected to be drawn; the rest is called only if its trigger happens, and is otherwise returned.")
 
 
@@ -484,7 +503,7 @@ say("", "Use of funds (low-case run at the 90th-percentile need): " + ", ".join(
     f"{k} {v:,.0f}" for k, v in scale_out["funds"].items()) + ".",
     f"Limits: the {SCALE_UNITS} units are the best of today's {len(Y)} YES listings (one 2023 snapshot); owners must agree to sign; "
     "24 leases signed a month is untested; one market's demand is assumed "
-    "not to fall when ZZKS adds 430 listings to it.")
+    "not to fall when ZZKS adds its listings to it.")
 
 summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),
            "pool_yes": len(Y), "pool_buildings": int(Y.prop_name.nunique())} | {

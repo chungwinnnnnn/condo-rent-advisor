@@ -1,16 +1,16 @@
-"""Shared-draw check of the 430-unit scale run (review round 1, 12 Dec 2026).
+"""Shared-draw check of the 300-unit scale run (review round 1, 12 Dec 2026).
 
 Run from repo root after notebooks/03_money.py:
     python notebooks/16_shared_draw_check.py  -> reports/money_shared_draw.json, reports/money_shared_draw.md
 
-Why: in notebook 03 every unit gets its own income draw ("which listing it turns out to be"), so in a 430-unit run good
+Why: in notebook 03 every unit gets its own income draw ("which listing it turns out to be"), so in a 300-unit run good
 and bad units average out and the portfolio earns close to the average unit. If instead the thing that sets income is
 shared by every unit (our hosting quality, a weak year for KL Airbnb), all units move together. This notebook reruns
-the scale run with ONE income draw per run, used by all 430 units, and compares it with the independent draws.
+the scale run with ONE income draw per run, used by all 300 units, and compares it with the independent draws.
 
 How: it loads notebook 03's own functions (draw_unit, run_unit, company, payback_month) from its source, so both runs
 use one model. Mode "independent" repeats notebook 03's scale run with the same seed and must reproduce its numbers
-(checked below against reports/money_summary.json). Mode "shared" uses the same seed; each run draws its 430 units,
+(checked below against reports/money_summary.json). Mode "shared" uses the same seed; each run draws its 300 units,
 then one standard-normal income draw that every unit uses in place of its own. All else is unchanged (lease, cost and
 stop-rule draws per unit). A reviewer's scratch script gave the same shared-draw numbers (base 0.63x on RM 12.5 m,
 61% of runs losing). Multiples are shown on the RM 20 m raise, as on the deck: (RAISE + cash at month 24) / RAISE;
@@ -50,7 +50,7 @@ sys.argv = argv
 Y, company, payback_month, CURVE_CASES, ASSUME, SEED, q = (ns[k] for k in ("Y", "company", "payback_month", "CURVE_CASES",
                                                                             "ASSUME", "SEED", "q"))
 draw_unit = ns["draw_unit"]
-SCALE_UNITS, SCALE_PACE, N_SCALE = 430, 24, (30 if FAST else 300)   # as in notebook 03's scale run
+SCALE_UNITS, SCALE_PACE, N_SCALE = 300, 24, (30 if FAST else 300)   # as in notebook 03's scale run
 POOL = Y.sort_values("profit_shrunk", ascending=False).head(SCALE_UNITS).reset_index(drop=True)   # as in notebook 03 (12 Dec)
 
 
@@ -116,7 +116,7 @@ if not FAST:
         assert abs(R["independent"][c]["exits_p50"] - M["exits_p50"][c]) < 1e-9, c
         assert abs(R["independent"][c]["payback_p50"] - M["payback"][c]["p50"]) < 1e-9, c
 
-lines = ["# Shared-draw check of the 430-unit scale run (notebook 16)", "",
+lines = [f"# Shared-draw check of the {SCALE_UNITS}-unit scale run (notebook 16)", "",
          f"{N_SCALE} runs per case; the best {SCALE_UNITS} of today's {len(Y)} YES units, in a random signing order; "
          f"{SCALE_PACE} leases a month. Multiples on the RM {RAISE / 1e6:,.0f} m raise, median (10th-90th). "
          "Independent = notebook 03 (each unit its own income draw; reproduces reports/money_summary.json). "
@@ -131,7 +131,7 @@ for c in CURVE_CASES:
                      + ("never" if np.isinf(s["payback_p50"]) else f"{s['payback_p50']:.0f}") + " |")
 lines += ["", f"Funding need (low case, 90th percentile + 20%): independent RM {R['independent']['ask']:,.0f}; "
           f"shared RM {R['shared']['ask']:,.0f}; the raise is RM {RAISE:,.0f}.", "",
-          "Read: with independent draws the 430-unit portfolio earns near the average YES unit, so no run loses money in the "
+          "Read: with independent draws the portfolio earns near the average YES unit, so no run loses money in the "
           "base case. If one income level applies to every unit, the median run sits near the median unit, which loses "
           "money at average demand, so the spread of outcomes is far wider. The headline cases stay on independent draws; "
           "this result is disclosed next to them."]
