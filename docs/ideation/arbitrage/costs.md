@@ -25,3 +25,14 @@ Reliability: H = official or apex-court source; M = consistent market practice o
 - **AirDNA:** blocked (403).
 - **AirROI KL:** 34.5%, RM 324, RM 30.4k (12 months to Oct 2026).
 - **Spread:** occupancy 33–56%, nightly rate RM 220–324, annual revenue RM 30–53k. These sources measure differently (active days, listing filters), so the band is a cross-check and a low/high band, not a point estimate.
+
+## 12 Dec 2026 update (base case now used by notebook 14, the tool and notebook 03)
+
+| Item | Low cost | Base | High cost | Source |
+|---|---|---|---|---|
+| Cleaning per stay | RM 50 | RM 69 | RM 100 (low case RM 250) | AirROI KL management companies: median cleaning fee RM 69 (Dec 2025 to Nov 2026) |
+| Nights per stay | | 4.0 | | Airbtics KL 4.6; bnbcalc 4.8–5.5 (rounded down to stay cautious) |
+| Utilities a month | RM 250 | RM 300 | RM 450 | TNB tariff from July 2025 (newsclip 23062025a); GetCostIdea KL averages |
+| Internet a month | RM 89 | RM 89 | RM 139 | Unifi price list |
+| Furniture | RM 9,000 | RM 15,000 | RM 25,000 | Airbtics; 36 months, 30% resale (assumption) |
+| Lease vs asking | | 90% | 100% (low case) | Assumption; the tool's maximum rent is the negotiating line |
