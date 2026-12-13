@@ -1,7 +1,7 @@
 # Deck v4 outline and pitch script (8-minute version; rewritten 12 Dec 2026, review round 5)
 
 Deck: `reports/slides/deck_v4.html`, built by `build_deck_v4.py` from `deck_v4_src.html`. Every figure is filled from the same outputs as deck v3 (`build_deck_v3.py`'s fill), so the two decks agree. If an output changes, rebuild both and re-read this script.
-Timing: **895 spoken words** at 130 words a minute = 6:53 (target 7:00 or less on paper, leaving room for the 27-second demo video and slide changes inside the 8 minutes). Times are cumulative.
+Timing: **892 spoken words** at 130 words a minute = 6:52 (target 7:00 or less on paper, leaving room for the 27-second demo video and slide changes inside the 8 minutes). Times are cumulative.
 Word count method: words of the paragraphs under "Script" only (slide headings, this header, the table and the Q&A excluded); a word is any whitespace-separated token with a letter or digit, so "RM 1,338" is two words and "3-room" one.
 Demo video: `tool_demo.mp4` was re-recorded on 12 Dec (after review round 6) with an asking rent of RM 1,487 (the median ask on slide 7), on the current tool: NO, offer up to RM 919, loses RM 419 a month; pipeline 705 YES in 293 buildings, median payback 33 months. Length 26.7 seconds.
 
@@ -17,10 +17,10 @@ Slides after Questions: 14 References, then four backup slides, shown only if as
 | 6 | Decision rule | 2:22–3:06 | 97 | YES needs profit at typical income and odds that cover the furniture |
 | 7 | Unit economics | 3:06–3:45 | 83 | We make money by paying the owner less, not by charging guests more |
 | 8 | Market and competition | 3:45–4:21 | 78 | The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss |
-| 9 | Go-to-market | 4:21–4:54 | 71 | We test 10 units first, then scale in Seri Kembangan and Cheras |
-| 10 | Risks | 4:54–5:38 | 97 | Our biggest risk is one shock that hits every unit |
-| 11 | Team | 5:38–5:57 | 41 | Our team has run rentals, fit-outs, a top venue and tech startups |
-| 12 | Ask | 5:57–6:53 | 121 | We raise RM 20 million to lease and run 300 condo-type units |
+| 9 | Go-to-market | 4:21–4:52 | 68 | We test 10 units first, then scale across Kuala Lumpur and Selangor |
+| 10 | Risks | 4:52–5:37 | 97 | Our biggest risk is one shock that hits every unit |
+| 11 | Team | 5:37–5:56 | 41 | Our team has run rentals, fit-outs, a top venue and tech startups |
+| 12 | Ask | 5:56–6:52 | 121 | We raise RM 20 million to lease and run 300 condo-type units |
 
 ## Script
 
@@ -56,19 +56,19 @@ Guests pay the market rate. We make money by paying the owner less. For a typica
 
 Holiday homes in Malaysia earned RM 2.2 billion in 2025; KL, Selangor and Johor are about RM 1.07 billion. Our obtainable market is RM 13.2 million: base-case guest income in year two from the best 300 of our 705 yes units. About 145 management companies run 6,277 KL listings for a fee, while the owner carries the loss. Individual hosts use one rule: income of 2.5 to 3 times the rent. We price every unit before we sign.
 
-**9. Go-to-market (4:21–4:54)**
+**9. Go-to-market (4:21–4:52)**
 
-We test 10 units first, led by serviced residences, for RM 0.46 million. We scale only if months 4 to 6 reach area-median income, which happens in 89% of base-case runs. Then we sign 24 units a month from month 7 to month 19, most of them in Seri Kembangan and Cheras. By month 24, 176 of the 300 are still running. RM 4.8 million is for expansion into Johor Bahru.
+We test 10 units first, led by serviced residences, for RM 0.46 million. We scale only if months 4 to 6 reach area-median income, which happens in 89% of base-case runs. Then we sign 24 units a month from month 7 to month 19, across Kuala Lumpur and Selangor. By month 24, 176 of the 300 are still running. RM 4.8 million is for expansion into Johor Bahru.
 
-**10. Risks (4:54–5:38)**
+**10. Risks (4:52–5:37)**
 
 Our biggest risk is one shock that hits every unit, such as weak demand or average hosting. If one income level hits all 300 units, the base case falls from 1.12 times to 0.99 times, and 57% of runs lose instead of 9%. The gate then stops about half the runs at 10 units, which caps the loss. Our budget includes RM 1.2 million of risk reserves for rule changes. Leases are company tenancies with the owner's written consent to sublet and an exit clause. We have not modelled Selangor's proposed 180-night cap or 8% service tax.
 
-**11. Team (5:38–5:57)**
+**11. Team (5:37–5:56)**
 
 Zane runs a vacation rental portfolio and delivered fit-outs at Knight Frank. Sean built planning and optimisation software at Dassault Systèmes. Kaiden founded Tenang and Kemudi and was a startup CTO. Zakri took La Barra Shanghai to the city's top nightclub.
 
-**12. Ask (5:57–6:53)**
+**12. Ask (5:56–6:52)**
 
 We raise RM 20 million. Most of it furnishes the units and pays deposits, staff and marketing. RM 1.2 million is held as risk reserves, RM 1 million builds direct booking and pricing, and RM 4.8 million is kept for a Johor Bahru option. We call the money in stages: RM 0.46 million first for a 10-unit test, the rest only as each gate is met. At month 24, before tax, on the full RM 20 million, the low case returns 0.85 times, the base case 1.12 times, our plan 1.24 times and the top quarter 1.76 times. On the money called, the base case returns 1.24 times and is cash-positive by month 23; 9% of base-case runs lose. Thank you.
 
