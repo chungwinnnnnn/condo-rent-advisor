@@ -426,6 +426,43 @@ if len(y):
     for _, r in top.iterrows():
         say(f"| {r['name']} | {r.area} | {r.n} | {r.yes} | {r.prof:,.0f} | {r.shr:,.0f} |")
 
+    # E3b lease term and break-even (added 13 Dec, Kaiden: how long a lease must run so that a landlord who does not
+    # renew cannot leave a unit at a loss). Per unit at the base case and area-median income: operating cash a month =
+    # base profit + the furniture wear already in it (RM 15,000 x 70% / 36). Money a unit cannot get back = furniture x 70%
+    # (sold at 30%) + RM 500 setup (notebook 03's assumption); the deposit comes back. Break-even month = that money /
+    # operating cash. Furniture RM 15,000 (base) and RM 25,000 (notebook 03's low case). "Best 300" = the 300 YES units
+    # with the highest shrunk profit, as in notebook 03's scale run. No slow first months and no month-to-month noise,
+    # so real break-even is later.
+    SETUP_UNIT, TERM_M = 500, (24, 36, 48, 60)
+    cash_m = y.base_profit + 15000 * (1 - RESALE) / 36
+    best = y.assign(cash_m=cash_m).sort_values("profit_shrunk", ascending=False).head(300)
+    lease_be = dict(made_by="notebooks/14_arbitrage_screen.py (section E3b)", setup=SETUP_UNIT, resale=RESALE, groups={})
+    say("", "## E3b Lease term and break-even per unit (added 13 Dec)", "",
+        "Break-even month = (furniture x 70% + RM 500 setup) / operating cash a month (base case, area-median income; "
+        "deposit returned). Profit over a term = operating cash x months minus that money. No slow start and no noise.", "",
+        "| Units | Furniture (RM) | Operating cash a month, median (RM) | Break-even month: median / 75th / 90th pct | "
+        "Repaid within 24 / 36 months | Profit over 24 / 36 / 48 / 60 months, median (RM) | In profit at 36 months |",
+        "|---|---|---|---|---|---|---|")
+    for gname, g_ in (("all YES", y.assign(cash_m=cash_m)), ("best 300", best)):
+        for furn in (15000, 25000):
+            sunk = furn * (1 - RESALE) + SETUP_UNIT
+            be_m = sunk / np.maximum(g_.cash_m, 1)
+            prof = {T: g_.cash_m * T - sunk for T in TERM_M}
+            row = dict(n=len(g_), furniture=furn, cash_p50=float(g_.cash_m.median()),
+                       be_p50=float(be_m.median()), be_p75=float(be_m.quantile(.75)), be_p90=float(be_m.quantile(.9)),
+                       within24=float((be_m <= 24).mean()), within36=float((be_m <= 36).mean()),
+                       **{f"profit{T}_p50": float(prof[T].median()) for T in TERM_M},
+                       **{f"profit{T}_p10": float(prof[T].quantile(.1)) for T in TERM_M},
+                       **{f"in_profit{T}": float((prof[T] > 0).mean()) for T in TERM_M})
+            lease_be["groups"][f"{gname}, furniture {furn}"] = row
+            say(f"| {gname} ({len(g_):,}) | {furn:,} | {row['cash_p50']:,.0f} | {row['be_p50']:.0f} / {row['be_p75']:.0f} / "
+                f"{row['be_p90']:.0f} | {row['within24']:.0%} / {row['within36']:.0%} | "
+                + " / ".join(f"{row[f'profit{T}_p50']:,.0f}" for T in TERM_M) + f" | {row['in_profit36']:.0%} |")
+    say("", "Read: a 2-year lease the landlord does not renew repays the furniture in the best 300 only at the base cost; at "
+        "RM 25,000 it needs about 3 years. Profit comes from the months after break-even, so the option to extend must be ours.")
+    if not FAST:
+        (ROOT / "reports" / "lease_breakeven.json").write_text(json.dumps(lease_be, indent=1))
+
 # ------------------------------------------------------------------ D4 rule of thumb (F5: several multiples)
 rot = d.g50 >= 1.5 * d.lease                           # kept for the tool export
 say("", "## D4 Rules of thumb vs the tool (\"take it if market gross ≥ k × lease\")", "",
