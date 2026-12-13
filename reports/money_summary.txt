@@ -124,3 +124,33 @@ Stress (gate forced open; low case; income per listing down 18% (an assumption),
 
 Use of funds (low-case run at the 90th-percentile need, gate forced open): deposits 961,124, furniture 7,450,000, setup 149,000, overheads 545,400, marketing 445,416, operations -1,442,367, buffer 1,691,428, peak_month 18, units_by_peak 298.
 Limits: the 300 units are the best of today's 705 YES listings (one 2023 snapshot); owners must agree to sign; 24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds its listings to it; the gate reads 3 months of 10 units, so it can pass on luck or fail on bad luck.
+
+## Lease term (added 13 Dec; the gated 300-unit company over 60 months; 300 runs a case)
+
+Option = a renewal only ZZKS can use, at the same rent (assumption), taken once at the end of the fixed term if the unit is still running. At the lease end ZZKS leaves: deposit back, furniture sold at 30%. Same draws for every structure. Cash at month 60 counts deposits and furniture at 30% for units still live; overheads stop with the last unit.
+
+| Lease | Case | Cash at month 60, median (10th-90th), RM | Runs that lose money | Multiple on money called, median | Multiple on RM 20 m, median | Payback month, median | Units live after month 36 (gate passed), median |
+|---|---|---|---|---|---|---|---|
+| 2 years, landlord does not renew | low | -408,097 (-2,472,334 to 96,943) | 89% | 0.76x | 0.98x | inf | 68 |
+| 2 years, landlord does not renew | base | 7,455,868 (67,448 to 9,768,807) | 7% | 1.76x | 1.37x | 23 | 71 |
+| 2 years, landlord does not renew | high | 28,772,786 (24,679,984 to 33,967,493) | 0% | 3.94x | 2.44x | 4 | 97 |
+| 2 + 1 (our option) | low | 309,073 (-493,786 to 3,984,657) | 47% | 1.03x | 1.02x | 52 | 163 |
+| 2 + 1 (our option) | base | 13,543,606 (180,659 to 17,013,401) | 3% | 2.38x | 1.68x | 23 | 170 |
+| 2 + 1 (our option) | high | 44,531,731 (38,369,464 to 52,295,038) | 0% | 5.54x | 3.23x | 4 | 231 |
+| 3 + 2 (our option) | low | 3,717,054 (-442,916 to 9,000,162) | 35% | 1.38x | 1.19x | 53 | 170 |
+| 3 + 2 (our option) | base | 20,587,762 (412,906 to 25,571,354) | 1% | 3.10x | 2.03x | 23 | 176 |
+| 3 + 2 (our option) | high | 62,393,567 (53,988,802 to 72,768,340) | 0% | 7.37x | 4.12x | 4 | 240 |
+| 2 years, renewed to month 60 (notebook 03's assumption) | low | 3,717,054 (-442,916 to 9,000,162) | 35% | 1.38x | 1.19x | 53 | 170 |
+| 2 years, renewed to month 60 (notebook 03's assumption) | base | 20,587,762 (412,906 to 25,571,354) | 1% | 3.10x | 2.03x | 23 | 176 |
+| 2 years, renewed to month 60 (notebook 03's assumption) | high | 62,393,567 (53,988,802 to 72,768,340) | 0% | 7.37x | 4.12x | 4 | 240 |
+
+Ban at month 20 (every unit live; gate forced open; re-let at 85% / 70% of asking without a break clause; with one, leave at the ban and pay 2 months' lease):
+
+| Lease | Cash at month 60, median: base / low (RM) | Runs that lose: base / low | Reserve needed over the ask (RM) |
+|---|---|---|---|
+| 2+1 | -706,262 / -7,006,855 | 83% / 100% | 500,000 |
+| 2+1 + break clause | 240,474 / -5,136,800 | 40% / 100% | 0 |
+| 3+2 | -1,525,180 / -8,511,706 | 97% / 100% | 2,300,000 |
+| 3+2 + break clause | 240,474 / -5,136,800 | 40% / 100% | 0 |
+
+Limits: the option rent is assumed equal to the fixed-term rent (a landlord may ask more for granting it); income has no month-to-month noise and no decline over five years; the 2023 asking rents and 2026 Airbnb incomes are held flat to month 60.

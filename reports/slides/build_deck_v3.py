@@ -225,14 +225,20 @@ if SC:
     furn_unit = f["furniture"] / f.get("units_by_peak", SC["units"])  # staged plan: units signed by the month of peak need
     # low case furniture a unit: notebook 14's high furnishing cost, an assumption (Airbtics gives RM 6,697-11,894 by size)
     assert abs(furn_unit - A["cost"]["furnishing"][2]) < 1, furn_unit
+    # 13 Dec (team): use of funds by purpose, not by stage. The extension money (units 301-430, gated) is split by notebook 03
+    # into the same parts as the 300-unit ask and added to them (UF = by-purpose totals; adds up to the raise with RISK, capability, JB)
+    XF = SC["extension"]["funds"]
+    assert abs(sum(XF.values()) - RS["extension"]) < 1, XF
+    UF = {k: f[k] + XF[k] for k in XF}
+    EXT_N = SC["extension"]["units"]
+    assert abs(UF["furniture"] - furn_unit * SC["extension"]["units_by_peak"]) < 1, UF
     lab_of = {"furniture": f"Furniture (RM {furn_unit:,.0f} a unit, low-case sizing)"}  # review round 5 (B8): base case uses RM 15,000
-    parts = ([(sum(f.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont, "Stress-test contingency", "#334155")]
-             + ([(RS["reserve"], "Regulation reserve", "#be123c")] if RS["reserve"] > 1 else [])
+    lab_of["buffer"] = "Cash buffer (20% + rounding)"
+    parts = ([(sum(UF.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont + RS["reserve"], "Risk reserves", "#be123c")]  # 13 Dec (team): contingency and regulation reserve as one line
              + [(RS["capability"], "Direct booking, pricing, data", "#64748b")]
-             + ([(RS["extension"], EXT_LAB, "#0f766e")] if RS.get("extension", 0) > 1 else [])
-             + [(RS["unallocated"], "Unallocated: Johor Bahru option", "#94a3b8")])  # review round 5 (A3/B6): the residual of the raise
+             + [(RS["unallocated"], "Johor Bahru expansion", "#94a3b8")])  # review round 5 (A3/B6): the residual of the raise
     gross = sum(v for v, _, _ in parts)
-    assert abs(gross + f["operations"] - RAISE_RM) < 1
+    assert abs(gross + UF["operations"] - RAISE_RM) < 1
     arcs, legend, at = [], [], 0.0
     # printed lines are rounded to RM 0.1 m; furniture is printed as the rounded gross less the other printed lines,
     # so the printed lines add up to the printed gross and match the report (RM 7.4 m)
@@ -246,7 +252,7 @@ if SC:
                     f'stroke-dashoffset:{-at:.2f}"><title>{lab}: RM {v:,.0f} ({p:.0f}%)</title></circle>')
         legend.append(f'<li><i style="background:{col}"></i><span>{lab}</span><b>RM {v_show:,.1f} m</b></li>')  # shares are in the slice tooltips
         at += p
-    net = f["operations"]
+    net = UF["operations"]
     funds = (f'<div class="pie-wrap"><svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Use of funds, RM {c(gross)} gross">'
              + "".join(arcs) + f'<text x="21" y="20.2" text-anchor="middle" class="pie-n">RM {gross / 1e6:,.1f} m</text>'
              f'<text x="21" y="25" text-anchor="middle" class="pie-l">gross uses</text></svg>'
@@ -287,8 +293,8 @@ fill = {
     "PB": grab(ana, r"Months to repay furnishing \(RM [\d,]+\) at base: median (\d+)"),
     "PLAN_UNIT": plan_unit,
     "YES": c(cnt["YES"]), "YES_B": str(A["yes_units"]["buildings"]),
-    # TAM RM 2.2 bn and 71,101 homes, SAM 27,302 homes in KL + Selangor (DOSM); SAM revenue pro rata by homes
-    "SAM_RM": f"{2.2e9 * (19095 + 8207) / 71101 / 1e9:.2f} bn",  # DOSM count: Selangor 19,095 + KL 8,207 = 27,302 homes
+    # TAM RM 2.2 bn and 71,101 homes, SAM 34,576 homes in KL + Selangor + Johor (DOSM; 13 Dec: Johor added, whole state); SAM revenue pro rata by homes
+    "SAM_RM": f"{2.2e9 * (19095 + 8207 + 7274) / 71101 / 1e9:.2f} bn",  # DOSM count: Selangor 19,095 + KL 8,207 + Johor 7,274 = 34,576 homes
     # SOM (12 Dec): guest income of the 430-unit plan in months 13-24, base case, median run (notebook 03)
     "SOM_RM": f'RM {SC["gross_y2_p50"]["base"] / 1e6:,.1f} m',
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
@@ -330,7 +336,8 @@ fill = {
     **{f"MC_{k.upper()}": f'{SC["mult_called_p50"][k]:.2f}×' for k in ("low", "base", "plan", "high")},
     "LOSS_BASE": f'{SC["base_loss_share"] * 100:.0f}', "PB_LOW_NEVER": f'{SC["payback"]["low"]["never"] * 100:.0f}',
     "SC_CALLED": f'{RS["called_for_kl"] / 1e6:,.1f}', "SC_TRIG": f'{RS["committed_on_trigger"] / 1e6:,.1f}',
-    "RES_M": str(SC["shock"]["late"]["month"]), "RES_M12_UNITS": str(S1N + (SC["shock"]["month"] - SC["gate"]["month"]) * SC["pace"]),
+    "RES_M": str(SC["shock"]["late"]["month"]), "SC_RISK": f'{(SC["raise"]["contingency"] + SC["raise"]["reserve"]) / 1e6:,.1f}',  # 13 Dec: stress contingency + regulation reserve, shown as one line
+    "RES_M12_UNITS": str(S1N + (SC["shock"]["month"] - SC["gate"]["month"]) * SC["pace"]),
     "SD_GATE": f'{SD["shared"]["base"]["gate_pass"] * 100:.0f}',
     # review round 6 (B4, B5, B10, B1)
     **{f"POL_{k.upper()}_LY": f"{LOSE_Y1[k]:.0%}" for k in PC},
@@ -367,7 +374,7 @@ def render(src, out, fill, unused_ok=(), text=None):
 
 if __name__ == "__main__":
     # CK_BLD_ALL (395 buildings) and LISTINGS_NEED (listings to screen) moved to the pitch script (review round 2)
-    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"CK_BLD_ALL", "LISTINGS_NEED", "UNDRAWN", "HELD", "Y_PUCHONG", "Y_RAWANG", "ROI_UNIT", "ROI_ROWS", "ROI_MONEY", "ROI_CO", "SC_CAP",
+    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"RES_M", "SC_CALLED", "SC_TRIG", "CK_BLD_ALL", "LISTINGS_NEED", "UNDRAWN", "HELD", "Y_PUCHONG", "Y_RAWANG", "ROI_UNIT", "ROI_ROWS", "ROI_MONEY", "ROI_CO", "SC_CAP",
                     # review round 5: v3 shows the honest policy line and the split ask instead of these
                     "G_SCREEN", "G_RULE3", "G_ALL", "PLAN_UNIT", "ML_MAX", "SC_ASK", "SC_EXT", "EXT_UNITS", "SC_CONT", "SC_LOWLOSS",
                     "SC_XLOSS", "SHOCK_BASE", "SD_BASE_LOSS", "SD_GATE", "RES_M12_UNITS", "POL_ROWS", "EXT_M0", "EXT_M1", "YES_B",

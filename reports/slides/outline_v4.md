@@ -1,7 +1,7 @@
 # Deck v4 outline and pitch script (8-minute version; rewritten 12 Dec 2026, review round 5)
 
 Deck: `reports/slides/deck_v4.html`, built by `build_deck_v4.py` from `deck_v4_src.html`. Every figure is filled from the same outputs as deck v3 (`build_deck_v3.py`'s fill), so the two decks agree. If an output changes, rebuild both and re-read this script.
-Timing: **897 spoken words** at 130 words a minute = 6:54 (target 7:00 or less on paper, leaving room for the 27-second demo video and slide changes inside the 8 minutes). Times are cumulative.
+Timing: **891 spoken words** at 130 words a minute = 6:51 (target 7:00 or less on paper, leaving room for the 27-second demo video and slide changes inside the 8 minutes). Times are cumulative.
 Word count method: words of the paragraphs under "Script" only (slide headings, this header, the table and the Q&A excluded); a word is any whitespace-separated token with a letter or digit, so "RM 1,338" is two words and "3-room" one.
 Demo video: `tool_demo.mp4` was re-recorded on 12 Dec (after review round 6) with an asking rent of RM 1,487 (the median ask on slide 7), on the current tool: NO, offer up to RM 919, loses RM 419 a month; pipeline 705 YES in 293 buildings, median payback 33 months. Length 26.7 seconds.
 
@@ -15,12 +15,12 @@ Slides after Questions: 14 References, then four backup slides, shown only if as
 | 4 | Test and model | 1:31–2:05 | 73 | We tested our model on sealed buildings |
 | 5 | Model selection | 2:05–2:22 | 37 | Our model predicts rent best. The simple rule fails on new buildings |
 | 6 | Decision rule | 2:22–3:06 | 97 | YES needs profit at typical income and odds that cover the furniture |
-| 7 | Unit economics | 3:06–3:43 | 80 | We make money by paying the owner less, not by charging guests more |
-| 8 | Market and competition | 3:43–4:19 | 77 | The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss |
-| 9 | Go-to-market | 4:19–4:56 | 81 | We test 10 units first, then scale in Seri Kembangan and Cheras |
-| 10 | Risks | 4:56–5:41 | 96 | Our biggest risk is one shock that hits every unit |
-| 11 | Team | 5:41–6:00 | 41 | Our team has run rentals, fit-outs, a top venue and tech startups |
-| 12 | Ask | 6:00–6:54 | 118 | We raise RM 20 million to lease and run 300 condo-type units |
+| 7 | Unit economics | 3:06–3:45 | 83 | We make money by paying the owner less, not by charging guests more |
+| 8 | Market and competition | 3:45–4:21 | 78 | The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss |
+| 9 | Go-to-market | 4:21–4:52 | 68 | We test 10 units first, then scale across Kuala Lumpur and Selangor |
+| 10 | Risks | 4:52–5:37 | 97 | Our biggest risk is one shock that hits every unit |
+| 11 | Team | 5:37–5:56 | 41 | Our team has run rentals, fit-outs, a top venue and tech startups |
+| 12 | Ask | 5:56–6:51 | 120 | We raise RM 20 million to lease and run 300 condo-type units |
 
 ## Script
 
@@ -48,38 +48,42 @@ We compared nine methods on buildings each model had not seen. LightGBM misses b
 
 A good estimate is not yet a decision. We simulate 4,000 years for each unit. We say yes only if the unit makes money at a typical income and the chance of repaying the furniture beats the loss divided by the loss plus the gain. Our 705 picks make RM 849 each in a typical first year, and none loses at typical income. The three-times rule picks better units but finds only 184. The two-times rule has the biggest total, but 31% of its picks lose. Even our picks lose money in 47% of simulated first years.
 
-**7. Unit economics (3:06–3:43)**
+**7. Unit economics (3:06–3:45)**
 
-Guests pay the market rate. We make money by paying the owner less. For a typical Cheras 3-room, the most we would pay is RM 919, our break-even. The owner asks RM 1,487; even 10% off, RM 1,338, loses money, so we walk away. A typical yes unit makes RM 159 a month after furniture and repays it in 33 months. That needs the 2-year lease to renew: over the first lease alone it makes only RM 13 a month.
+Guests pay the market rate. We make money by paying the owner less. For a typical Cheras 3-room, the most we would pay is RM 919, our break-even. The owner asks RM 1,487; even 10% off, RM 1,338, loses money, so we walk away. A typical yes unit makes RM 159 a month after furniture and repays it in 33 months. So we sign 3-year leases, with a 2-year option to renew: a 2-year lease alone would make only RM 13 a month.
 
-**8. Market and competition (3:43–4:19)**
+**8. Market and competition (3:45–4:21)**
 
-Holiday homes in Malaysia earned RM 2.2 billion in 2025; KL and Selangor are about RM 0.84 billion. Our obtainable market is RM 13.2 million: base-case guest income in year two from the best 300 of our 705 yes units. About 145 management companies run 6,277 KL listings for a fee, while the owner carries the loss. Individual hosts use one rule: income of 2.5 to 3 times the rent. We price every unit before we sign.
+Holiday homes in Malaysia earned RM 2.2 billion in 2025; KL, Selangor and Johor are about RM 1.07 billion. Our obtainable market is RM 13.2 million: base-case guest income in year two from the best 300 of our 705 yes units. About 145 management companies run 6,277 KL listings for a fee, while the owner carries the loss. Individual hosts use one rule: income of 2.5 to 3 times the rent. We price every unit before we sign.
 
-**9. Go-to-market (4:19–4:56)**
+**9. Go-to-market (4:21–4:52)**
 
-We test 10 units first, led by serviced residences, for RM 0.46 million. We scale only if months 4 to 6 reach area-median income, which happens in 89% of base-case runs. Then we sign 24 units a month from month 7 to month 19, most of them in Seri Kembangan and Cheras. By month 24, 176 of the 300 are still running. RM 4.8 million stays unallocated, earmarked for a Johor Bahru option, sized only after KL meets the base case.
+We test 10 units first, led by serviced residences, for RM 0.46 million. We scale only if months 4 to 6 reach area-median income, which happens in 89% of base-case runs. Then we sign 24 units a month from month 7 to month 19, across Kuala Lumpur and Selangor. By month 24, 176 of the 300 are still running. RM 4.8 million is for expansion into Johor Bahru.
 
-**10. Risks (4:56–5:41)**
+**10. Risks (4:52–5:37)**
 
-Our biggest risk is one shock that hits every unit, such as weak demand or average hosting. If one income level hits all 300 units, the base case falls from 1.12 times to 0.99 times, and 57% of runs lose instead of 9%. The gate then stops about half the runs at 10 units, which caps the loss. A RM 1.0 million reserve covers a ban at month 20. Leases are company tenancies with the owner's written consent to sublet and a break clause. We have not modelled Selangor's proposed 180-night cap or 8% service tax.
+Our biggest risk is one shock that hits every unit, such as weak demand or average hosting. If one income level hits all 300 units, the base case falls from 1.12 times to 0.99 times, and 57% of runs lose instead of 9%. The gate then stops about half the runs at 10 units, which caps the loss. Our budget includes RM 1.2 million of risk reserves for rule changes. Leases are company tenancies with the owner's written consent to sublet and an exit clause. We have not modelled Selangor's proposed 180-night cap or 8% service tax.
 
-**11. Team (5:41–6:00)**
+**11. Team (5:37–5:56)**
 
-Zane runs a vacation rental portfolio and delivered fit-outs at Knight Frank. Kaiden founded Tenang and Kemudi and was a startup CTO. Sean built planning and optimisation software at Dassault Systèmes. Zakri took La Barra Shanghai to the city's top nightclub.
+Zane runs a vacation rental portfolio and delivered fit-outs at Knight Frank. Sean built planning and optimisation software at Dassault Systèmes. Kaiden founded Tenang and Kemudi and was a startup CTO. Zakri took La Barra Shanghai to the city's top nightclub.
 
-**12. Ask (6:00–6:54)**
+**12. Ask (5:56–6:51)**
 
-We raise RM 20 million. RM 9.8 million is called for KL, starting with the 10-unit test. RM 10.2 million is committed on a trigger: the contingency, the regulation reserve, direct booking and data, the extension to 430 units, which would sign in months 19 to 24, and the unallocated Johor Bahru money. Each part is called only if its trigger is met. At month 24, before tax, on the full RM 20 million, the low case returns 0.85 times, the base case 1.12 times, our plan 1.24 times and the top quarter 1.76 times. On the money called, the base case returns 1.24 times and is cash-positive by month 23; 9% of base-case runs lose. Thank you.
+We raise RM 20 million. Most of it furnishes the units and pays deposits, staff and marketing. RM 1.2 million is held as risk reserves, RM 1 million builds direct booking and pricing, and RM 4.8 million is for expansion into Johor Bahru. We call the money in stages: RM 0.46 million first for a 10-unit test, the rest only as each gate is met. At month 24, before tax, on the full RM 20 million, the low case returns 0.85 times, the base case 1.12 times, our plan 1.24 times and the top quarter 1.76 times. On the money called, the base case returns 1.24 times and is cash-positive by month 23; 9% of base-case runs lose. Thank you.
 
 ## Q&A lines (current numbers; slide numbers are deck v4)
 - "How good is the model, exactly?" Slide 5 and backup 16: nine methods on hidden buildings; LightGBM RM 304 a month, XGBoost RM 310, the building rule RM 391. Sealed Cheras + Kajang: RM 223 against RM 283. The sealed set was read once more in a tuning check and its buildings appeared in earlier checks, so the result is slightly optimistic.
-- "Where does the money go?" Slide 12: RM 9.8 m called for KL (furniture RM 7.4 m, rounded so the lines sum to RM 9.8 m, sized at RM 25,000 a unit for the low case; the base case uses RM 15,000) and RM 10.2 m committed on a trigger: stress contingency RM 0.2 m, regulation reserve RM 1.0 m, direct booking, pricing and data RM 1.0 m, extension to 430 units RM 3.2 m (gated; it would sign in months 19 to 24), and RM 4.8 m unallocated, earmarked for a Johor Bahru option.
+- "Where does the money go?" Slide 12, by purpose: furniture RM 10.4 m (sized at RM 25,000 a unit for the low case; the base case uses RM 15,000), deposits and advance rent RM 1.3 m, staff, setup, software and insurance RM 1.3 m, marketing RM 0.8 m, cash buffer RM 2.2 m, risk reserves RM 1.2 m (stress contingency RM 0.2 m and RM 1.0 m for a ban), direct booking, pricing and data RM 1.0 m, and RM 4.8 m for Johor Bahru expansion, used only after KL meets the base case, less RM 3.0 m of net guest income. The lines include RM 3.2 m to grow to 430 units, used only if the first 300 perform like top-quarter hosts. In the base case RM 9.8 m is called; if the 10-unit test fails, only RM 0.46 m.
 - "What if the 10-unit test fails?" We stop at 10 units; only RM 0.46 m is called and the stop rule still runs. The test passes in 60% / 89% / 94% / 100% of runs (low / base / plan / top quarter).
 - "Why 0.85× on RM 20 m but 0.58× on the money called?" On RM 20 m, money never called counts as returned. On the money called the low case loses more, and it is cash-positive only by month 49, an extrapolation; 27% of low-case runs never are.
 - "Why is the top quarter cash-positive by month 3?" Cash-positive means cumulative cash, after everything spent so far, stays above zero. In the top quarter, units earn enough that the scale-up pays for itself from month 3, before the RM 9.8 m is fully called.
-- "Why does the extension to 430 lower cash at month 24?" Units 301 to 430 sign in months 19 to 24, so by month 24 they have cost furniture and deposits but earned little: month-24 cash falls in every case (base −RM 1.4 m, top quarter −RM 0.2 m). The model stops at month 24, so their later value is not estimated. The extension is called only if the first units run like a top-quarter host.
-- "Why is the regulation reserve only RM 1.0 m?" It is sized on a ban at month 20, when all units are live and each lease runs to its end. A ban at month 12 needs no reserve, because only 154 units are signed by then.
+- "Why grow to 430 only if the first 300 do very well? Why are returns shown for 300?" Units 301 to 430 sign in months 19 to 24, so by month 24 they have cost furniture and deposits but earned little: month-24 cash falls in every case (base −RM 1.4 m, top quarter −RM 0.2 m). The model stops at month 24, so their later value is not estimated. So we show returns for 300 units and call the growth money only if the first 300 perform like top-quarter hosts.
+- "Why RM 4.8 m for Johor Bahru without a costed plan?" We have not modelled Johor yet, and we say so. The money is used only after KL meets the base case, and we size the Johor plan from KL's real results. If KL does not meet the base case, the money is never called and is returned.
+- "What if the owner does not renew?" We sign 3 years fixed, with a 2-year renewal option that only we can use, at the same rent. The typical YES unit repays its furniture in 33 months, inside the fixed term; 97% of YES units have repaid it (net of resale) by month 36, against 47% by month 24. Over 60 months the base case returns 3.10× the money called (1% of runs lose) and the low case 1.38× (35% lose); if owners refused to renew after 2 years, 1.76× and 0.76×. Notebooks 03 and 14.
+- "With 3-year leases, what does a ban cost?" Without the exit clause, a ban at month 20 would need about RM 2.3 m of reserve; with it, no extra reserve. That is why every lease has the exit clause.
+- "Why are the risk reserves only RM 1.2 m?" RM 0.2 m covers the stress test. RM 1.0 m covers a ban at month 20, when all units are live and each lease runs to its end. A ban at month 12 needs no reserve, because only 154 units are signed by then.
+- "What if a law change bans short stays while we are tied to the leases?" We have considered that. Our tenancy agreements will include an exit clause so that we can end the lease if a legislative change stops short stays.
 - "What if one shock hits every unit?" Slide 10: base case 0.99× on RM 20 m against the headline 1.12×; 57% of runs lose against 9%; the funding need rises to RM 12.5 m. The gate passes in only 49% of those runs, which caps the loss.
 - "Did the 12 Dec cost update make the screen look good?" With the 9 Dec costs the screen passes 35 units, against 705 today. Reverting one change at a time: cleaning 349, nights a stay 390, furniture resale 423, lease discount 504, utilities 619, internet 694 (reports/cost_sensitivity.md).
 - "Why are the top picks 4-room units?" AirROI income rises steeply with bedrooms; 9 of the 10 Stage 1 units have four rooms, so the test checks that 4-room units earn what AirROI says before we scale into 3-rooms (192 of the best 300 have three rooms).

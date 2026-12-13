@@ -616,7 +616,15 @@ res_e = {c: [company_gated(S1, REST_X.iloc[rng_e.permutation(len(REST_X))].reset
                            pace=SCALE_PACE, mkt=ASSUME["marketing_share"]) for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
 ask_e = r100k(q([x["open"]["need"] for x in res_e["low"]], 90) * (1 + ASSUME["seed_buffer"]))
 GE = {c: gated_summary(r, ask_e, s1_ask, RAISE) for c, r in res_e.items()}
-scale_out["extension"] = dict(units=EXT_UNITS, ask=ask_e, extra=ask_e - ask_s,
+# 13 Dec (team): use of funds by purpose, not by stage. Split the extension money into the same parts as the 300-unit
+# ask: parts of the low-case run at the 90th-percentile need with EXT_UNITS, minus the 300-unit parts. Adds to ask_e - ask_s.
+need90_e = q([x["open"]["need"] for x in res_e["low"]], 90)
+rep_e = min((x["open"] for x in res_e["low"]), key=lambda x: abs(x["need"] - need90_e))
+funds_e = {c: float(v) for c, v in rep_e["parts"].items()} | {"buffer": ask_e - float(rep_e["need"])}
+ext_funds = {c: funds_e[c] - scale_out["funds"][c] for c in funds_e}
+assert abs(sum(ext_funds.values()) - (ask_e - ask_s)) < 1, ext_funds
+scale_out["extension"] = dict(units=EXT_UNITS, ask=ask_e, extra=ask_e - ask_s, funds=ext_funds, funds_430=funds_e,
+                              units_by_peak=int(rep_e["n_by_peak"]),
                               **{f"{c}_end_p50": GE[c]["end_p50"] for c in CURVE_CASES},
                               **{f"{c}_gain": GE[c]["end_p50"] - GS[c]["end_p50"] for c in CURVE_CASES},
                               **{f"{c}_mult_on_ask": GE[c]["mult_ask_p50"] for c in CURVE_CASES})
@@ -730,6 +738,154 @@ say("", "Use of funds (low-case run at the 90th-percentile need, gate forced ope
     f"Limits: the {SCALE_UNITS} units are the best of today's {len(Y)} YES listings (one 2023 snapshot); owners must agree to sign; "
     "24 leases signed a month is untested; one market's demand is assumed not to fall when ZZKS adds its listings to it; "
     "the gate reads 3 months of 10 units, so it can pass on luck or fail on bad luck.")
+
+# ------------------------------------------------------------------ lease term (added 13 Dec; Kaiden: how long a lease
+# must be so that a landlord who does not renew cannot leave us with a loss, and so the units also make a profit).
+# Same gated 300-unit company over 60 months instead of 24, for four lease structures. "Option" = a renewal that only
+# ZZKS can use (rent fixed in the contract; assumption: same rent). It is used once, at the end of the fixed term, if
+# the unit is still running and short stays are allowed. At the end of the lease ZZKS leaves: deposit back in full,
+# furniture sold at 30%, no exit fee. The stop rule and the gate are as above. Overheads stop when the last unit ends.
+# Every structure uses the same generator and seed, so each run draws the same units and incomes (a paired comparison).
+# Ban: short stays banned in every unit at month SHOCK_LATE (when every unit is live), with and without a ban break
+# clause (leave at the ban month and pay ASSUME["exit_lease_months"] of lease, as the stop rule does). Without the
+# clause, the unit is re-let by the month at SHOCK_SHARE (base) / SHOCK_SHARE_LOW (low) of asking to the end of the
+# fixed term (or of the option, if it was already used); months past month 60 are booked at month 60.
+LEASE_H = 60
+TERMS = {"2y": (24, 0), "2+1": (24, 12), "3+2": (36, 24), "2y renewed": (24, 36)}   # (fixed months, option months)
+TERM_LABEL = {"2y": "2 years, landlord does not renew", "2+1": "2 + 1 (our option)", "3+2": "3 + 2 (our option)",
+              "2y renewed": "2 years, renewed to month 60 (notebook 03's assumption)"}
+N_LEASE = 30 if FAST else 300
+
+
+def run_unit_term(x, start, fixed, option, shock=None, brk=False, h=LEASE_H):
+    """run_unit over `h` months with a lease of `fixed` months plus an `option` only we can use (see the block note)."""
+    cash, op = np.zeros(h), np.zeros(h)
+    cash[start] -= x["furn"] + ASSUME["deposit_months"] * x["lease"] + ASSUME["setup_per_unit"]
+    end, used = start + fixed, False
+    below, exit_m, adj, raw, t = 0, None, [], [], 0
+    banned = lambda mo: shock is not None and mo >= shock[0]   # noqa: E731
+    while start + t < h:
+        mo = start + t
+        if mo == end:                                          # lease ends: use the option once, or leave
+            if option and not used and not banned(mo):
+                end, used = end + option, True
+            else:
+                exit_m = mo
+                cash[mo] += ASSUME["deposit_months"] * x["lease"] + ASSUME["furniture_resale"] * x["furn"]
+                break
+        if banned(mo):
+            if brk:                                            # break clause: leave now, pay the exit fee
+                exit_m = mo
+                cash[mo] += (ASSUME["deposit_months"] - ASSUME["exit_lease_months"]) * x["lease"] \
+                    + ASSUME["furniture_resale"] * x["furn"]
+                break
+            v = shock[1] * x["ask"] - x["net"] - x["lease"]    # held to the lease: monthly re-let
+            cash[mo] += v; op[mo] += v; t += 1
+            continue
+        m = mo % 12
+        g = x["gross"][m] * (ASSUME["ramp"][0] if x["ramp"] and t < ASSUME["ramp"][1] else 1.0)
+        v = g * (1 - FEE - MAINT) - x["clean"] * g / x["a"]["adr"] / STAY - x["util"] - x["net"] - x["lease"]
+        cash[mo] += v; op[mo] += v
+        adj.append(g / x["season"][m]); raw.append(g)
+        if t >= 3:
+            below = below + 1 if adj[-1] < x["be"] else 0
+        if below == 3:                                         # stop rule, as in run_unit
+            exit_m = mo
+            cash[mo] += (ASSUME["deposit_months"] - ASSUME["exit_lease_months"]) * x["lease"] + ASSUME["furniture_resale"] * x["furn"]
+            break
+        t += 1
+    tail = 0.0
+    if exit_m is None and shock is not None and not brk:       # ban: loss to the lease end past the horizon
+        tail = max(end - h, 0) * (shock[1] * x["ask"] - x["net"] - x["lease"])
+        cash[h - 1] += tail
+    tied = 0.0 if exit_m is not None else ASSUME["deposit_months"] * x["lease"] + ASSUME["furniture_resale"] * x["furn"]
+    up = dict(deposits=ASSUME["deposit_months"] * x["lease"], furniture=x["furn"], setup=ASSUME["setup_per_unit"])
+    gross_m = np.zeros(h); gross_m[start:start + len(raw)] = raw
+    return dict(cash=cash, op=op, tail=tail, gross_m=gross_m, tied=tied, exit=exit_m, start=start, up=up)
+
+
+def company_term(s1, rest, case, rng, target, fixed, option, shock=None, brk=False, h=LEASE_H):
+    """company_gated over `h` months with run_unit_term; overheads stop after the last month any unit is live."""
+    runs1 = [run_unit_term(draw_unit(s1.iloc[i], case, rng), 0, fixed, option, shock, brk, h) for i in range(len(s1))]
+    go = float(sum(r["op"][GATE_SL].sum() for r in runs1)) >= target
+    runs2 = []
+    for j in range(len(rest)):
+        start = GATE_MONTH + j // SCALE_PACE
+        x = draw_unit(rest.iloc[j], case, rng)
+        if shock is not None and start >= shock[0]:
+            continue
+        runs2.append(run_unit_term(x, start, fixed, option, shock, brk, h))
+    found = ASSUME["founders_time_low"] if case["founders"] else 0
+    over1 = ASSUME["staff_per_month"] * int(np.ceil(len(s1) / ASSUME["units_per_coordinator"])) + ASSUME["software_insurance_per_month"] + found
+    over_all = ASSUME["staff_per_month"] * int(np.ceil((len(s1) + len(rest)) / ASSUME["units_per_coordinator"])) \
+        + ASSUME["software_insurance_per_month"] + found
+    m = np.arange(h)
+    last = lambda rs: max(h - 1 if r["exit"] is None else r["exit"] for r in rs)   # noqa: E731
+    opened = settle(runs1 + runs2, np.where(m <= last(runs1 + runs2), np.where(m < GATE_MONTH, over1, over_all), 0).astype(float),
+                    ASSUME["marketing_share"])
+    gated = opened if go else settle(runs1, np.where(m <= last(runs1), over1, 0).astype(float), ASSUME["marketing_share"])
+    for v in (opened, gated):
+        v["live36"] = sum(r["exit"] is None or r["exit"] > 36 for r in (runs1 + runs2 if v is opened else runs1))
+    return dict(go=go, open=opened, gated=gated)
+
+
+def term_summary(r):
+    """Cash at month 60 (deposits and furniture at 30% counted for units still live), on the gated company."""
+    g = [x["gated"] for x in r]
+    go = np.array([x["go"] for x in r])
+    end = np.array([x["end"] for x in g])
+    called = np.where(go, ask_s, s1_ask)
+    neg = [np.where(x["cum"] < 0)[0] for x in g]
+    pb = np.array([np.inf if x["cum"][-1] < 0 else (n[-1] + 2 if len(n) else 1) for x, n in zip(g, neg)], dtype=float)
+    return dict(end_p10=float(q(end, 10)), end_p50=float(q(end, 50)), end_p90=float(q(end, 90)), loss_share=float(np.mean(end < 0)),
+                mult_called_p50=float(np.median((called + end) / called)), mult20_p50=float(np.median((RAISE + end) / RAISE)),
+                cash_m24_p50=float(q([x["cum"][23] for x in g], 50)), payback_p50=float(np.median(pb)),
+                payback_never=float(np.mean(np.isinf(pb))), need_p90_open=float(q([x["open"]["need"] for x in r], 90)),
+                live36_p50=float(q([x["open"]["live36"] for x in r if x["go"]] or [0], 50)))
+
+
+TERM_CASES = {c: CURVE_CASES[c] for c in ("low", "base", "high")}
+lease_out = dict(horizon=LEASE_H, runs=N_LEASE, terms={k: dict(fixed=f, option=o, label=TERM_LABEL[k]) for k, (f, o) in TERMS.items()},
+                 option_rent="same rent as the fixed term (assumption)", results={}, ban={})
+for k, (f, o) in TERMS.items():
+    rng_t = np.random.default_rng(SEED + LEASE_H)            # same seed for every structure: paired runs
+    res_t = {c: [company_term(S1, REST.iloc[rng_t.permutation(len(REST))].reset_index(drop=True), case, rng_t, GATE_TARGET, f, o)
+                 for _ in range(N_LEASE)] for c, case in TERM_CASES.items()}
+    lease_out["results"][k] = {c: term_summary(r) for c, r in res_t.items()}
+for k in ("2+1", "3+2"):
+    f, o = TERMS[k]
+    for brk in (False, True):
+        rng_t = np.random.default_rng(SEED + LEASE_H + 1)
+        res_b = {c: [company_term(S1, REST.iloc[rng_t.permutation(len(REST))].reset_index(drop=True), CURVE_CASES[c], rng_t, GATE_TARGET,
+                                  f, o, shock=(SHOCK_LATE, sh), brk=brk) for _ in range(N_LEASE)]
+                 for c, sh in [("base", SHOCK_SHARE), ("low", SHOCK_SHARE_LOW)]}
+        need90 = q([x["open"]["need"] for x in res_b["low"]], 90)
+        lease_out["ban"][f"{k}{' + break clause' if brk else ''}"] = dict(
+            need_p90_low=float(need90), reserve=max(r100k(need90 * (1 + ASSUME["seed_buffer"]) - ask_s), 0.0),
+            **{f"{c}_end_p50": float(q([x["open"]["end"] for x in r], 50)) for c, r in res_b.items()},
+            **{f"{c}_loss_share": float(np.mean([x["open"]["end"] < 0 for x in r])) for c, r in res_b.items()})
+scale_out["lease_term"] = lease_out
+LT = lease_out["results"]
+say("", f"## Lease term (added 13 Dec; the gated {SCALE_UNITS}-unit company over {LEASE_H} months; {N_LEASE} runs a case)", "",
+    "Option = a renewal only ZZKS can use, at the same rent (assumption), taken once at the end of the fixed term if the unit "
+    "is still running. At the lease end ZZKS leaves: deposit back, furniture sold at 30%. Same draws for every structure. "
+    f"Cash at month {LEASE_H} counts deposits and furniture at 30% for units still live; overheads stop with the last unit.", "",
+    f"| Lease | Case | Cash at month {LEASE_H}, median (10th-90th), RM | Runs that lose money | Multiple on money called, median | "
+    f"Multiple on RM {RAISE / 1e6:.0f} m, median | Payback month, median | Units live after month 36 (gate passed), median |",
+    "|---|---|---|---|---|---|---|---|")
+for k in TERMS:
+    for c in TERM_CASES:
+        v = LT[k][c]
+        say(f"| {TERM_LABEL[k]} | {c} | {v['end_p50']:,.0f} ({v['end_p10']:,.0f} to {v['end_p90']:,.0f}) | {v['loss_share']:.0%} | "
+            f"{v['mult_called_p50']:.2f}x | {v['mult20_p50']:.2f}x | {v['payback_p50']:.0f} | {v['live36_p50']:.0f} |")
+say("", f"Ban at month {SHOCK_LATE} (every unit live; gate forced open; re-let at {SHOCK_SHARE:.0%} / {SHOCK_SHARE_LOW:.0%} of asking "
+    f"without a break clause; with one, leave at the ban and pay {ASSUME['exit_lease_months']} months' lease):", "",
+    f"| Lease | Cash at month {LEASE_H}, median: base / low (RM) | Runs that lose: base / low | Reserve needed over the ask (RM) |", "|---|---|---|---|")
+for k, v in lease_out["ban"].items():
+    say(f"| {k} | {v['base_end_p50']:,.0f} / {v['low_end_p50']:,.0f} | {v['base_loss_share']:.0%} / {v['low_loss_share']:.0%} | {v['reserve']:,.0f} |")
+say("", "Limits: the option rent is assumed equal to the fixed-term rent (a landlord may ask more for granting it); income has no "
+    "month-to-month noise and no decline over five years; the 2023 asking rents and 2026 Airbnb incomes are held flat to month 60.")
+
 
 summary = {"seed_rm": seed, "tranche1_rm": tranche1, "max_loss_rm": max(loss_all, 0), "max_loss_t1_rm": max(loss_t1, 0),
            "pool_yes": len(Y), "pool_buildings": int(Y.prop_name.nunique())} | {

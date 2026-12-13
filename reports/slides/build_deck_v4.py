@@ -33,37 +33,25 @@ _nb03 = (B.ROOT / "notebooks" / "03_money.py").read_text()
 _po = int(re.search(r'"plan_occ_points": (\d+),', _nb03).group(1))
 plan_def = f'+{_po} points of occupancy (untested)'
 
-# slide 12 (review round 5, B8): the RM 20 m split into money called for KL and money committed on a trigger. KL money is
-# shown as furniture plus the rest net of guest income, so every slice is positive and the slices add up to the raise.
-RS, F = SC["raise"], SC["funds"]
-kl_other = RS["called_for_kl"] - F["furniture"]
-SL = [("grp", "Called for KL", RS["called_for_kl"]),
-      ("#2563eb", f"Furniture (RM {F['furniture'] / F['units_by_peak']:,.0f} a unit, low-case sizing)", F["furniture"]),
-      ("#0891b2", "Other KL costs, net of guest income", kl_other),
-      ("grp", "Committed on a trigger", RS["committed_on_trigger"]),
-      ("#334155", "Stress-test contingency", RS["contingency"]),
-      ("#be123c", f"Regulation reserve (ban at month {SC['shock']['late']['month']})", RS["reserve"]),
+# slide 12: the RM 20 m by purpose (13 Dec, team: not by stage). Furniture is shown on its own; deposits, staff, setup,
+# marketing and the cash buffer are one line net of guest income, so every slice is positive and the slices add up to the raise.
+RS, UF = SC["raise"], B.UF
+run_net = sum(v for k, v in UF.items() if k != "furniture")
+SL = [("#2563eb", f"Furniture (RM {B.furn_unit:,.0f} a unit, low-case sizing)", UF["furniture"]),
+      ("#0891b2", "Deposits, staff, marketing and cash buffer, net of guest income", run_net),
+      ("#be123c", "Risk reserves", RS["contingency"] + RS["reserve"]),  # 13 Dec (team): stress contingency + regulation reserve, one line
       ("#64748b", "Direct booking, pricing, data", RS["capability"]),
-      ("#0f766e", B.EXT_LAB, RS["extension"]),  # review round 6 (B1): signs months 19-24, as modelled
-      ("#94a3b8", "Unallocated: Johor Bahru option", RS["unallocated"])]
-_sl = [x for x in SL if x[0] != "grp"]
-assert kl_other > 0 and abs(sum(v for _, _, v in _sl) - B.RAISE_RM) < 1, _sl
-_m1 = lambda v: f"RM {v / 1e6:,.1f} m"
-# printed lines are rounded to RM 0.1 m; the KL remainder line is printed as the KL total less the printed furniture
-# line, so the printed lines add up to their group (largest-remainder rounding; the slide says lines are rounded)
+      ("#94a3b8", "Johor Bahru expansion", RS["unallocated"])]
+assert run_net > 0 and abs(sum(v for _, _, v in SL) - B.RAISE_RM) < 1, SL
+# printed lines are rounded to RM 0.1 m; furniture is printed as the raise less the other printed lines, so the printed
+# lines add up to RM 20 m (the slide says lines are rounded)
 _r1 = lambda v: float(f"{v / 1e6:.1f}")
 SHOW = {lab: _r1(v) for _, lab, v in SL}
-# furniture is the line printed as the KL total less the printed remainder, so it matches the report's RM 7.4 m line
-SHOW[SL[1][1]] = round(_r1(RS["called_for_kl"]) - _r1(kl_other), 1)
-assert abs(SHOW[SL[1][1]] - F["furniture"] / 1e6) < 0.1
-assert abs(sum(SHOW[l] for _, l, _ in SL[1:3]) - SHOW[SL[0][1]]) < 1e-9 and abs(sum(SHOW[l] for _, l, _ in SL[4:]) - SHOW[SL[3][1]]) < 1e-9 \
-    and abs(SHOW[SL[0][1]] + SHOW[SL[3][1]] - B.RAISE_RM / 1e6) < 1e-9, SHOW
+SHOW[SL[0][1]] = round(B.RAISE_RM / 1e6 - sum(SHOW[l] for _, l, _ in SL[1:]), 1)
+assert abs(SHOW[SL[0][1]] - UF["furniture"] / 1e6) < 0.1, SHOW
 _m1 = lambda lab: f"RM {SHOW[lab]:,.1f} m"
 arcs, leg, at = [], [], 0.0
 for col, lab, v in SL:
-    if col == "grp":
-        leg.append(f'<li class="grp"><span>{lab}</span><b>{_m1(lab)}</b></li>')
-        continue
     pct = v / B.RAISE_RM * 100
     arcs.append(f'<circle r="15.915" cx="21" cy="21" pathLength="100" stroke="{col}" style="--p:{max(pct - .6, .3):.2f};'
                 f'stroke-dashoffset:{-at:.2f}"><title>{lab}: RM {v:,.0f} ({pct:.0f}%)</title></circle>')
