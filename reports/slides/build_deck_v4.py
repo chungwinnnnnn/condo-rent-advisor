@@ -41,8 +41,7 @@ SL = [("grp", "Called for KL", RS["called_for_kl"]),
       ("#2563eb", f"Furniture (RM {F['furniture'] / F['units_by_peak']:,.0f} a unit, low-case sizing)", F["furniture"]),
       ("#0891b2", "Other KL costs, net of guest income", kl_other),
       ("grp", "Committed on a trigger", RS["committed_on_trigger"]),
-      ("#334155", "Stress-test contingency", RS["contingency"]),
-      ("#be123c", f"Regulation reserve (ban at month {SC['shock']['late']['month']})", RS["reserve"]),
+      ("#be123c", "Risk reserves", RS["contingency"] + RS["reserve"]),  # 13 Dec (team): stress contingency + regulation reserve, one line
       ("#64748b", "Direct booking, pricing, data", RS["capability"]),
       ("#0f766e", B.EXT_LAB, RS["extension"]),  # review round 6 (B1): signs months 19-24, as modelled
       ("#94a3b8", "Unallocated: Johor Bahru option", RS["unallocated"])]

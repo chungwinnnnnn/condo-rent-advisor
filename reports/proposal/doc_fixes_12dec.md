@@ -54,9 +54,9 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
 
 1. **Header paragraph**
    - Find: `(891 words, about 6:51 at 130 words a minute, plus the 27-second demo)`
-   - Replace: `(898 words, about 6:54 at 130 words a minute, plus the 27-second demo)`
+   - Replace: `(894 words, about 6:53 at 130 words a minute, plus the 27-second demo)`
 
-2. **Slide timings in the section headings (slide 3 gained 6 words; slide 8 gained 1 on 13 Dec)**
+2. **Slide timings in the section headings (slide 3 gained 6 words; on 13 Dec slide 8 gained 1, slide 10 lost 2, slide 12 lost 2)**
    - `3. Solution and Deal Desk demo (0:54–1:31)`
    - `4. Test and model (1:31–2:05)`
    - `5. Model selection (2:05–2:22)`
@@ -64,9 +64,9 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
    - `7. Unit economics (3:06–3:43)`
    - `8. Market and competition (3:43–4:19)`
    - `9. Go-to-market (4:19–4:57)`
-   - `10. Risks (4:57–5:41)`
-   - `11. Team (5:41–6:00)`
-   - `12. Ask (6:00–6:54)`
+   - `10. Risks (4:57–5:40)`
+   - `11. Team (5:40–5:59)`
+   - `12. Ask (5:59–6:53)`
 
 3. **Slide 3, "Can I try it?" (the deck has no QR code)**
    - Find: `"Can I try it?" QR code on the Questions slide (the Deal Desk link must be shared publicly first).`
@@ -108,4 +108,20 @@ The spoken lines for slide 3 in this doc already match the new video (RM 1,487, 
    - Replace: `SAM RM 1.07 bn: TAM × the share of units in KL, Selangor and Johor (34,576 ÷ 71,101; Johor 7,274 is the whole state, DOSM does not publish Johor Bahru alone).`
    - Find: ` Penang ruled out: new licensing and strata limits (Malay Mail, Aug 2026).`
    - Replace with nothing.
+
+## D. Script: risk reserves as one line; exit clause answer (13 Dec, matches decks v3 and v4)
+
+1. **Slide 10 SAY line**
+   - Find: `A RM 1.0 million reserve covers a ban at month 20.`
+   - Replace: `RM 1.2 million of risk reserves covers a ban.`
+2. **Slide 12 SAY line**
+   - Find: `the contingency, the regulation reserve, direct booking`
+   - Replace: `the risk reserves, direct booking`
+3. **Q&A "Where does the money go?"**
+   - Find: `stress contingency RM 0.2 m, regulation reserve RM 1.0 m`
+   - Replace: `risk reserves RM 1.2 m (stress contingency RM 0.2 m and RM 1.0 m for a ban)`
+4. **Q&A on the reserve** (if the script doc has it)
+   - Question becomes: `Why are the risk reserves only RM 1.2 m?` Answer starts: `RM 0.2 m covers the stress test. RM 1.0 m covers a ban at month 20, ...`
+5. **New Q&A**
+   - `"What if a law change bans short stays while we are tied to the leases?" We have considered that. Our tenancy agreements will include an exit clause so that we can end the lease if a legislative change stops short stays.`
 

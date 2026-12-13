@@ -226,8 +226,7 @@ if SC:
     # low case furniture a unit: notebook 14's high furnishing cost, an assumption (Airbtics gives RM 6,697-11,894 by size)
     assert abs(furn_unit - A["cost"]["furnishing"][2]) < 1, furn_unit
     lab_of = {"furniture": f"Furniture (RM {furn_unit:,.0f} a unit, low-case sizing)"}  # review round 5 (B8): base case uses RM 15,000
-    parts = ([(sum(f.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont, "Stress-test contingency", "#334155")]
-             + ([(RS["reserve"], "Regulation reserve", "#be123c")] if RS["reserve"] > 1 else [])
+    parts = ([(sum(f.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont + RS["reserve"], "Risk reserves", "#be123c")]  # 13 Dec (team): contingency and regulation reserve as one line
              + [(RS["capability"], "Direct booking, pricing, data", "#64748b")]
              + ([(RS["extension"], EXT_LAB, "#0f766e")] if RS.get("extension", 0) > 1 else [])
              + [(RS["unallocated"], "Unallocated: Johor Bahru option", "#94a3b8")])  # review round 5 (A3/B6): the residual of the raise
@@ -330,7 +329,8 @@ fill = {
     **{f"MC_{k.upper()}": f'{SC["mult_called_p50"][k]:.2f}×' for k in ("low", "base", "plan", "high")},
     "LOSS_BASE": f'{SC["base_loss_share"] * 100:.0f}', "PB_LOW_NEVER": f'{SC["payback"]["low"]["never"] * 100:.0f}',
     "SC_CALLED": f'{RS["called_for_kl"] / 1e6:,.1f}', "SC_TRIG": f'{RS["committed_on_trigger"] / 1e6:,.1f}',
-    "RES_M": str(SC["shock"]["late"]["month"]), "RES_M12_UNITS": str(S1N + (SC["shock"]["month"] - SC["gate"]["month"]) * SC["pace"]),
+    "RES_M": str(SC["shock"]["late"]["month"]), "SC_RISK": f'{(SC["raise"]["contingency"] + SC["raise"]["reserve"]) / 1e6:,.1f}',  # 13 Dec: stress contingency + regulation reserve, shown as one line
+    "RES_M12_UNITS": str(S1N + (SC["shock"]["month"] - SC["gate"]["month"]) * SC["pace"]),
     "SD_GATE": f'{SD["shared"]["base"]["gate_pass"] * 100:.0f}',
     # review round 6 (B4, B5, B10, B1)
     **{f"POL_{k.upper()}_LY": f"{LOSE_Y1[k]:.0%}" for k in PC},
@@ -367,7 +367,7 @@ def render(src, out, fill, unused_ok=(), text=None):
 
 if __name__ == "__main__":
     # CK_BLD_ALL (395 buildings) and LISTINGS_NEED (listings to screen) moved to the pitch script (review round 2)
-    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"CK_BLD_ALL", "LISTINGS_NEED", "UNDRAWN", "HELD", "Y_PUCHONG", "Y_RAWANG", "ROI_UNIT", "ROI_ROWS", "ROI_MONEY", "ROI_CO", "SC_CAP",
+    html = render(D / "deck_v3_src.html", D / "deck_v3.html", fill, unused_ok={"RES_M", "CK_BLD_ALL", "LISTINGS_NEED", "UNDRAWN", "HELD", "Y_PUCHONG", "Y_RAWANG", "ROI_UNIT", "ROI_ROWS", "ROI_MONEY", "ROI_CO", "SC_CAP",
                     # review round 5: v3 shows the honest policy line and the split ask instead of these
                     "G_SCREEN", "G_RULE3", "G_ALL", "PLAN_UNIT", "ML_MAX", "SC_ASK", "SC_EXT", "EXT_UNITS", "SC_CONT", "SC_LOWLOSS",
                     "SC_XLOSS", "SHOCK_BASE", "SD_BASE_LOSS", "SD_GATE", "RES_M12_UNITS", "POL_ROWS", "EXT_M0", "EXT_M1", "YES_B",
