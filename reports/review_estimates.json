@@ -1,0 +1,96 @@
+{
+ "baseline": {
+  "low": {
+   "mult20": 0.8529290729482013,
+   "lose": 1.0
+  },
+  "base": {
+   "mult20": 1.1154179176125365,
+   "lose": 0.08666666666666667
+  },
+  "plan": {
+   "mult20": 1.2443718946463744,
+   "lose": 0.023333333333333334
+  },
+  "high": {
+   "mult20": 1.7608830341330197,
+   "lose": 0.0
+  }
+ },
+ "refit": {
+  "top_end_over_airroi_p90_mean": 0.27527480149656003,
+  "top_end_over_airroi_p90_median": 0.26277185396038316,
+  "units_matched": 300,
+  "ask_refit": 10300000.0,
+  "low": {
+   "mult20": 0.7901109334313636,
+   "lose": 1.0,
+   "gate": 0.5933333333333334
+  },
+  "base": {
+   "mult20": 1.03508812798334,
+   "lose": 0.16333333333333333,
+   "gate": 0.8733333333333333
+  },
+  "plan": {
+   "mult20": 1.1485506347705725,
+   "lose": 0.03,
+   "gate": 0.9366666666666666
+  },
+  "high": {
+   "mult20": 1.608560287699202,
+   "lose": 0.0,
+   "gate": 1.0
+  }
+ },
+ "top_quarter_p75": {
+  "mult20": 1.2913344417676105,
+  "lose": 0.0,
+  "shared_draw_high": 1.2888417415917988
+ },
+ "ban_m18": {
+  "need_p90_low": 9975676.955571262,
+  "reserve": 2200000.0,
+  "reserve_in_plan": 1000000.0,
+  "unallocated_after": 3600000.0,
+  "base_end_p50": -1601737.7819982236,
+  "low_end_p50": -7162251.636954377
+ },
+ "service_tax": {
+  "tax_p50": 1268988.7535491383,
+  "base_mult20_after": 1.0520768200449182,
+  "base_mult20_before": 1.1154179176125365
+ },
+ "own_supply": [
+  {
+   "market": "Seri Kembangan",
+   "our_units": 103,
+   "airroi_active": 161.0,
+   "added": 0.639751552795031
+  },
+  {
+   "market": "Cheras",
+   "our_units": 60,
+   "airroi_active": 266.0,
+   "added": 0.22556390977443608
+  },
+  {
+   "market": "Subang Jaya",
+   "our_units": 36,
+   "airroi_active": 913.0,
+   "added": 0.03943044906900329
+  },
+  {
+   "market": "Rawang",
+   "our_units": 35,
+   "airroi_active": 58.0,
+   "added": 0.603448275862069
+  },
+  {
+   "market": "Cheras",
+   "our_units": 22,
+   "airroi_active": 254.0,
+   "added": 0.08661417322834646
+  }
+ ]
+}

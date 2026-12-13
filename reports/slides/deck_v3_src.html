@@ -68,7 +68,7 @@ ul.big li{padding:26px 0;border-top:2px solid var(--line);font-size:38px;color:v
 .tag{display:inline-block;font:700 20px var(--f);color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:999px;padding:6px 16px;margin:0 8px 8px 0}
 .tags{position:absolute;left:0;bottom:-70px}
 .src{position:absolute;left:0;bottom:-66px;font:600 18px var(--f);color:var(--ink2);max-width:880px;line-height:1.3}
-table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2 th{padding:14px 16px;border-top:2px solid var(--line);text-align:left;vertical-align:top}table.t2 th{color:var(--ink2);font-size:22px}
+table.t2{border-collapse:collapse;width:100%;font-size:27px}table.t2 td,table.t2 th{padding:14px 16px;border-top:2px solid var(--line);text-align:left;vertical-align:top}table.t2 th{color:var(--ink2);font-size:22px}table.t2.tight{font-size:23px}table.t2.tight td,table.t2.tight th{padding:9px 16px}
 .ghost{background:repeating-linear-gradient(45deg,#c9d1dd 0 6px,#e3e8ef 6px 12px)!important}
 .q{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px;height:560px;position:relative}
 .q .card{display:flex;flex-direction:column;justify-content:center}
@@ -278,7 +278,7 @@ __STEPS__
 <section class="s" data-sec="Investment">
  <div class="kick">Risks</div>
  <h2>Six risks, and how we limit each one.</h2>
- <table class="t2">
+ <table class="t2 tight">
   <tr><th>Risk</th><th>How we limit it</th></tr>
   <tr class="fade d1"><td>Asking rents from 2023, not agreed rents</td><td>Raised __CPI__% by the price index; we walk away above our offer</td></tr>
   <tr class="fade d2"><td>Airbnb income by area, not by building</td><td>Hand check of each building's Airbnb listings before signing</td></tr>
@@ -288,7 +288,7 @@ __STEPS__
   <tr class="fade d5"><td>Model may flatter: income spread wider than AirROI's top end; 4-room units are 9 of 10 Stage 1; only 35 YES on 9 Dec costs</td><td>Stage 1 tests 4-room income before we scale into 3-rooms; returns shown before tax; costs checked in the first 10 units</td></tr>
  </table>
  <p class="sub fade d5" style="margin-top:22px;font-size:24px">If one income level hits all __RAISE_UNITS__ units: base case __SD_BASE__ (headline __M_BASE__), __SD_BASE_LOSS__% of runs lose (headline __LOSS_BASE__%). Not modelled: 8% service tax above RM 500,000 a year.</p>
- <div class="src" style="bottom:-30px">Sources: The Star (Jan 2026); PwC 2026/27 (service tax); notebooks 14 and 03 (RM __SC_RES__ m reserve: ban at month __RES_M__, all units live); notebook 16 (one income draw for every unit; need RM __SD_ASK__ m). Our estimates (12 Dec review): with income refitted to AirROI's 90th percentile, base 1.03× on RM 20 m and 27% of runs lose; a ban at month 18 needs about RM 2.2 m of reserve; our 103 units would add 64% to Seri Kembangan's 161 listings; service tax would take about RM 1.1 m by month 24.</div>
+ <div class="src" style="bottom:-30px;max-width:1300px">Sources: The Star (Jan 2026); PwC 2026/27 (service tax); notebooks 14 and 03 (RM __SC_RES__ m reserve: ban at month __RES_M__, all units live); notebook 16 (one income draw for every unit; need RM __SD_ASK__ m). Notebook 17 (12 Dec review): with income refitted to AirROI's 90th percentile, base __RV_BASE__ on RM 20 m and __RV_LOSE__% of runs lose; a ban at month 18 needs about RM __RV_RES18__ m of reserve; our __RV_SK_N__ units would add __RV_SK_ADD__% to Seri Kembangan's __RV_SK_L__ listings and __RV_RW_N__ would add __RV_RW_ADD__% to Rawang's __RV_RW_L__; service tax would take about RM __RV_TAX__ m by month 24.</div>
  <div class="tags"><span class="tag">DMD: interpolation vs extrapolation · garbage in, garbage out</span></div>
 </section>
 

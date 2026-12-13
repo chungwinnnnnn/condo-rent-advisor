@@ -29,6 +29,8 @@ S = json.loads((ROOT / "tool" / "sewatepat_params.json").read_text())
 M = json.loads((R / "money_summary.json").read_text())
 LC = json.loads((R / "listing_checks.json").read_text())
 SD = json.loads((R / "money_shared_draw.json").read_text())
+RV = json.loads((R / "review_estimates.json").read_text())   # notebook 17: review-round-6 estimates, reproduced (12 Dec)
+_sup = {o["market"]: o for o in RV["own_supply"]}
 # Airbtics 2025: listings +24.8%, revenue per listing +2.05%, typed on slide 2 as raw figures (review round 5, B2: the old
 # "income per listing -18%" divided one by the other and double-counted supply; docs/agent_mistakes_log.md #45)
 
@@ -256,6 +258,11 @@ else:
     funds = f'<div class="pie-net tot"><span>Use of funds</span><b>{PEND}</b></div>'
 
 fill = {
+    "RV_BASE": f"{RV['refit']['base']['mult20']:.2f}×", "RV_LOSE": f"{RV['refit']['base']['lose'] * 100:.0f}",
+    "RV_RES18": f"{RV['ban_m18']['reserve'] / 1e6:.1f}", "RV_TAX": f"{RV['service_tax']['tax_p50'] / 1e6:.1f}",
+    "RV_SK_N": str(_sup["Seri Kembangan"]["our_units"]), "RV_SK_ADD": f"{_sup['Seri Kembangan']['added'] * 100:.0f}",
+    "RV_SK_L": f"{_sup['Seri Kembangan']['airroi_active']:.0f}", "RV_RW_N": str(_sup["Rawang"]["our_units"]),
+    "RV_RW_ADD": f"{_sup['Rawang']['added'] * 100:.0f}", "RV_RW_L": f"{_sup['Rawang']['airroi_active']:.0f}",
     "NO_PER100": f'{cnt["NO"] / cnt["n"] * 100:.1f}',
     "N_S": c(cnt["n"]), "RAW": f"{raw:.0f}", "RAW_S": c(raw),
     "CK_ALL": str(LC["ck_listings"]), "CK_ALL_S": c(LC["ck_listings"]),
