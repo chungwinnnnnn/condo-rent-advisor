@@ -54,9 +54,9 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
 
 1. **Header paragraph**
    - Find: `(891 words, about 6:51 at 130 words a minute, plus the 27-second demo)`
-   - Replace: `(894 words, about 6:53 at 130 words a minute, plus the 27-second demo)`
+   - Replace: `(897 words, about 6:54 at 130 words a minute, plus the 27-second demo)`
 
-2. **Slide timings in the section headings (slide 3 gained 6 words; on 13 Dec slide 8 gained 1, slide 10 lost 2, slide 12 lost 2)**
+2. **Slide timings in the section headings (slide 3 gained 6 words; on 13 Dec slide 8 gained 1, slide 10 gained 1, slide 12 lost 2)**
    - `3. Solution and Deal Desk demo (0:54–1:31)`
    - `4. Test and model (1:31–2:05)`
    - `5. Model selection (2:05–2:22)`
@@ -64,9 +64,9 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
    - `7. Unit economics (3:06–3:43)`
    - `8. Market and competition (3:43–4:19)`
    - `9. Go-to-market (4:19–4:57)`
-   - `10. Risks (4:57–5:40)`
-   - `11. Team (5:40–5:59)`
-   - `12. Ask (5:59–6:53)`
+   - `10. Risks (4:57–5:42)`
+   - `11. Team (5:42–6:00)`
+   - `12. Ask (6:00–6:54)`
 
 3. **Slide 3, "Can I try it?" (the deck has no QR code)**
    - Find: `"Can I try it?" QR code on the Questions slide (the Deal Desk link must be shared publicly first).`
@@ -113,7 +113,9 @@ The spoken lines for slide 3 in this doc already match the new video (RM 1,487, 
 
 1. **Slide 10 SAY line**
    - Find: `A RM 1.0 million reserve covers a ban at month 20.`
-   - Replace: `RM 1.2 million of risk reserves covers a ban.`
+   - Replace: `Our budget includes RM 1.2 million of risk reserves for rule changes.`
+   - Find: `written consent to sublet and a break clause.`
+   - Replace: `written consent to sublet and an exit clause.`
 2. **Slide 12 SAY line**
    - Find: `the contingency, the regulation reserve, direct booking`
    - Replace: `the risk reserves, direct booking`

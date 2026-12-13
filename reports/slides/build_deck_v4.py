@@ -61,8 +61,7 @@ _m1 = lambda lab: f"RM {SHOW[lab]:,.1f} m"
 arcs, leg, at = [], [], 0.0
 for col, lab, v in SL:
     if col == "grp":
-        leg.append(f'<li class="grp"><span>{lab}</span><b>{_m1(lab)}</b></li>')
-        continue
+        continue  # 13 Dec (team): no group headings in the legend
     pct = v / B.RAISE_RM * 100
     arcs.append(f'<circle r="15.915" cx="21" cy="21" pathLength="100" stroke="{col}" style="--p:{max(pct - .6, .3):.2f};'
                 f'stroke-dashoffset:{-at:.2f}"><title>{lab}: RM {v:,.0f} ({pct:.0f}%)</title></circle>')
