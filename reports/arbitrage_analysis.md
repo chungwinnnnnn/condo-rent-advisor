@@ -131,6 +131,19 @@ Top buildings (one row per building key; ranked by shrunk profit, F4):
 | Saville @ D'Lake, Puchong | Puchong | 4 | 2 | 716 | 477 |
 | Koi Legian | Puchong | 3 | 1 | 788 | 473 |
 
+## E3b Lease term and break-even per unit (added 13 Dec)
+
+Break-even month = (furniture x 70% + RM 500 setup) / operating cash a month (base case, area-median income; deposit returned). Profit over a term = operating cash x months minus that money. No slow start and no noise.
+
+| Units | Furniture (RM) | Operating cash a month, median (RM) | Break-even month: median / 75th / 90th pct | Repaid within 24 / 36 months | Profit over 24 / 36 / 48 / 60 months, median (RM) | In profit at 36 months |
+|---|---|---|---|---|---|---|
+| all YES (705) | 15,000 | 450 | 24 / 30 / 34 | 47% / 97% | -192 / 5,212 / 10,615 / 16,019 | 97% |
+| all YES (705) | 25,000 | 450 | 40 / 50 / 55 | 9% / 39% | -7,192 / -1,788 / 3,615 / 9,019 | 39% |
+| best 300 (300) | 15,000 | 589 | 19 / 20 / 22 | 100% / 100% | 3,147 / 10,221 / 17,295 / 24,368 | 100% |
+| best 300 (300) | 25,000 | 589 | 31 / 33 / 36 | 20% / 89% | -3,853 / 3,221 / 10,295 / 17,368 | 89% |
+
+Read: a 2-year lease the landlord does not renew repays the furniture in the best 300 only at the base cost; at RM 25,000 it needs about 3 years. Profit comes from the months after break-even, so the option to extend must be ours.
+
 ## D4 Rules of thumb vs the tool ("take it if market gross ≥ k × lease")
 
 Published guides use 2.5-3x (Truvi: "at least 2.5 to 3 times your monthly rent ... Below 2x, you're very likely losing money"). 1.5x was our own assumption.
