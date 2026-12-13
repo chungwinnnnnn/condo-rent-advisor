@@ -1,7 +1,7 @@
 # Deck v4 outline and pitch script (8-minute version; rewritten 12 Dec 2026, review round 5)
 
 Deck: `reports/slides/deck_v4.html`, built by `build_deck_v4.py` from `deck_v4_src.html`. Every figure is filled from the same outputs as deck v3 (`build_deck_v3.py`'s fill), so the two decks agree. If an output changes, rebuild both and re-read this script.
-Timing: **892 spoken words** at 130 words a minute = 6:52 (target 7:00 or less on paper, leaving room for the 27-second demo video and slide changes inside the 8 minutes). Times are cumulative.
+Timing: **891 spoken words** at 130 words a minute = 6:51 (target 7:00 or less on paper, leaving room for the 27-second demo video and slide changes inside the 8 minutes). Times are cumulative.
 Word count method: words of the paragraphs under "Script" only (slide headings, this header, the table and the Q&A excluded); a word is any whitespace-separated token with a letter or digit, so "RM 1,338" is two words and "3-room" one.
 Demo video: `tool_demo.mp4` was re-recorded on 12 Dec (after review round 6) with an asking rent of RM 1,487 (the median ask on slide 7), on the current tool: NO, offer up to RM 919, loses RM 419 a month; pipeline 705 YES in 293 buildings, median payback 33 months. Length 26.7 seconds.
 
@@ -20,7 +20,7 @@ Slides after Questions: 14 References, then four backup slides, shown only if as
 | 9 | Go-to-market | 4:21–4:52 | 68 | We test 10 units first, then scale across Kuala Lumpur and Selangor |
 | 10 | Risks | 4:52–5:37 | 97 | Our biggest risk is one shock that hits every unit |
 | 11 | Team | 5:37–5:56 | 41 | Our team has run rentals, fit-outs, a top venue and tech startups |
-| 12 | Ask | 5:56–6:52 | 121 | We raise RM 20 million to lease and run 300 condo-type units |
+| 12 | Ask | 5:56–6:51 | 120 | We raise RM 20 million to lease and run 300 condo-type units |
 
 ## Script
 
@@ -68,9 +68,9 @@ Our biggest risk is one shock that hits every unit, such as weak demand or avera
 
 Zane runs a vacation rental portfolio and delivered fit-outs at Knight Frank. Sean built planning and optimisation software at Dassault Systèmes. Kaiden founded Tenang and Kemudi and was a startup CTO. Zakri took La Barra Shanghai to the city's top nightclub.
 
-**12. Ask (5:56–6:52)**
+**12. Ask (5:56–6:51)**
 
-We raise RM 20 million. Most of it furnishes the units and pays deposits, staff and marketing. RM 1.2 million is held as risk reserves, RM 1 million builds direct booking and pricing, and RM 4.8 million is kept for a Johor Bahru option. We call the money in stages: RM 0.46 million first for a 10-unit test, the rest only as each gate is met. At month 24, before tax, on the full RM 20 million, the low case returns 0.85 times, the base case 1.12 times, our plan 1.24 times and the top quarter 1.76 times. On the money called, the base case returns 1.24 times and is cash-positive by month 23; 9% of base-case runs lose. Thank you.
+We raise RM 20 million. Most of it furnishes the units and pays deposits, staff and marketing. RM 1.2 million is held as risk reserves, RM 1 million builds direct booking and pricing, and RM 4.8 million is for expansion into Johor Bahru. We call the money in stages: RM 0.46 million first for a 10-unit test, the rest only as each gate is met. At month 24, before tax, on the full RM 20 million, the low case returns 0.85 times, the base case 1.12 times, our plan 1.24 times and the top quarter 1.76 times. On the money called, the base case returns 1.24 times and is cash-positive by month 23; 9% of base-case runs lose. Thank you.
 
 ## Q&A lines (current numbers; slide numbers are deck v4)
 - "How good is the model, exactly?" Slide 5 and backup 16: nine methods on hidden buildings; LightGBM RM 304 a month, XGBoost RM 310, the building rule RM 391. Sealed Cheras + Kajang: RM 223 against RM 283. The sealed set was read once more in a tuning check and its buildings appeared in earlier checks, so the result is slightly optimistic.
