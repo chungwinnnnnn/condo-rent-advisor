@@ -236,7 +236,7 @@ if SC:
     lab_of["buffer"] = "Cash buffer (20% + rounding)"
     parts = ([(sum(UF.get(j, 0.0) for j in PIE_MERGE.get(k, (k,))), lab_of.get(k, lab), col) for k, lab, col in PIE] + [(cont + RS["reserve"], "Risk reserves", "#be123c")]  # 13 Dec (team): contingency and regulation reserve as one line
              + [(RS["capability"], "Direct booking, pricing, data", "#64748b")]
-             + [(RS["unallocated"], "Johor Bahru option (unallocated)", "#94a3b8")])  # review round 5 (A3/B6): the residual of the raise
+             + [(RS["unallocated"], "Johor Bahru expansion", "#94a3b8")])  # review round 5 (A3/B6): the residual of the raise
     gross = sum(v for v, _, _ in parts)
     assert abs(gross + UF["operations"] - RAISE_RM) < 1
     arcs, legend, at = [], [], 0.0

@@ -130,6 +130,6 @@ The spoken lines for slide 3 in this doc already match the new video (RM 1,487, 
 
 ## E. Use of funds by purpose, not by stage (13 Dec, team; matches decks v3 and v4, applied to the report and script docs)
 
-- Lines: furniture RM 10.4 m; deposits and advance rent RM 1.3 m; staff, setup, software and insurance RM 1.3 m; marketing RM 0.8 m; cash buffer RM 2.2 m; risk reserves RM 1.2 m; direct booking, pricing and data RM 1.0 m; Johor Bahru option (unallocated) RM 4.8 m; less net guest income −RM 3.0 m; total RM 20 m.
+- Lines: furniture RM 10.4 m; deposits and advance rent RM 1.3 m; staff, setup, software and insurance RM 1.3 m; marketing RM 0.8 m; cash buffer RM 2.2 m; risk reserves RM 1.2 m; direct booking, pricing and data RM 1.0 m; Johor Bahru expansion RM 4.8 m; less net guest income −RM 3.0 m; total RM 20 m.
 - The RM 3.2 m to grow to 430 units is split by notebook 03 (money_summary.json scale.extension.funds) and added to the lines above.
 - Slide 12 SAY line and the "Where does the money go?" answer follow outline_v4.md.

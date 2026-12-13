@@ -41,7 +41,7 @@ SL = [("#2563eb", f"Furniture (RM {B.furn_unit:,.0f} a unit, low-case sizing)", 
       ("#0891b2", "Deposits, staff, marketing and cash buffer, net of guest income", run_net),
       ("#be123c", "Risk reserves", RS["contingency"] + RS["reserve"]),  # 13 Dec (team): stress contingency + regulation reserve, one line
       ("#64748b", "Direct booking, pricing, data", RS["capability"]),
-      ("#94a3b8", "Johor Bahru option (unallocated)", RS["unallocated"])]
+      ("#94a3b8", "Johor Bahru expansion", RS["unallocated"])]
 assert run_net > 0 and abs(sum(v for _, _, v in SL) - B.RAISE_RM) < 1, SL
 # printed lines are rounded to RM 0.1 m; furniture is printed as the raise less the other printed lines, so the printed
 # lines add up to RM 20 m (the slide says lines are rounded)

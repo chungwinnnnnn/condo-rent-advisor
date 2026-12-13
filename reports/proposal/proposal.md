@@ -65,7 +65,7 @@ The financial model simulates the best 300 of the 705 YES units among the March 
 | Deposits and advance rent | RM 1.3 m |
 | Risk reserves | RM 1.2 m |
 | Direct booking, pricing and data | RM 1.0 m |
-| Unallocated (earmarked for a Johor Bahru option) | RM 4.8 m |
+| Johor Bahru expansion | RM 4.8 m |
 | Less guest income, net of rent and running costs | −RM 3.0 m |
 | Total raise (lines rounded to RM 0.1 m) | RM 20 m |
 
@@ -80,7 +80,7 @@ Return at month 24 on the RM 20 m raise (median of the gated run; deposits and m
 
 When investors are repaid. Investors receive all free cash until the money called is returned. Cash-positive is the month cumulative cash, after all money spent so far, turns positive; the low case reaches it only by about month 49, if leases renew on the same terms, and 27% of its runs never do, so its 0.85× is a wind-down value. All returns are before tax.
 
-Staged release. Of the RM 20 million committed at the outset, RM 9.8 million is called for Kuala Lumpur: RM 0.46 m for Stage 1 and the rest only if the gate passes; otherwise ZZKS stops at 10 units and returns the uncalled money. The other RM 10.2 million is called only on a trigger: the risk reserves (RM 1.2 m), for the stress test and for a ban at month 20 with owners holding us to the leases until they end; the RM 1.0 m for direct booking and pricing; growth to 430 units (RM 3.2 m, included in the lines above), if the first 300 perform like top-quarter hosts; units added in months 19–24 lower month-24 cash in every case, so returns are shown for 300 units; and RM 4.8 m unallocated, earmarked for a Johor Bahru option (about 7,700 listings, AirDNA, July 2026) sized only after Kuala Lumpur meets the base case.
+Staged release. Of the RM 20 million committed at the outset, RM 9.8 million is called for Kuala Lumpur: RM 0.46 m for Stage 1 and the rest only if the gate passes; otherwise ZZKS stops at 10 units and returns the uncalled money. The other RM 10.2 million is called only on a trigger: the risk reserves (RM 1.2 m), for the stress test and for a ban at month 20 with owners holding us to the leases until they end; the RM 1.0 m for direct booking and pricing; growth to 430 units (RM 3.2 m, included in the lines above), if the first 300 perform like top-quarter hosts; units added in months 19–24 lower month-24 cash in every case, so returns are shown for 300 units; and RM 4.8 m for expansion into Johor Bahru (about 7,700 listings, AirDNA, July 2026), used only after Kuala Lumpur meets the base case and sized from its results.
 
 Reading these numbers. A low share of losing runs does not mean low risk. Each unit draws its own income, so good and bad units average out. Hosting skill is shared by every unit, so the case where one income level hits every unit is the fairer picture of a median host: the gate passes in 49% of base-case runs, the base case returns 0.87× on the money called, 57% of runs lose money and the funding need rises to RM 12.5 million, still inside the raise. If short stays are banned at month 12 and owners hold us to the leases, re-letting by the month at 85% of asking ends the base case with a loss of RM 1.9 million. With no month-to-month noise, the stop rule exits only true losers, so every case is optimistic. Later units earn less (median RM 298 a month in the best 300, RM 250 in the best 430), so the plan stops at 300.
 
@@ -91,7 +91,7 @@ Regulation. Council rules differ. Petaling Jaya bans most residential units (alr
 
 Demand and execution. A weak season or new supply can cut income, and our own units add to it: 103 in Seri Kembangan would add about 64% to its 161 Airbnb listings, which the model does not price in. After month 3, any unit below break-even for three months exits. The best 300 need 43% of YES owners to accept our rent. Returns are before tax: 8% service tax above RM 500,000 a year of guest income would take about RM 1.1 m by month 24 (base about 1.06× on RM 20 m, our estimate); corporate tax and management pay are not modelled.
 
-The model. The screen is sensitive to costs: putting back all six 12 December cost changes leaves 35 YES units, and any one leaves 349 to 694 (Appendix E). Each unit earns its area's typical Airbnb income for its bedroom count, drawn from a spread whose top end is about 26% above AirROI's own 90th percentile; refitted to it, the base case falls to 1.03× on RM 20 m and 27% of runs lose (top quarter 1.29×, not 1.76×, with every unit at its 75th percentile). If income rises even slightly with rent, the YES share falls from 5.2 to 1.9 in 100. Four- and five-bedroom units make up 91 of the best 300, 43% of their profit and 9 of the 10 Stage 1 units; their uplift (up to 1.78×) rests on few, mostly landed listings, so Stage 1 tests them before scaling into three-bedroom units. A ban at month 18, not 20, costs most: about RM 2.2 m of reserve, cutting the unallocated line to about RM 3.5 m. The YES units are viewing candidates, not proven deals.
+The model. The screen is sensitive to costs: putting back all six 12 December cost changes leaves 35 YES units, and any one leaves 349 to 694 (Appendix E). Each unit earns its area's typical Airbnb income for its bedroom count, drawn from a spread whose top end is about 26% above AirROI's own 90th percentile; refitted to it, the base case falls to 1.03× on RM 20 m and 27% of runs lose (top quarter 1.29×, not 1.76×, with every unit at its 75th percentile). If income rises even slightly with rent, the YES share falls from 5.2 to 1.9 in 100. Four- and five-bedroom units make up 91 of the best 300, 43% of their profit and 9 of the 10 Stage 1 units; their uplift (up to 1.78×) rests on few, mostly landed listings, so Stage 1 tests them before scaling into three-bedroom units. A ban at month 18, not 20, costs most: about RM 2.2 m of reserve, cutting the Johor Bahru line to about RM 3.5 m. The YES units are viewing candidates, not proven deals.
 
 ## 6. Conclusion
 Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS earns its return from the units it declines. The screen passes 5 in 100 listings, none of which loses money at a typical income (31% of a 2× rule's picks do), although any one pick still has a 47% chance of a first-year loss. The data cannot show whether ZZKS can host above the median; the first RM 0.46 million and 10 units test it before more capital is called.
@@ -119,7 +119,7 @@ Short form, in the order the analysis was built; the full log is in the project 
 | 13 | Hand-check the top YES buildings (Sean) | Council and room-let fixes; YES 215 → 37 (9 Dec costs); 1,107 → 705 (12 Dec costs) |
 | 14 | Score the screen against the 3× rule and leasing everything | First year, all picks: +RM 11.3 m vs +RM 3.5 m vs −RM 0.2 m |
 | 15 | Turn the screen into a tool an operator can use on a typed-in listing | Deal Desk tool; verdicts match the screen |
-| 16 | Simulate 300 and 430 units in low, base, plan, high and stress cases; pick the size | Units 301–430 lower month-24 cash in every case: need RM 9.8 m + RM 0.2 m; 0.85×–1.76× on RM 20 m; 301–430 gated; RM 4.8 m unallocated (Johor Bahru option) |
+| 16 | Simulate 300 and 430 units in low, base, plan, high and stress cases; pick the size | Units 301–430 lower month-24 cash in every case: need RM 9.8 m + RM 0.2 m; 0.85×–1.76× on RM 20 m; 301–430 gated; RM 4.8 m for Johor Bahru expansion |
 | 17 | Size a pilot with a stop rule before the full raise | First stage RM 0.46 m, 10 units, gate at month 6; stop rule after 3 months below break-even |
 
 ## Appendix C. Work of each member (equal contribution)
@@ -223,7 +223,7 @@ Market and competitors
 
 * Truvi (updated 30 Jul 2026). Airbnb arbitrage (income-to-lease rule of 2.5–3×). https://truvi.com/blog/airbnb-arbitrage/
 
-* Johor Bahru (option earmarked from unallocated funds): AirDNA (Jul 2026, 7,715 active listings), https://www.airdna.co/vacation-rental-data/app/my/johor/johor-bahru/overview; bnbcalc, https://www.bnbcalc.com/markets/my/johor; Airbtics, https://airbtics.com/annual-airbnb-revenue-in-johor-bahru-malaysia
+* Johor Bahru (expansion market): AirDNA (Jul 2026, 7,715 active listings), https://www.airdna.co/vacation-rental-data/app/my/johor/johor-bahru/overview; bnbcalc, https://www.bnbcalc.com/markets/my/johor; Airbtics, https://airbtics.com/annual-airbnb-revenue-in-johor-bahru-malaysia
 
 
 Costs
