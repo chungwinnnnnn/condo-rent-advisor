@@ -1,6 +1,6 @@
 # Fixes to paste into the two team Google Docs (12 Dec, after Kaiden's consistency check)
 
-The Google Docs are the masters, so the agent did not edit them. Each fix gives the exact text to find and the text to put in its place. Source of every new number: `reports/review_estimates.md` (notebook 17) or the rebuilt decks.
+The Google Docs are the masters, so the agent did not edit them. Each fix gives the exact text to find and the text to put in its place. Source of every new number (for checking only; the docs do not cite it): `reports/review_estimates.md` (notebook 17) or the rebuilt decks.
 
 ## A. Report: "DMD Final Project: Rental Arbitrage"
 
@@ -22,26 +22,22 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
    - Find: `103 in Seri Kembangan would add about 64% to its 161 Airbnb listings, which the model does not price in.`
    - Replace: `103 in Seri Kembangan would add about 64% to its 161 Airbnb listings, and 35 in Rawang about 60% to its 58, which the model does not price in.`
 
-5. **Section 5, end of "The model" (say where the figures come from)**
-   - Add after `The YES units are viewing candidates, not proven deals.`:
-   - `These sensitivities are reproduced in notebook 17, one change at a time on the money model.`
-
-6. **Appendix A (mistake count)**
+5. **Appendix A (mistake count)**
    - Find: `The team logged 47 agent mistakes, the last five found by separate-context reviewer agents in the final review;`
    - Replace: `The team logged 49 agent mistakes, five of them found by separate-context reviewer agents in the final review;`
 
-7. **Appendix D (two new rows after row 47; change "All 47" to "All 49" in the line above the table)**
+6. **Appendix D (two new rows after row 47; change "All 47" to "All 49" in the line above the table)**
 
    | # | Mistake | How it was found | Fix |
    | ----- | ----- | ----- | ----- |
    | 48 | Demo video recorded before the last tool fixes (722 YES, 26-month payback, a removed room let shown) | Kaiden's consistency check: video frames against the slides | Re-recorded; decks rebuilt |
-   | 49 | Review figures came from uncommitted scripts; two did not reproduce (27% → 16% of runs losing; tax RM 1.1 m → RM 1.3 m) | Kaiden's consistency check | Notebook 17 reproduces them; text corrected |
+   | 49 | Review figures came from uncommitted scripts; two did not reproduce (27% → 16% of runs losing; tax RM 1.1 m → RM 1.3 m) | Kaiden's consistency check | Recomputed from code; text corrected |
 
-8. **Section 1, paragraph 2 (the edge claim contradicted the policy table; point 3 of the review)**
+7. **Section 1, paragraph 2 (the edge claim contradicted the policy table; point 3 of the review)**
    - Find: `ZZKS carries the loss itself, which is why its edge lies in the units it declines.`
    - Replace: `ZZKS carries the loss itself, so it prices every unit before it signs: its screen finds about four times as many units as the strictest published rule (income 3× the lease), at a slightly higher chance of a first-year loss (47% against 42%), and gives the highest rent to pay for each.`
 
-9. **Section 6, first sentence (same point)**
+8. **Section 6, first sentence (same point)**
    - Find: `Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS earns its return from the units it declines.`
    - Replace: `Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS leases only the units its screen passes, and only at a rent it sets.`
    - Check after pasting: the PDF still fits in 5 pages (Section 1 grows by about 25 words).
@@ -79,20 +75,16 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
 
 6. **Slide 10, "Numbers behind it" (service tax)**
    - Find: `about RM 1.1 m by month 24, which would take the base case to about 1.06×`
-   - Replace: `about RM 1.3 m by month 24, which would take the base case to about 1.05× (notebook 17)`
+   - Replace: `about RM 1.3 m by month 24, which would take the base case to about 1.05×`
 
 7. **Slide 10, "Does the model flatter the result?"**
    - Find: `(refitting gives base 1.03×, 27% of runs losing)`
-   - Replace: `(refitting gives base 1.04×, 16% of runs losing; notebook 17)`
+   - Replace: `(refitting gives base 1.04×, 16% of runs losing)`
 
 8. **Slide 9, "Why Seri Kembangan and Cheras?" (add Rawang)**
    - Add at the end: `Rawang is the same risk on a smaller scale: our 35 units would add 60% to its 58 listings.`
 
-9. **"Is it reproducible?" (now true, say where)**
-   - Find: `Yes: every number comes from code in the repository, seed 42;`
-   - Replace: `Yes: every number comes from code in the repository, seed 42, including the review sensitivities (notebook 17);`
-
-10. **Slide 1, "Key words" (same point as report fixes A8 and A9)**
+9. **Slide 1, "Key words" (same point as report fixes A7 and A8)**
    - Find: `Selective: the value is in saying NO; we lease about 5 in every 100 listings.`
    - Replace: `Selective: we lease only units that pass the screen, about 5 in every 100 listings, and only at a rent we set.`
 
