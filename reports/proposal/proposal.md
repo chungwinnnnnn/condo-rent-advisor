@@ -1,10 +1,18 @@
 <!-- Master copy: the team Google Doc "DMD Final Project: Rental Arbitrage". This file is a plain-text export of it (12 Dec 2026, after the final review round). Edit the Google Doc, then re-export. -->
 
-**ZZKS: Selective Airbnb Rental Arbitrage in Kuala Lumpur and Selangor**
+<!-- Cover page (page 1 of the Google Doc; Section 1 starts on page 2) -->
 
-Data, Models and Decisions · Final Project · Asia School of Business
+# ZZKS
 
-Kaiden See, Sean Foong, Zakri Cockrell, Zane Lau · December 2026
+Investor proposal · December 2026
+
+**A selective Airbnb rental arbitrage company.**
+
+We raise RM 20 million, drawn in stages, to lease only the Kuala Lumpur and Selangor condo-type units our screen expects to make money.
+
+**Kaiden See · Sean Foong · Zakri Cockrell · Zane Lau**
+
+Data, Models and Decisions · Asia School of Business
 
 ## 1. The problem and the proposal
 Rental arbitrage means leasing a condominium on a long-term lease, furnishing it and letting it by the night on Airbnb. In Kuala Lumpur and Selangor, most units lose money once the lease is paid: our modelled hand-check unit, 900 sq ft in Cheras paying RM 1,341 a month, loses about RM 540 a month at a typical Cheras Airbnb's income, and the typical listing would need to out-earn two in three local Airbnbs to break even. ZZKS therefore leases only the few units that pass a data-driven screen. For every listing, the company makes one decision: whether to sign a 2-year lease when the owner asks RM X (YES, close call or NO), and the highest rent it should accept. The screen is built into an in-house tool, the ZZKS Deal Desk, which shows each listing's verdict, profit range, payback and highest rent to offer.
