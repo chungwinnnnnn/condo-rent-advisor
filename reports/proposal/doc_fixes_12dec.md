@@ -54,17 +54,17 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
 
 1. **Header paragraph**
    - Find: `(891 words, about 6:51 at 130 words a minute, plus the 27-second demo)`
-   - Replace: `(897 words, about 6:54 at 130 words a minute, plus the 27-second demo)`
+   - Replace: `(898 words, about 6:54 at 130 words a minute, plus the 27-second demo)`
 
-2. **Slide timings in the section headings (slide 3 gained 6 words)**
+2. **Slide timings in the section headings (slide 3 gained 6 words; slide 8 gained 1 on 13 Dec)**
    - `3. Solution and Deal Desk demo (0:54–1:31)`
    - `4. Test and model (1:31–2:05)`
    - `5. Model selection (2:05–2:22)`
    - `6. Decision rule (2:22–3:06)`
    - `7. Unit economics (3:06–3:43)`
    - `8. Market and competition (3:43–4:19)`
-   - `9. Go-to-market (4:19–4:56)`
-   - `10. Risks (4:56–5:41)`
+   - `9. Go-to-market (4:19–4:57)`
+   - `10. Risks (4:57–5:41)`
    - `11. Team (5:41–6:00)`
    - `12. Ask (6:00–6:54)`
 
@@ -97,3 +97,15 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
    - Replace: `Selective: we lease only units that pass the screen, about 5 in every 100 listings, and only at a rent we set.`
 
 The spoken lines for slide 3 in this doc already match the new video (RM 1,487, loses RM 419), and `outline_v4.md` now matches the doc.
+
+## C. Script: SAM now includes Johor; Penang removed (13 Dec, matches decks v3 and v4)
+
+1. **Slide 8 SAY line**
+   - Find: `KL and Selangor are about RM 0.84 billion`
+   - Replace: `KL, Selangor and Johor are about RM 1.07 billion`
+2. **Slide 8 "Numbers behind it"**
+   - Find: `SAM RM 0.84 bn: TAM × KL and Selangor's share of units (27,302 ÷ 71,101).`
+   - Replace: `SAM RM 1.07 bn: TAM × the share of units in KL, Selangor and Johor (34,576 ÷ 71,101; Johor 7,274 is the whole state, DOSM does not publish Johor Bahru alone).`
+   - Find: ` Penang ruled out: new licensing and strata limits (Malay Mail, Aug 2026).`
+   - Replace with nothing.
+

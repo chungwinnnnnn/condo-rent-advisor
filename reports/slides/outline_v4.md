@@ -1,7 +1,7 @@
 # Deck v4 outline and pitch script (8-minute version; rewritten 12 Dec 2026, review round 5)
 
 Deck: `reports/slides/deck_v4.html`, built by `build_deck_v4.py` from `deck_v4_src.html`. Every figure is filled from the same outputs as deck v3 (`build_deck_v3.py`'s fill), so the two decks agree. If an output changes, rebuild both and re-read this script.
-Timing: **897 spoken words** at 130 words a minute = 6:54 (target 7:00 or less on paper, leaving room for the 27-second demo video and slide changes inside the 8 minutes). Times are cumulative.
+Timing: **898 spoken words** at 130 words a minute = 6:54 (target 7:00 or less on paper, leaving room for the 27-second demo video and slide changes inside the 8 minutes). Times are cumulative.
 Word count method: words of the paragraphs under "Script" only (slide headings, this header, the table and the Q&A excluded); a word is any whitespace-separated token with a letter or digit, so "RM 1,338" is two words and "3-room" one.
 Demo video: `tool_demo.mp4` was re-recorded on 12 Dec (after review round 6) with an asking rent of RM 1,487 (the median ask on slide 7), on the current tool: NO, offer up to RM 919, loses RM 419 a month; pipeline 705 YES in 293 buildings, median payback 33 months. Length 26.7 seconds.
 
@@ -16,9 +16,9 @@ Slides after Questions: 14 References, then four backup slides, shown only if as
 | 5 | Model selection | 2:05–2:22 | 37 | Our model predicts rent best. The simple rule fails on new buildings |
 | 6 | Decision rule | 2:22–3:06 | 97 | YES needs profit at typical income and odds that cover the furniture |
 | 7 | Unit economics | 3:06–3:43 | 80 | We make money by paying the owner less, not by charging guests more |
-| 8 | Market and competition | 3:43–4:19 | 77 | The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss |
-| 9 | Go-to-market | 4:19–4:56 | 81 | We test 10 units first, then scale in Seri Kembangan and Cheras |
-| 10 | Risks | 4:56–5:41 | 96 | Our biggest risk is one shock that hits every unit |
+| 8 | Market and competition | 3:43–4:19 | 78 | The market is RM 2.2 bn. Managers earn a fee on every unit; we carry the loss |
+| 9 | Go-to-market | 4:19–4:57 | 81 | We test 10 units first, then scale in Seri Kembangan and Cheras |
+| 10 | Risks | 4:57–5:41 | 96 | Our biggest risk is one shock that hits every unit |
 | 11 | Team | 5:41–6:00 | 41 | Our team has run rentals, fit-outs, a top venue and tech startups |
 | 12 | Ask | 6:00–6:54 | 118 | We raise RM 20 million to lease and run 300 condo-type units |
 
@@ -54,13 +54,13 @@ Guests pay the market rate. We make money by paying the owner less. For a typica
 
 **8. Market and competition (3:43–4:19)**
 
-Holiday homes in Malaysia earned RM 2.2 billion in 2025; KL and Selangor are about RM 0.84 billion. Our obtainable market is RM 13.2 million: base-case guest income in year two from the best 300 of our 705 yes units. About 145 management companies run 6,277 KL listings for a fee, while the owner carries the loss. Individual hosts use one rule: income of 2.5 to 3 times the rent. We price every unit before we sign.
+Holiday homes in Malaysia earned RM 2.2 billion in 2025; KL, Selangor and Johor are about RM 1.07 billion. Our obtainable market is RM 13.2 million: base-case guest income in year two from the best 300 of our 705 yes units. About 145 management companies run 6,277 KL listings for a fee, while the owner carries the loss. Individual hosts use one rule: income of 2.5 to 3 times the rent. We price every unit before we sign.
 
-**9. Go-to-market (4:19–4:56)**
+**9. Go-to-market (4:19–4:57)**
 
 We test 10 units first, led by serviced residences, for RM 0.46 million. We scale only if months 4 to 6 reach area-median income, which happens in 89% of base-case runs. Then we sign 24 units a month from month 7 to month 19, most of them in Seri Kembangan and Cheras. By month 24, 176 of the 300 are still running. RM 4.8 million stays unallocated, earmarked for a Johor Bahru option, sized only after KL meets the base case.
 
-**10. Risks (4:56–5:41)**
+**10. Risks (4:57–5:41)**
 
 Our biggest risk is one shock that hits every unit, such as weak demand or average hosting. If one income level hits all 300 units, the base case falls from 1.12 times to 0.99 times, and 57% of runs lose instead of 9%. The gate then stops about half the runs at 10 units, which caps the loss. A RM 1.0 million reserve covers a ban at month 20. Leases are company tenancies with the owner's written consent to sublet and a break clause. We have not modelled Selangor's proposed 180-night cap or 8% service tax.
 

@@ -287,8 +287,8 @@ fill = {
     "PB": grab(ana, r"Months to repay furnishing \(RM [\d,]+\) at base: median (\d+)"),
     "PLAN_UNIT": plan_unit,
     "YES": c(cnt["YES"]), "YES_B": str(A["yes_units"]["buildings"]),
-    # TAM RM 2.2 bn and 71,101 homes, SAM 27,302 homes in KL + Selangor (DOSM); SAM revenue pro rata by homes
-    "SAM_RM": f"{2.2e9 * (19095 + 8207) / 71101 / 1e9:.2f} bn",  # DOSM count: Selangor 19,095 + KL 8,207 = 27,302 homes
+    # TAM RM 2.2 bn and 71,101 homes, SAM 34,576 homes in KL + Selangor + Johor (DOSM; 13 Dec: Johor added, whole state); SAM revenue pro rata by homes
+    "SAM_RM": f"{2.2e9 * (19095 + 8207 + 7274) / 71101 / 1e9:.2f} bn",  # DOSM count: Selangor 19,095 + KL 8,207 + Johor 7,274 = 34,576 homes
     # SOM (12 Dec): guest income of the 430-unit plan in months 13-24, base case, median run (notebook 03)
     "SOM_RM": f'RM {SC["gross_y2_p50"]["base"] / 1e6:,.1f} m',
     "CPI": grab(ana, r"Rents paid \(CPI 04110\) since March 2023: \+([\d.]+)%"),
