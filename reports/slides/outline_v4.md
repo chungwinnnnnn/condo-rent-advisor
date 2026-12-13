@@ -66,7 +66,7 @@ Our biggest risk is one shock that hits every unit, such as weak demand or avera
 
 **11. Team (5:38–5:57)**
 
-Zane runs a vacation rental portfolio and delivered fit-outs at Knight Frank. Kaiden founded Tenang and Kemudi and was a startup CTO. Sean built planning and optimisation software at Dassault Systèmes. Zakri took La Barra Shanghai to the city's top nightclub.
+Zane runs a vacation rental portfolio and delivered fit-outs at Knight Frank. Sean built planning and optimisation software at Dassault Systèmes. Kaiden founded Tenang and Kemudi and was a startup CTO. Zakri took La Barra Shanghai to the city's top nightclub.
 
 **12. Ask (5:57–6:53)**
 
