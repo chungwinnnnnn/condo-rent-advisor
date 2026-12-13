@@ -121,7 +121,7 @@ Short form, in the order the analysis was built; the full log is in the project 
 | 13 | Hand-check the top YES buildings (Sean) | Council and room-let fixes; YES 215 → 37 (9 Dec costs); 1,107 → 705 (12 Dec costs) |
 | 14 | Score the screen against the 3× rule and leasing everything | First year, all picks: +RM 11.3 m vs +RM 3.5 m vs −RM 0.2 m |
 | 15 | Turn the screen into a tool an operator can use on a typed-in listing | Deal Desk tool; verdicts match the screen |
-| 16 | Simulate 300 and 430 units in low, base, plan, high and stress cases; pick the size | Units 301–430 lower month-24 cash in every case: need RM 9.8 m + RM 0.2 m; 0.85×–1.76× on RM 20 m; 301–430 gated; RM 4.8 m unallocated (Johor Bahru option), Penang rejected |
+| 16 | Simulate 300 and 430 units in low, base, plan, high and stress cases; pick the size | Units 301–430 lower month-24 cash in every case: need RM 9.8 m + RM 0.2 m; 0.85×–1.76× on RM 20 m; 301–430 gated; RM 4.8 m unallocated (Johor Bahru option) |
 | 17 | Size a pilot with a stop rule before the full raise | First stage RM 0.46 m, 10 units, gate at month 6; stop rule after 3 months below break-even |
 
 ## Appendix C. Work of each member (equal contribution)
@@ -227,7 +227,6 @@ Market and competitors
 
 * Johor Bahru (option earmarked from unallocated funds): AirDNA (Jul 2026, 7,715 active listings), https://www.airdna.co/vacation-rental-data/app/my/johor/johor-bahru/overview; bnbcalc, https://www.bnbcalc.com/markets/my/johor; Airbtics, https://airbtics.com/annual-airbnb-revenue-in-johor-bahru-malaysia
 
-* Penang (rejected): Malay Mail (21 Aug 2026). Penang introduces new licensing laws for short-term rentals. https://www.malaymail.com/news/malaysia/2026/08/21/airbnb-crackdown-penang-introduces-new-licensing-laws-for-short-term-rentals/232183; NST (Aug 2026). Penang tightens short-term rental rules. https://www.nst.com.my/amp/news/nation/2026/08/1515917/penang-tightens-short-term-rental-rules-gives-operators-2-month
 
 Costs
 
