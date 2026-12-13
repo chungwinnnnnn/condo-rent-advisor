@@ -54,7 +54,7 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
 
 1. **Header paragraph**
    - Find: `(891 words, about 6:51 at 130 words a minute, plus the 27-second demo)`
-   - Replace: `(897 words, about 6:54 at 130 words a minute, plus the 27-second demo)`
+   - Replace: `(902 words, about 6:56 at 130 words a minute, plus the 27-second demo)`
 
 2. **Slide timings in the section headings (slide 3 gained 6 words; on 13 Dec slide 8 gained 1, slide 10 gained 1, slide 12 lost 2)**
    - `3. Solution and Deal Desk demo (0:54–1:31)`
@@ -66,7 +66,7 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
    - `9. Go-to-market (4:19–4:57)`
    - `10. Risks (4:57–5:42)`
    - `11. Team (5:42–6:00)`
-   - `12. Ask (6:00–6:54)`
+   - `12. Ask (6:00–6:56)`
 
 3. **Slide 3, "Can I try it?" (the deck has no QR code)**
    - Find: `"Can I try it?" QR code on the Questions slide (the Deal Desk link must be shared publicly first).`
@@ -127,3 +127,9 @@ The spoken lines for slide 3 in this doc already match the new video (RM 1,487, 
 5. **New Q&A**
    - `"What if a law change bans short stays while we are tied to the leases?" We have considered that. Our tenancy agreements will include an exit clause so that we can end the lease if a legislative change stops short stays.`
 
+
+## E. Use of funds by purpose, not by stage (13 Dec, team; matches decks v3 and v4, applied to the report and script docs)
+
+- Lines: furniture RM 10.4 m; deposits and advance rent RM 1.3 m; staff, setup, software and insurance RM 1.3 m; marketing RM 0.8 m; cash buffer RM 2.2 m; risk reserves RM 1.2 m; direct booking, pricing and data RM 1.0 m; Johor Bahru option (unallocated) RM 4.8 m; less net guest income −RM 3.0 m; total RM 20 m.
+- The RM 3.2 m to grow to 430 units is split by notebook 03 (money_summary.json scale.extension.funds) and added to the lines above.
+- Slide 12 SAY line and the "Where does the money go?" answer follow outline_v4.md.

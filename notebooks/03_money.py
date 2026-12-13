@@ -616,7 +616,15 @@ res_e = {c: [company_gated(S1, REST_X.iloc[rng_e.permutation(len(REST_X))].reset
                            pace=SCALE_PACE, mkt=ASSUME["marketing_share"]) for _ in range(N_SCALE)] for c, case in CURVE_CASES.items()}
 ask_e = r100k(q([x["open"]["need"] for x in res_e["low"]], 90) * (1 + ASSUME["seed_buffer"]))
 GE = {c: gated_summary(r, ask_e, s1_ask, RAISE) for c, r in res_e.items()}
-scale_out["extension"] = dict(units=EXT_UNITS, ask=ask_e, extra=ask_e - ask_s,
+# 13 Dec (team): use of funds by purpose, not by stage. Split the extension money into the same parts as the 300-unit
+# ask: parts of the low-case run at the 90th-percentile need with EXT_UNITS, minus the 300-unit parts. Adds to ask_e - ask_s.
+need90_e = q([x["open"]["need"] for x in res_e["low"]], 90)
+rep_e = min((x["open"] for x in res_e["low"]), key=lambda x: abs(x["need"] - need90_e))
+funds_e = {c: float(v) for c, v in rep_e["parts"].items()} | {"buffer": ask_e - float(rep_e["need"])}
+ext_funds = {c: funds_e[c] - scale_out["funds"][c] for c in funds_e}
+assert abs(sum(ext_funds.values()) - (ask_e - ask_s)) < 1, ext_funds
+scale_out["extension"] = dict(units=EXT_UNITS, ask=ask_e, extra=ask_e - ask_s, funds=ext_funds, funds_430=funds_e,
+                              units_by_peak=int(rep_e["n_by_peak"]),
                               **{f"{c}_end_p50": GE[c]["end_p50"] for c in CURVE_CASES},
                               **{f"{c}_gain": GE[c]["end_p50"] - GS[c]["end_p50"] for c in CURVE_CASES},
                               **{f"{c}_mult_on_ask": GE[c]["mult_ask_p50"] for c in CURVE_CASES})

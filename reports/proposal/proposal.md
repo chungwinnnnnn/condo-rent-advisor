@@ -58,16 +58,15 @@ The financial model simulates the best 300 of the 705 YES units among the March 
 
 | Use of funds | Amount |
 | ----- | ----- |
-| Furniture (RM 25,000 a unit, low-case sizing) | RM 7.4 m |
-| Marketing (7% of guest income) | RM 0.4 m |
-| Buffer (20% + rounding) | RM 1.7 m |
-| Staff, setup, software, insurance | RM 0.7 m |
-| Deposits and advance rent | RM 1.0 m |
+| Furniture (RM 25,000 a unit, low-case sizing) | RM 10.4 m |
+| Marketing (7% of guest income) | RM 0.8 m |
+| Cash buffer (20% + rounding) | RM 2.2 m |
+| Staff, setup, software, insurance | RM 1.3 m |
+| Deposits and advance rent | RM 1.3 m |
 | Risk reserves | RM 1.2 m |
 | Direct booking, pricing and data | RM 1.0 m |
-| Extension to 430 units (gated) | RM 3.2 m |
 | Unallocated (earmarked for a Johor Bahru option) | RM 4.8 m |
-| Less guest income, net of rent and running costs | −RM 1.4 m |
+| Less guest income, net of rent and running costs | −RM 3.0 m |
 | Total raise (lines rounded to RM 0.1 m) | RM 20 m |
 
 Return at month 24 on the RM 20 m raise (median of the gated run; deposits and money not called returned, furniture sold at 30% of cost; on the money called in brackets):
@@ -81,7 +80,7 @@ Return at month 24 on the RM 20 m raise (median of the gated run; deposits and m
 
 When investors are repaid. Investors receive all free cash until the money called is returned. Cash-positive is the month cumulative cash, after all money spent so far, turns positive; the low case reaches it only by about month 49, if leases renew on the same terms, and 27% of its runs never do, so its 0.85× is a wind-down value. All returns are before tax.
 
-Staged release. Of the RM 20 million committed at the outset, RM 9.8 million is called for Kuala Lumpur: RM 0.46 m for Stage 1 and the rest only if the gate passes; otherwise ZZKS stops at 10 units and returns the uncalled money. The other RM 10.2 million is called only on a trigger: the risk reserves (RM 1.2 m), for the stress test and for a ban at month 20 with owners holding us to the leases until they end; the RM 1.0 m for direct booking and pricing; the extension to 430 units (RM 3.2 m), if the first 300 run like a top-quarter host, although units 301–430 would sign in months 19–24 and lower month-24 cash in every case; and RM 4.8 m unallocated, earmarked for a Johor Bahru option (about 7,700 listings, AirDNA, July 2026) sized only after Kuala Lumpur meets the base case.
+Staged release. Of the RM 20 million committed at the outset, RM 9.8 million is called for Kuala Lumpur: RM 0.46 m for Stage 1 and the rest only if the gate passes; otherwise ZZKS stops at 10 units and returns the uncalled money. The other RM 10.2 million is called only on a trigger: the risk reserves (RM 1.2 m), for the stress test and for a ban at month 20 with owners holding us to the leases until they end; the RM 1.0 m for direct booking and pricing; growth to 430 units (RM 3.2 m, included in the lines above), if the first 300 perform like top-quarter hosts; units added in months 19–24 lower month-24 cash in every case, so returns are shown for 300 units; and RM 4.8 m unallocated, earmarked for a Johor Bahru option (about 7,700 listings, AirDNA, July 2026) sized only after Kuala Lumpur meets the base case.
 
 Reading these numbers. A low share of losing runs does not mean low risk. Each unit draws its own income, so good and bad units average out. Hosting skill is shared by every unit, so the case where one income level hits every unit is the fairer picture of a median host: the gate passes in 49% of base-case runs, the base case returns 0.87× on the money called, 57% of runs lose money and the funding need rises to RM 12.5 million, still inside the raise. If short stays are banned at month 12 and owners hold us to the leases, re-letting by the month at 85% of asking ends the base case with a loss of RM 1.9 million. With no month-to-month noise, the stop rule exits only true losers, so every case is optimistic. Later units earn less (median RM 298 a month in the best 300, RM 250 in the best 430), so the plan stops at 300.
 
