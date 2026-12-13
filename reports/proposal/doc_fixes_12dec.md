@@ -42,6 +42,14 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
    - Replace: `Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS leases only the units its screen passes, and only at a rent it sets.`
    - Check after pasting: the PDF still fits in 5 pages (Section 1 grows by about 25 words).
 
+9. **Appendix B, first line (give the repository's address once)**
+   - Find: `the full log is in the project repository (docs/prompts_log.md).`
+   - Replace: `the full log is in the project repository, github.com/chungwinnnnnn/condo-rent-advisor (docs/prompts_log.md).`
+
+10. **References, end of "Data" (add one entry after the Inside Airbnb line)**
+   - Add: `Project repository: code, data and logs for every number in this proposal (seed 42). https://github.com/chungwinnnnnn/condo-rent-advisor`
+   - Before submission: decide whether the repository stays public with the AirROI files in data/external (AirROI's terms), or is made private (then the link works only for people the team invites).
+
 ## B. Script: "ZZKS pitch script and Q&A prep (deck v4)"
 
 1. **Header paragraph**
