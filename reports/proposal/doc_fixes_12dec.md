@@ -37,6 +37,15 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
    | 48 | Demo video recorded before the last tool fixes (722 YES, 26-month payback, a removed room let shown) | Kaiden's consistency check: video frames against the slides | Re-recorded; decks rebuilt |
    | 49 | Review figures came from uncommitted scripts; two did not reproduce (27% → 16% of runs losing; tax RM 1.1 m → RM 1.3 m) | Kaiden's consistency check | Notebook 17 reproduces them; text corrected |
 
+8. **Section 1, paragraph 2 (the edge claim contradicted the policy table; point 3 of the review)**
+   - Find: `ZZKS carries the loss itself, which is why its edge lies in the units it declines.`
+   - Replace: `ZZKS carries the loss itself, so it prices every unit before it signs: its screen finds about four times as many units as the strictest published rule (income 3× the lease), at a slightly higher chance of a first-year loss (47% against 42%), and gives the highest rent to pay for each.`
+
+9. **Section 6, first sentence (same point)**
+   - Find: `Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS earns its return from the units it declines.`
+   - Replace: `Most condominiums in Kuala Lumpur and Selangor lose money as Airbnb rentals, so ZZKS leases only the units its screen passes, and only at a rent it sets.`
+   - Check after pasting: the PDF still fits in 5 pages (Section 1 grows by about 25 words).
+
 ## B. Script: "ZZKS pitch script and Q&A prep (deck v4)"
 
 1. **Header paragraph**
@@ -82,5 +91,9 @@ After pasting, re-export the doc to `reports/proposal/proposal.md`.
 9. **"Is it reproducible?" (now true, say where)**
    - Find: `Yes: every number comes from code in the repository, seed 42;`
    - Replace: `Yes: every number comes from code in the repository, seed 42, including the review sensitivities (notebook 17);`
+
+10. **Slide 1, "Key words" (same point as report fixes A8 and A9)**
+   - Find: `Selective: the value is in saying NO; we lease about 5 in every 100 listings.`
+   - Replace: `Selective: we lease only units that pass the screen, about 5 in every 100 listings, and only at a rent we set.`
 
 The spoken lines for slide 3 in this doc already match the new video (RM 1,487, loses RM 419), and `outline_v4.md` now matches the doc.
